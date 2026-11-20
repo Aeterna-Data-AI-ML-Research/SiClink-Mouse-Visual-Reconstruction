@@ -5,7 +5,8 @@ alwaysApply: true
 
 # SiClink BCI repo — always on
 
-Read `AGENTS.md` and `docs/README.md` before non-trivial work.
+Read `AGENTS.md`, `docs/evaluation.md`, and `docs/README.md` before non-trivial work.
+When the Kaggle Evaluation / Submission page text changes, update `docs/evaluation.md` first, then `AGENTS.md` + this rule.
 
 ## Paths
 
@@ -15,12 +16,21 @@ Read `AGENTS.md` and `docs/README.md` before non-trivial work.
 - Adapter: `sources/kaggle_submission_adapter/`
 - Canonical map: `configs/paths.yaml`
 
+## Evaluation canon (host)
+
+- Pred PNG uint8 → `/255`; GT binarize at **128**
+- Align: rot ±10°, trans ±2 px, smooth warp ≤2 px
+- OCF multi-scale σ∈{1,2,4}, orientations 0/45/90/135°; score 0–100 via official `src.ocf.*` only
+- \(N_1=2720\), \(N_2=5496\), \(N_3=21984\); final \((S_1+S_2+S_3)/3\) — **not** N-weighted
+- All 30,200 samples public LB; no private holdout
+
 ## Must
 
-- Load via `src.dataloader.load_dataset`; score via `src.ocf.score`
+- Load via `src.dataloader.load_dataset`; score via `src.ocf.score` (PNG-parity: `siclink.metrics.eval_ocf_uint8`)
 - Smoke-test on demo data before full-data runs
-- Report Task1/2/3 scores separately; final = equal mean (not N-weighted)
-- Output 64×64 mode-L white-on-black PNGs; upload **kaggle_submission.zip** only
+- Report Task1/2/3 scores separately; final = equal mean
+- Output 64×64 mode-L white-on-black PNGs; upload **`kaggle_submission.zip`** only (never PNG zip)
+- Keep `ALLOW_KAGGLE_SUBMIT=False` with hard assert until the user unlocks
 - Keep competition data/secrets out of git; respect `.gitignore`
 
 ## Must not
@@ -30,7 +40,8 @@ Read `AGENTS.md` and `docs/README.md` before non-trivial work.
 - Invent alternate dataset roots or skip the Kaggle adapter
 - Optimize only Task3 because it has more samples
 - Commit checkpoints, zip archives, or Kaggle credentials
+- Submit without user unlock
 
 ## New code
 
-Prefer `notebooks/`, new owned packages (e.g. `src/siclink_models/`), `runs/<exp>/`. Minimize forks of `sources/participant_package_*`.
+Prefer `notebooks/`, repo-owned `siclink/` package, `runs/<exp>/`. Minimize forks of `sources/participant_package_*`.

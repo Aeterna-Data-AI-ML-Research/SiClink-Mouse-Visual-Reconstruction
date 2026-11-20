@@ -1,0 +1,342 @@
+{
+  "allow_kaggle_submit": false,
+  "env": {
+    "python": "3.9.6 (default, Apr 30 2025, 02:07:17) \n[Clang 17.0.0 (clang-1700.0.13.5)]",
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "numpy": "2.0.2",
+    "torch": "2.8.0",
+    "cuda_available": false
+  },
+  "datasets": {
+    "demo": {
+      "name": "demo",
+      "root": "/Volumes/pics/kaggle/SiClink/Untitled/data/demo_dataset",
+      "ok": true,
+      "errors": [],
+      "warnings": [
+        "demo mode: official count asserts skipped"
+      ],
+      "catalog_sha256": "095f48062f4b8081e1aa88234a8bd8744c92788a3c7450882a63ab1eabad81de",
+      "catalog_bytes": 1790,
+      "meta": {
+        "window_ms": 250,
+        "sample_rate_hz": 30000,
+        "image_size": [
+          64,
+          64
+        ],
+        "time_rule": "rising_interval_halves_cap250_round_end",
+        "stimulus_ms": 250
+      },
+      "agg": {
+        "test/task2": {
+          "samples": 2,
+          "blocks": 2
+        },
+        "test/task3": {
+          "samples": 2,
+          "blocks": 2
+        },
+        "test/task1": {
+          "samples": 2,
+          "blocks": 2
+        },
+        "train/train": {
+          "samples": 8,
+          "blocks": 2
+        }
+      },
+      "units": {
+        "mice1": [
+          134
+        ],
+        "mice2": [
+          78
+        ]
+      },
+      "trial_probe": {
+        "test/task2": [
+          {
+            "mouse": "mice1",
+            "session": "session5",
+            "min": 4,
+            "max": 4
+          },
+          {
+            "mouse": "mice2",
+            "session": "session5",
+            "min": 4,
+            "max": 4
+          }
+        ],
+        "test/task3": [
+          {
+            "mouse": "mice1",
+            "session": "session1",
+            "min": 1,
+            "max": 1
+          },
+          {
+            "mouse": "mice2",
+            "session": "session1",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "test/task1": [
+          {
+            "mouse": "mice1",
+            "session": "session1",
+            "min": 20,
+            "max": 20
+          },
+          {
+            "mouse": "mice2",
+            "session": "session1",
+            "min": 20,
+            "max": 20
+          }
+        ],
+        "train/train": [
+          {
+            "mouse": "mice2",
+            "session": "session1",
+            "min": 1,
+            "max": 1
+          },
+          {
+            "mouse": "mice1",
+            "session": "session1",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      },
+      "pictures_shape": [
+        8,
+        64,
+        64
+      ],
+      "n_files": 11,
+      "total_bytes": 91834
+    },
+    "official": {
+      "name": "official",
+      "root": "/Volumes/pics/kaggle/SiClink/Untitled/data/official_dataset",
+      "ok": true,
+      "errors": [],
+      "warnings": [],
+      "catalog_sha256": "1e0d16f569fc9483f5fbf22c456f9c5967d651c0f518a1b359a4bb8d522d3ba3",
+      "catalog_bytes": 5471,
+      "meta": {
+        "window_ms": 250,
+        "sample_rate_hz": 30000,
+        "image_size": [
+          64,
+          64
+        ],
+        "time_rule": "rising_interval_halves_cap250_round_end",
+        "stimulus_ms": 250
+      },
+      "agg": {
+        "test/task3": {
+          "samples": 21984,
+          "blocks": 8
+        },
+        "train/train": {
+          "samples": 87936,
+          "blocks": 8
+        },
+        "test/task1": {
+          "samples": 2720,
+          "blocks": 8
+        },
+        "test/task2": {
+          "samples": 5496,
+          "blocks": 2
+        }
+      },
+      "units": {
+        "mice2": [
+          78
+        ],
+        "mice1": [
+          134
+        ]
+      },
+      "trial_probe": {
+        "test/task3": [
+          {
+            "mouse": "mice2",
+            "session": "session2",
+            "min": 1,
+            "max": 1
+          },
+          {
+            "mouse": "mice2",
+            "session": "session3",
+            "min": 1,
+            "max": 1
+          },
+          {
+            "mouse": "mice1",
+            "session": "session3",
+            "min": 1,
+            "max": 1
+          },
+          {
+            "mouse": "mice2",
+            "session": "session4",
+            "min": 1,
+            "max": 1
+          },
+          {
+            "mouse": "mice1",
+            "session": "session2",
+            "min": 1,
+            "max": 1
+          },
+          {
+            "mouse": "mice1",
+            "session": "session1",
+            "min": 1,
+            "max": 1
+          },
+          {
+            "mouse": "mice1",
+            "session": "session4",
+            "min": 1,
+            "max": 1
+          },
+          {
+            "mouse": "mice2",
+            "session": "session1",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "train/train": [
+          {
+            "mouse": "mice1",
+            "session": "session4",
+            "min": 1,
+            "max": 1
+          },
+          {
+            "mouse": "mice2",
+            "session": "session2",
+            "min": 1,
+            "max": 1
+          },
+          {
+            "mouse": "mice2",
+            "session": "session4",
+            "min": 1,
+            "max": 1
+          },
+          {
+            "mouse": "mice1",
+            "session": "session2",
+            "min": 1,
+            "max": 1
+          },
+          {
+            "mouse": "mice1",
+            "session": "session3",
+            "min": 1,
+            "max": 1
+          },
+          {
+            "mouse": "mice2",
+            "session": "session3",
+            "min": 1,
+            "max": 1
+          },
+          {
+            "mouse": "mice2",
+            "session": "session1",
+            "min": 1,
+            "max": 1
+          },
+          {
+            "mouse": "mice1",
+            "session": "session1",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "test/task1": [
+          {
+            "mouse": "mice1",
+            "session": "session3",
+            "min": 20,
+            "max": 20
+          },
+          {
+            "mouse": "mice1",
+            "session": "session2",
+            "min": 20,
+            "max": 20
+          },
+          {
+            "mouse": "mice2",
+            "session": "session3",
+            "min": 20,
+            "max": 20
+          },
+          {
+            "mouse": "mice2",
+            "session": "session2",
+            "min": 20,
+            "max": 20
+          },
+          {
+            "mouse": "mice2",
+            "session": "session4",
+            "min": 20,
+            "max": 20
+          },
+          {
+            "mouse": "mice1",
+            "session": "session4",
+            "min": 20,
+            "max": 20
+          },
+          {
+            "mouse": "mice1",
+            "session": "session1",
+            "min": 20,
+            "max": 20
+          },
+          {
+            "mouse": "mice2",
+            "session": "session1",
+            "min": 20,
+            "max": 20
+          }
+        ],
+        "test/task2": [
+          {
+            "mouse": "mice1",
+            "session": "session5",
+            "min": 4,
+            "max": 4
+          },
+          {
+            "mouse": "mice2",
+            "session": "session5",
+            "min": 4,
+            "max": 4
+          }
+        ]
+      },
+      "pictures_shape": [
+        2748,
+        64,
+        64
+      ],
+      "n_files": 30,
+      "total_bytes": 245285109
+    }
+  }
+}

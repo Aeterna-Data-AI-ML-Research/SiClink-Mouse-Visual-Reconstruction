@@ -6,9 +6,12 @@ alwaysApply: false
 
 # Notebooks
 
-- Resolve repo root robustly; use `data/demo_dataset` by default, gate full data behind a flag
-- Add `sources/participant_package_en` to `sys.path` instead of copying the loader
+- Resolve repo root robustly; use `data/demo_dataset` by default (`USE_OFFICIAL=False`)
+- `ALLOW_KAGGLE_SUBMIT=False` with hard `assert` in every notebook
+- Add `sources/participant_package_en` to `sys.path`; score with official OCF only
+- When scoring: pred float `/255`, refs `>= 128` (or `siclink.metrics.eval_ocf_uint8`)
+- Report per-task means and **equal mean** `(S1+S2+S3)/3` — never N-weighted as the headline
 - Show glyphs + spike rasters/rates; print shapes `(n_trials, n_units, n_bins)`
-- When scoring, use official OCF (`float/255` preds, refs `>= 128`)
 - Clear outputs of huge arrays before commit; avoid embedding dataset blobs
-- Name notebooks `NN_topic.ipynb` (e.g. `02_train_cnn.ipynb`); link findings into `runs/` or `docs/` if durable
+- Name notebooks `NN_topic.ipynb`; durable findings → `runs/` or `docs/` / `reports/`
+- Evaluation canon: `docs/evaluation.md`

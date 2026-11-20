@@ -1,0 +1,94 @@
+# Official evaluation & submission canon
+
+**Source of truth for agents.** Mirror of the competition Evaluation / Submission text.
+Update this file when the host page changes; keep `AGENTS.md` and `.cursor/rules/` in sync.
+
+**Submit policy:** `ALLOW_KAGGLE_SUBMIT = False` until the user explicitly unlocks. Ask before any Kaggle upload.
+
+## How scoring works (OCF)
+
+Each reconstructed **64×64** single-channel grayscale PNG (`<sample_id>.png`, white character on black) is paired with its hidden ground-truth character and scored with **OCF (Oriented Contour Fidelity)** on a **0–100** scale (higher is better).
+
+1. **Preprocessing:** Submitted PNG (`uint8`, 0–255) → normalize to `[0, 1]` by `/255`. Ground truth → binarize at threshold **128** (1 = stroke, 0 = background).
+2. **Small-shift & deformation alignment:** Align reference to prediction with minor rigid moves (**rotations ±10°**, **translations ±2 px**) plus smooth local displacement (**up to 2 px**). Judges structural legibility, not sub-pixel registration.
+3. **Multi-scale directional contours:** Scales **σ ∈ {1, 2, 4}** px; orientations **0°, 45°, 90°, 135°**. Compare directional contour energy; overlap energy \(h_\sigma(x)\) between prediction \(a_\sigma(x)\) and aligned reference \(b_\sigma(x)\).
+4. **Per-image score:** Ratio of total overlapping contour energy to total union contour energy across scales and pixels (0–100). Exact match to binarized ref → **100**; blank prediction vs a character → **0**.
+
+Official local implementations (do **not** fork behavior):
+
+- CPU: `sources/participant_package_en/src/ocf/ocf_native.py`
+- GPU: `sources/participant_package_en/src/ocf/ocf_cuda.py`
+- API: `from src.ocf.score import score, score_png`
+
+Local validation **must** pass predictions through the same uint8 PNG path before calling `score` (see `siclink.metrics.eval_ocf_uint8`).
+
+## Task & final aggregation
+
+| Task \(j\) | \(N_j\) | Task score |
+|---|---:|---|
+| 1 | **2,720** | \(S_1 = \frac{1}{N_1}\sum_i s_{1,i}\) |
+| 2 | **5,496** | \(S_2 = \frac{1}{N_2}\sum_i s_{2,i}\) |
+| 3 | **21,984** | \(S_3 = \frac{1}{N_3}\sum_i s_{3,i}\) |
+
+\[
+S_{\mathrm{final}} = \frac{S_1 + S_2 + S_3}{3}
+\]
+
+Equal task weights — **not** sample-count weighted. Task3 has ~8× more images than Task1 but only 1/3 of the final score.
+
+All **30,200** samples are on the **public** leaderboard; **no private holdout**. Prize eligibility still subject to rules review/verification.
+
+## Submission format
+
+### A — PNG archive `submission.zip` (participant package)
+
+Root layout (no extra parent folder):
+
+```text
+submission.zip
+├── task1/                  # 2,720 grayscale PNGs (64×64)
+│   ├── test_task1_pic0.png
+│   ├── ...
+│   └── test_task1_pic2719.png
+├── task2/                  # 5,496 grayscale PNGs (64×64)
+│   ├── test_task2_pic0.png
+│   ├── ...
+│   └── test_task2_pic5495.png
+└── task3/                  # 21,984 grayscale PNGs (64×64)
+    ├── test_task3_pic0.png
+    ├── ...
+    └── test_task3_pic21983.png
+```
+
+Each file: **64×64**, mode **`L`**, 8-bit grayscale, white-on-black. Prefer official `src.submission`.
+
+### B — Kaggle upload `kaggle_submission.zip`
+
+```bash
+python -m pip install Pillow
+python convert_to_kaggle.py submission.zip kaggle_submission.zip
+```
+
+Adapter path in this repo: `sources/kaggle_submission_adapter/convert_to_kaggle.py`.
+
+Upload **`kaggle_submission.zip` only** (not the PNG zip). It contains `submission.csv` with **30,200** rows and exactly two columns:
+
+| Column | Content |
+|---|---|
+| `sample_id` | Exact test ID, e.g. `test_task1_pic0` |
+| `prediction` | Standard base64 of the 64×64 8-bit grayscale PNG |
+
+Converter validates IDs/formats and **preserves every pixel**. `sample_submission.csv` is a black-image placeholder, not a model baseline.
+
+## Agent checklist (update as we harden)
+
+| Requirement | Repo status | Where |
+|---|---|---|
+| Pred `/255`, ref `>=128` | Implemented | `siclink/metrics.py`, notebooks |
+| Official OCF only | Implemented | vendor `src.ocf.*` untouched |
+| Equal-mean `(S1+S2+S3)/3` | Implemented | `siclink.metrics.equal_mean` |
+| Nj matches catalog | Verified official | `reports/dataset_verification.json` |
+| PNG zip layout | Documented; full dry-run pending | `docs/submission.md` |
+| Adapter → CSV zip | Documented; full dry-run pending | adapter README |
+| Upload blocked | Hard assert | `ALLOW_KAGGLE_SUBMIT=False` |
+| Balance Task1/2/3 | Protocol + gates | `siclink/validation.py`, `reports/lb_compare_and_gates.md` |

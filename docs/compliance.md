@@ -18,6 +18,18 @@ This is not legal advice. Follow the live [Competition Rules](https://www.kaggle
 
 - External data/models allowed if **public and equally accessible** to all participants (or Reasonableness Standard)
 - Document every third-party dataset, pretrained weight, and license in run notes / submission materials
+- Public Chinese font / radical priors are allowed only if equally accessible; document license in run notes
+
+## Inductive vs transductive pipelines (team convention)
+
+Competition rules do not explicitly ban unlabeled test-block statistics. We still **tag and score separately**:
+
+| Tag | Allowed fit-time information |
+|---|---|
+| **Strictly inductive** | Train labels + train spikes only; each test sample decoded independently |
+| **Transductive** | May use unlabeled statistics of a test block (e.g. session5 CORAL/ZCA, Sinkhorn assignment across a block) |
+
+Leaderboard claims and `exp00` tables must not mix these tags into one number.
 
 ## IP / prizes
 

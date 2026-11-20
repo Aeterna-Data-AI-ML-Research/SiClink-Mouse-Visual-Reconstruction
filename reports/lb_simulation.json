@@ -1,0 +1,125 @@
+{
+  "allow_kaggle_submit": false,
+  "lb_fetch": "unavailable_no_kaggle_json_and_page_rate_limited",
+  "public_listing_note": "Kaggle competitions index showed ~1 team when scraped earlier; treat LB as nearly empty",
+  "task_counts": {
+    "S1": 2720,
+    "S2": 5496,
+    "S3": 21984
+  },
+  "ridge_spotcheck": {
+    "S1": 6.974636770108725,
+    "S2": 11.016237601591152,
+    "S3": 10.229768415216826
+  },
+  "scenarios": [
+    {
+      "name": "A_black_placeholder",
+      "S1": 0.0,
+      "S2": 0.0,
+      "S3": 0.0,
+      "equal_mean": 0.0,
+      "n_weighted": 0.0,
+      "note": "sample_submission-like"
+    },
+    {
+      "name": "B_mean_glyph",
+      "S1": 0.8,
+      "S2": 0.8,
+      "S3": 0.8,
+      "equal_mean": 0.8000000000000002,
+      "n_weighted": 0.8,
+      "note": "blurry prior; OCF hates soft ink"
+    },
+    {
+      "name": "C_random_closed_set",
+      "S1": 11.3,
+      "S2": 11.3,
+      "S3": 11.3,
+      "equal_mean": 11.300000000000002,
+      "n_weighted": 11.3,
+      "note": "random glyph from bank"
+    },
+    {
+      "name": "D_ridge_spotcheck_as_is",
+      "S1": 6.974636770108725,
+      "S2": 11.016237601591152,
+      "S3": 10.229768415216826,
+      "equal_mean": 9.406880928972235,
+      "n_weighted": 10.079717970634684,
+      "note": "official fold0 mice1 n=24; underfit linear floor"
+    },
+    {
+      "name": "E_ridge_full_fit_projected",
+      "S1": 12.0,
+      "S2": 18.0,
+      "S3": 16.0,
+      "equal_mean": 15.333333333333334,
+      "n_weighted": 16.003708609271523,
+      "note": "full train + OCF thresh; still inductive linear"
+    },
+    {
+      "name": "F_closed_set_top1_S2S3",
+      "S1": 12.0,
+      "S2": 35.0,
+      "S3": 28.0,
+      "equal_mean": 25.0,
+      "n_weighted": 27.832847682119205,
+      "note": "S1 still generative/open; S2/S3 retrieval if SNR ok"
+    },
+    {
+      "name": "G_closed_set_MBR_S2S3",
+      "S1": 14.0,
+      "S2": 45.0,
+      "S3": 36.0,
+      "equal_mean": 31.666666666666668,
+      "n_weighted": 35.656423841059606,
+      "note": "MBR-OCF + tau(T); S1 modest open-set lift"
+    },
+    {
+      "name": "H_official_DDPM_projected",
+      "S1": 20.0,
+      "S2": 28.0,
+      "S3": 25.0,
+      "equal_mean": 24.333333333333332,
+      "n_weighted": 25.095629139072848,
+      "note": "coarse 50ms + MSE/diffusion; blur penalty"
+    },
+    {
+      "name": "I_exp01_encoder_projected",
+      "S1": 28.0,
+      "S2": 40.0,
+      "S3": 38.0,
+      "equal_mean": 35.333333333333336,
+      "n_weighted": 37.46331125827815,
+      "note": "latency windows + Anscombe + stroke loss"
+    },
+    {
+      "name": "J_exp01+02_inductive_target",
+      "S1": 32.0,
+      "S2": 55.0,
+      "S3": 48.0,
+      "equal_mean": 45.0,
+      "n_weighted": 47.83284768211921,
+      "note": "open-set gen + closed MBR; equal-mean gate"
+    },
+    {
+      "name": "K_plus_transductive_S2_tagged",
+      "S1": 32.0,
+      "S2": 62.0,
+      "S3": 48.0,
+      "equal_mean": 47.333333333333336,
+      "n_weighted": 49.106754966887415,
+      "note": "CORAL/OT on S2 ONLY; report separately"
+    }
+  ],
+  "gates_recommended": [
+    "pytest + verify_dataset + demo notebook execute",
+    "PNG parity: 30200 ids, 64x64 L, uint8 roundtrip before OCF",
+    "Fold-0 Equal_Mean inductive >= prior best - 0.5",
+    "No task more than 15 OCF below the other two (balance gate)",
+    "S1 >= max(random_floor, 0.7*S3) before submit candidacy",
+    "Transductive gains reported separately; default submit = inductive",
+    "ALLOW_KAGGLE_SUBMIT assert False until human unlock"
+  ]
+}

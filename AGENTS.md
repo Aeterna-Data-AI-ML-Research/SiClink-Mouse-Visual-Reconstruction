@@ -11,6 +11,19 @@ Kaggle competition: reconstruct **64×64** grayscale Chinese-character images fr
 - Metric: **OCF** (0–100); final score = equal mean of Task1/2/3 means (not sample-count weighted)
 - Deadline: **2027-01-20 10:00 UTC**
 - Submission limit: **1 per team per day (UTC)**; max team size **5**
+- **Submit gate:** `ALLOW_KAGGLE_SUBMIT = False` (hard assert) until the user explicitly unlocks
+
+## Official evaluation canon (keep in sync with host page)
+
+Full text + agent checklist: **`docs/evaluation.md`** (update that file when Kaggle Evaluation text changes, then refresh this section).
+
+**OCF (0–100):** PNG `uint8` → `/255` float; GT binarize at **128**; align ref with rot **±10°**, trans **±2 px**, smooth warp ≤2 px; multi-scale **σ ∈ {1,2,4}**, orientations **0/45/90/135°**; score = overlap / union contour energy. Exact match → 100; blank vs character → 0. Local official code: `src/ocf/ocf_native.py` (CPU), `src/ocf/ocf_cuda.py` (GPU), API `src.ocf.score` — **do not fork**.
+
+**Aggregation:** \(N_1=2720\), \(N_2=5496\), \(N_3=21984\); \(S_j=\mathrm{mean}_i s_{j,i}\); \(S_{\mathrm{final}}=(S_1+S_2+S_3)/3\) (**not** N-weighted). All **30,200** samples are public LB; **no private holdout**.
+
+**Submission:** Build `submission.zip` with root `task1/` / `task2/` / `task3/` and one **64×64** mode-`L` PNG per `sample_id` (`test_task{k}_pic{i}.png`). Convert with `sources/kaggle_submission_adapter/convert_to_kaggle.py` → upload **`kaggle_submission.zip`** only (`sample_id`,`prediction` base64 PNG; 30,200 rows). Never upload the PNG zip. `sample_submission.csv` is black placeholders.
+
+Local CV must use PNG-parity scoring (`siclink.metrics.eval_ocf_uint8` or equivalent `pred/255` + `gt>=128` before `src.ocf.score`).
 
 ## Canonical paths (`configs/paths.yaml`)
 
@@ -32,8 +45,8 @@ Prefer these paths. Do not invent alternate dataset roots.
 2. **Do not commit secrets** (`kaggle.json`, `access_token`, API keys) or large binaries (`data/official_dataset/**/*.npz`, `data/raw/*.zip`, checkpoints). Respect `.gitignore`.
 3. **Prefer official APIs**: load with `sources/participant_package_en/src/dataloader.py` (`load_dataset`); score with `src.ocf.score`; package with `src.submission`; convert with `kaggle_submission_adapter/convert_to_kaggle.py`.
 4. **Treat vendor code carefully**: minimize edits under `sources/participant_package_*` and the adapter. Put new modeling code in repo-owned dirs (`src/` if added, `notebooks/`, `runs/` scripts)—do not fork the official OCF metric.
-5. **One PNG per `sample_id`**, mode `L`, 64×64, white-on-black. Upload **`kaggle_submission.zip`** (CSV), never the raw PNG zip.
-6. **Balance all three tasks** when designing validation and models. Task3 has the most samples but only 1/3 of the score.
+5. **One PNG per `sample_id`**, mode `L`, 64×64, white-on-black, exact IDs `test_task{1,2,3}_pic*`. Upload **`kaggle_submission.zip`** (CSV), never the raw PNG zip.
+6. **Balance all three tasks** when designing validation and models. Task3 has the most samples but only 1/3 of the score (`docs/evaluation.md`).
 7. **Smoke-test on `data/demo_dataset` first**, then scale to `data/official_dataset`.
 8. **Do not privately share competition code/data** outside the team (competition rules). Public forum sharing is OK if made available to all participants.
 9. **External data/models** must be publicly equally accessible (or meet Reasonableness Standard)—document every third-party asset and license in the run notes.
@@ -54,12 +67,14 @@ Prefer these paths. Do not invent alternate dataset roots.
 
 | Doc | Use when |
 |---|---|
+| `docs/evaluation.md` | **Host Evaluation/Submission canon** — update when Kaggle text changes |
 | `docs/competition.md` | Problem, tasks, metric, prizes |
 | `docs/data.md` | Splits, NPZ schema, loaders |
 | `docs/modeling.md` | Baselines, pitfalls, validation |
 | `docs/submission.md` | PNG → Kaggle CSV pipeline |
 | `docs/compliance.md` | Rules, licenses, eligibility |
 | `reports/ds_audit_report.md` | Full onboarding audit |
+| `reports/evaluation_compliance_standing.md` | Dataset/notebook standing vs Evaluation text |
 
 ## Success criteria for a modeling change
 

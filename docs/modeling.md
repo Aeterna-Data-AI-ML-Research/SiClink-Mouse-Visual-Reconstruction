@@ -48,7 +48,7 @@ Still emit **one** image per sample.
 | Put here | Avoid |
 |---|---|
 | `notebooks/` for EDA & prototypes | Editing OCF under `sources/.../ocf/` |
-| New package dir e.g. `src/siclink_models/` for reusable trainers | Duplicating datasets under random folders |
+| Repo-owned `siclink/` package for reusable trainers | Duplicating datasets under random folders |
 | `runs/<experiment_id>/` for logs, configs, metrics | Committing `.pt` / large preds |
 
 Record for every run: seed, `bin_ms`, trial pooling, epochs, data root, git commit if available.
