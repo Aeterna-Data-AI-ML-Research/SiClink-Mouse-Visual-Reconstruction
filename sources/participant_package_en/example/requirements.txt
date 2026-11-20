@@ -1,0 +1,6 @@
+# Dependencies for the conditional DDPM example and OCF evaluation.
+numpy
+scipy
+Pillow
+torch>=2.0
+diffusers==0.35.2

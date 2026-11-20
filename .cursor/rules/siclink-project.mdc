@@ -1,0 +1,36 @@
+---
+description: Core SiClink BCI competition project rules for all agents
+alwaysApply: true
+---
+
+# SiClink BCI repo — always on
+
+Read `AGENTS.md` and `docs/README.md` before non-trivial work.
+
+## Paths
+
+- Full data: `data/official_dataset/` (must contain `catalog.json`)
+- Demo data: `data/demo_dataset/`
+- Official code: `sources/participant_package_en/`
+- Adapter: `sources/kaggle_submission_adapter/`
+- Canonical map: `configs/paths.yaml`
+
+## Must
+
+- Load via `src.dataloader.load_dataset`; score via `src.ocf.score`
+- Smoke-test on demo data before full-data runs
+- Report Task1/2/3 scores separately; final = equal mean (not N-weighted)
+- Output 64×64 mode-L white-on-black PNGs; upload **kaggle_submission.zip** only
+- Keep competition data/secrets out of git; respect `.gitignore`
+
+## Must not
+
+- Redistribute competition data or privately share solution code outside the team
+- Edit OCF implementations to change metric behavior
+- Invent alternate dataset roots or skip the Kaggle adapter
+- Optimize only Task3 because it has more samples
+- Commit checkpoints, zip archives, or Kaggle credentials
+
+## New code
+
+Prefer `notebooks/`, new owned packages (e.g. `src/siclink_models/`), `runs/<exp>/`. Minimize forks of `sources/participant_package_*`.

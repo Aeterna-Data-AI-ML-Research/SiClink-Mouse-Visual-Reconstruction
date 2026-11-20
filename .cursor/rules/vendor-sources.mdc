@@ -1,0 +1,13 @@
+---
+description: Protect official participant package and OCF metric code
+globs: sources/participant_package_en/**/*,sources/participant_package_zh/**/*
+alwaysApply: false
+---
+
+# Vendor / official sources
+
+- Treat as upstream competition materials; prefer wrappers over edits
+- **Never** change OCF math in `src/ocf/` to inflate local scores
+- Bugfixes to the dataloader should be minimal, documented, and ideally upstream-compatible
+- Keep EN/ZH packages in sync if you must patch shared Python modules
+- New models belong outside these trees (repo-owned `src/` or `notebooks/`)

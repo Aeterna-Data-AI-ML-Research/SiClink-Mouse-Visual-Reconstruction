@@ -1,0 +1,18 @@
+# Canonical paths for this repo (relative to repo root)
+competition_slug: siclink-mouse-visual-reconstruction-bci-challenge
+competition_url: https://www.kaggle.com/competitions/siclink-mouse-visual-reconstruction-bci-challenge
+
+data:
+  raw_zip: data/raw/siclink-mouse-visual-reconstruction-bci-challenge.zip
+  official: data/official_dataset          # full train+test (catalog.json here)
+  demo: data/demo_dataset                  # tiny subset for smoke tests
+
+sources:
+  participant_en: sources/participant_package_en
+  participant_zh: sources/participant_package_zh
+  kaggle_adapter: sources/kaggle_submission_adapter
+
+outputs:
+  runs: runs
+  models: models
+  submissions: submissions

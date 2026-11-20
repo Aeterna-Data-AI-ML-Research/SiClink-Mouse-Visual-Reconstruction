@@ -1,0 +1,354 @@
+{
+  "n_files": 87,
+  "total_bytes": 249659601,
+  "files": [
+    {
+      "name": "_/\u53c2\u8d5b\u8005\u5305\u548c\u6848\u4f8b/README.md",
+      "bytes": 15206
+    },
+    {
+      "name": "_/\u53c2\u8d5b\u8005\u5305\u548c\u6848\u4f8b/data/catalog.json",
+      "bytes": 1790
+    },
+    {
+      "name": "_/\u53c2\u8d5b\u8005\u5305\u548c\u6848\u4f8b/data/test/task1/mice1/session1.npz",
+      "bytes": 24220
+    },
+    {
+      "name": "_/\u53c2\u8d5b\u8005\u5305\u548c\u6848\u4f8b/data/test/task1/mice2/session1.npz",
+      "bytes": 28870
+    },
+    {
+      "name": "_/\u53c2\u8d5b\u8005\u5305\u548c\u6848\u4f8b/data/test/task2/mice1/session5.npz",
+      "bytes": 6304
+    },
+    {
+      "name": "_/\u53c2\u8d5b\u8005\u5305\u548c\u6848\u4f8b/data/test/task2/mice2/session5.npz",
+      "bytes": 5340
+    },
+    {
+      "name": "_/\u53c2\u8d5b\u8005\u5305\u548c\u6848\u4f8b/data/test/task3/mice1/session1.npz",
+      "bytes": 2201
+    },
+    {
+      "name": "_/\u53c2\u8d5b\u8005\u5305\u548c\u6848\u4f8b/data/test/task3/mice2/session1.npz",
+      "bytes": 2201
+    },
+    {
+      "name": "_/\u53c2\u8d5b\u8005\u5305\u548c\u6848\u4f8b/data/train/mice1/session1.npz",
+      "bytes": 6058
+    },
+    {
+      "name": "_/\u53c2\u8d5b\u8005\u5305\u548c\u6848\u4f8b/data/train/mice2/session1.npz",
+      "bytes": 6108
+    },
+    {
+      "name": "_/\u53c2\u8d5b\u8005\u5305\u548c\u6848\u4f8b/data/train/pictures.npz",
+      "bytes": 8654
+    },
+    {
+      "name": "_/\u53c2\u8d5b\u8005\u5305\u548c\u6848\u4f8b/example/README.md",
+      "bytes": 1263
+    },
+    {
+      "name": "_/\u53c2\u8d5b\u8005\u5305\u548c\u6848\u4f8b/example/__init__.py",
+      "bytes": 616
+    },
+    {
+      "name": "_/\u53c2\u8d5b\u8005\u5305\u548c\u6848\u4f8b/example/model.py",
+      "bytes": 6448
+    },
+    {
+      "name": "_/\u53c2\u8d5b\u8005\u5305\u548c\u6848\u4f8b/example/predict.py",
+      "bytes": 5513
+    },
+    {
+      "name": "_/\u53c2\u8d5b\u8005\u5305\u548c\u6848\u4f8b/example/read_data.py",
+      "bytes": 1208
+    },
+    {
+      "name": "_/\u53c2\u8d5b\u8005\u5305\u548c\u6848\u4f8b/example/requirements.txt",
+      "bytes": 116
+    },
+    {
+      "name": "_/\u53c2\u8d5b\u8005\u5305\u548c\u6848\u4f8b/example/train.py",
+      "bytes": 8354
+    },
+    {
+      "name": "_/\u53c2\u8d5b\u8005\u5305\u548c\u6848\u4f8b/src/__init__.py",
+      "bytes": 109
+    },
+    {
+      "name": "_/\u53c2\u8d5b\u8005\u5305\u548c\u6848\u4f8b/src/dataloader.py",
+      "bytes": 6266
+    },
+    {
+      "name": "_/\u53c2\u8d5b\u8005\u5305\u548c\u6848\u4f8b/src/ocf/__init__.py",
+      "bytes": 49
+    },
+    {
+      "name": "_/\u53c2\u8d5b\u8005\u5305\u548c\u6848\u4f8b/src/ocf/ocf_cuda.py",
+      "bytes": 10694
+    },
+    {
+      "name": "_/\u53c2\u8d5b\u8005\u5305\u548c\u6848\u4f8b/src/ocf/ocf_native.py",
+      "bytes": 6981
+    },
+    {
+      "name": "_/\u53c2\u8d5b\u8005\u5305\u548c\u6848\u4f8b/src/ocf/score.py",
+      "bytes": 2761
+    },
+    {
+      "name": "_/\u53c2\u8d5b\u8005\u5305\u548c\u6848\u4f8b/src/spike_counts.py",
+      "bytes": 2793
+    },
+    {
+      "name": "_/\u53c2\u8d5b\u8005\u5305\u548c\u6848\u4f8b/src/submission.py",
+      "bytes": 3141
+    },
+    {
+      "name": "_/\u53c2\u8d5b\u8005\u5305\u548c\u6848\u4f8b/\u5f97\u5206\u6307\u6807.md",
+      "bytes": 5393
+    },
+    {
+      "name": "_/\u53c2\u8d5b\u8005\u5305\u548c\u6848\u4f8b/\u8d5b\u9898\u80cc\u666f\u4e0e\u6bd4\u8d5b\u4efb\u52a1.md",
+      "bytes": 3194
+    },
+    {
+      "name": "kaggle_submission_adapter/kaggle_submission_adapter/README.md",
+      "bytes": 1757
+    },
+    {
+      "name": "kaggle_submission_adapter/kaggle_submission_adapter/convert_to_kaggle.py",
+      "bytes": 2328
+    },
+    {
+      "name": "kaggle_submission_adapter/kaggle_submission_adapter/sample_submission.csv",
+      "bytes": 4025276
+    },
+    {
+      "name": "participant_package_en/participant_package_en/BACKGROUND_AND_TASKS.md",
+      "bytes": 3442
+    },
+    {
+      "name": "participant_package_en/participant_package_en/README.md",
+      "bytes": 16053
+    },
+    {
+      "name": "participant_package_en/participant_package_en/SCORING.md",
+      "bytes": 6497
+    },
+    {
+      "name": "participant_package_en/participant_package_en/data/catalog.json",
+      "bytes": 1790
+    },
+    {
+      "name": "participant_package_en/participant_package_en/data/test/task1/mice1/session1.npz",
+      "bytes": 24220
+    },
+    {
+      "name": "participant_package_en/participant_package_en/data/test/task1/mice2/session1.npz",
+      "bytes": 28870
+    },
+    {
+      "name": "participant_package_en/participant_package_en/data/test/task2/mice1/session5.npz",
+      "bytes": 6304
+    },
+    {
+      "name": "participant_package_en/participant_package_en/data/test/task2/mice2/session5.npz",
+      "bytes": 5340
+    },
+    {
+      "name": "participant_package_en/participant_package_en/data/test/task3/mice1/session1.npz",
+      "bytes": 2201
+    },
+    {
+      "name": "participant_package_en/participant_package_en/data/test/task3/mice2/session1.npz",
+      "bytes": 2201
+    },
+    {
+      "name": "participant_package_en/participant_package_en/data/train/mice1/session1.npz",
+      "bytes": 6058
+    },
+    {
+      "name": "participant_package_en/participant_package_en/data/train/mice2/session1.npz",
+      "bytes": 6108
+    },
+    {
+      "name": "participant_package_en/participant_package_en/data/train/pictures.npz",
+      "bytes": 8654
+    },
+    {
+      "name": "participant_package_en/participant_package_en/example/README.md",
+      "bytes": 1407
+    },
+    {
+      "name": "participant_package_en/participant_package_en/example/__init__.py",
+      "bytes": 616
+    },
+    {
+      "name": "participant_package_en/participant_package_en/example/model.py",
+      "bytes": 6448
+    },
+    {
+      "name": "participant_package_en/participant_package_en/example/predict.py",
+      "bytes": 5513
+    },
+    {
+      "name": "participant_package_en/participant_package_en/example/read_data.py",
+      "bytes": 1208
+    },
+    {
+      "name": "participant_package_en/participant_package_en/example/requirements.txt",
+      "bytes": 116
+    },
+    {
+      "name": "participant_package_en/participant_package_en/example/train.py",
+      "bytes": 8354
+    },
+    {
+      "name": "participant_package_en/participant_package_en/src/__init__.py",
+      "bytes": 109
+    },
+    {
+      "name": "participant_package_en/participant_package_en/src/dataloader.py",
+      "bytes": 6266
+    },
+    {
+      "name": "participant_package_en/participant_package_en/src/ocf/__init__.py",
+      "bytes": 49
+    },
+    {
+      "name": "participant_package_en/participant_package_en/src/ocf/ocf_cuda.py",
+      "bytes": 10694
+    },
+    {
+      "name": "participant_package_en/participant_package_en/src/ocf/ocf_native.py",
+      "bytes": 6981
+    },
+    {
+      "name": "participant_package_en/participant_package_en/src/ocf/score.py",
+      "bytes": 2761
+    },
+    {
+      "name": "participant_package_en/participant_package_en/src/spike_counts.py",
+      "bytes": 2793
+    },
+    {
+      "name": "participant_package_en/participant_package_en/src/submission.py",
+      "bytes": 3141
+    },
+    {
+      "name": "siclink_chinese_character_decoding_dataset/catalog.json",
+      "bytes": 5471
+    },
+    {
+      "name": "siclink_chinese_character_decoding_dataset/test/task1/mice1/session1.npz",
+      "bytes": 8826797
+    },
+    {
+      "name": "siclink_chinese_character_decoding_dataset/test/task1/mice1/session2.npz",
+      "bytes": 9047098
+    },
+    {
+      "name": "siclink_chinese_character_decoding_dataset/test/task1/mice1/session3.npz",
+      "bytes": 8800181
+    },
+    {
+      "name": "siclink_chinese_character_decoding_dataset/test/task1/mice1/session4.npz",
+      "bytes": 9292881
+    },
+    {
+      "name": "siclink_chinese_character_decoding_dataset/test/task1/mice2/session1.npz",
+      "bytes": 8980222
+    },
+    {
+      "name": "siclink_chinese_character_decoding_dataset/test/task1/mice2/session2.npz",
+      "bytes": 8505527
+    },
+    {
+      "name": "siclink_chinese_character_decoding_dataset/test/task1/mice2/session3.npz",
+      "bytes": 8940557
+    },
+    {
+      "name": "siclink_chinese_character_decoding_dataset/test/task1/mice2/session4.npz",
+      "bytes": 9800005
+    },
+    {
+      "name": "siclink_chinese_character_decoding_dataset/test/task2/mice1/session5.npz",
+      "bytes": 14902448
+    },
+    {
+      "name": "siclink_chinese_character_decoding_dataset/test/task2/mice2/session5.npz",
+      "bytes": 12803155
+    },
+    {
+      "name": "siclink_chinese_character_decoding_dataset/test/task3/mice1/session1.npz",
+      "bytes": 3402507
+    },
+    {
+      "name": "siclink_chinese_character_decoding_dataset/test/task3/mice1/session2.npz",
+      "bytes": 3654870
+    },
+    {
+      "name": "siclink_chinese_character_decoding_dataset/test/task3/mice1/session3.npz",
+      "bytes": 3496067
+    },
+    {
+      "name": "siclink_chinese_character_decoding_dataset/test/task3/mice1/session4.npz",
+      "bytes": 3842508
+    },
+    {
+      "name": "siclink_chinese_character_decoding_dataset/test/task3/mice2/session1.npz",
+      "bytes": 3389359
+    },
+    {
+      "name": "siclink_chinese_character_decoding_dataset/test/task3/mice2/session2.npz",
+      "bytes": 3356169
+    },
+    {
+      "name": "siclink_chinese_character_decoding_dataset/test/task3/mice2/session3.npz",
+      "bytes": 3542801
+    },
+    {
+      "name": "siclink_chinese_character_decoding_dataset/test/task3/mice2/session4.npz",
+      "bytes": 3798824
+    },
+    {
+      "name": "siclink_chinese_character_decoding_dataset/train/mice1/session1.npz",
+      "bytes": 13696261
+    },
+    {
+      "name": "siclink_chinese_character_decoding_dataset/train/mice1/session2.npz",
+      "bytes": 14707310
+    },
+    {
+      "name": "siclink_chinese_character_decoding_dataset/train/mice1/session3.npz",
+      "bytes": 13961842
+    },
+    {
+      "name": "siclink_chinese_character_decoding_dataset/train/mice1/session4.npz",
+      "bytes": 15295371
+    },
+    {
+      "name": "siclink_chinese_character_decoding_dataset/train/mice2/session1.npz",
+      "bytes": 13608039
+    },
+    {
+      "name": "siclink_chinese_character_decoding_dataset/train/mice2/session2.npz",
+      "bytes": 13440074
+    },
+    {
+      "name": "siclink_chinese_character_decoding_dataset/train/mice2/session3.npz",
+      "bytes": 14196702
+    },
+    {
+      "name": "siclink_chinese_character_decoding_dataset/train/mice2/session4.npz",
+      "bytes": 15283336
+    },
+    {
+      "name": "siclink_chinese_character_decoding_dataset/train/pictures.npz",
+      "bytes": 2707813
+    }
+  ]
+}

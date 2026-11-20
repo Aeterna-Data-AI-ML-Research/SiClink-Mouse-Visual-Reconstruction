@@ -1,0 +1,84 @@
+{
+  "window_ms": 250,
+  "stimulus_ms": 250,
+  "sample_rate_hz": 30000,
+  "time_rule": "rising_interval_halves_cap250_round_end",
+  "image_size": [
+    64,
+    64
+  ],
+  "blocks": [
+    {
+      "split": "test",
+      "task": "task2",
+      "mouse": "mice1",
+      "session": "session5",
+      "path": "test/task2/mice1/session5.npz",
+      "n_units": 134,
+      "n_samples": 1
+    },
+    {
+      "split": "test",
+      "task": "task2",
+      "mouse": "mice2",
+      "session": "session5",
+      "path": "test/task2/mice2/session5.npz",
+      "n_units": 78,
+      "n_samples": 1
+    },
+    {
+      "split": "test",
+      "task": "task3",
+      "mouse": "mice1",
+      "session": "session1",
+      "path": "test/task3/mice1/session1.npz",
+      "n_units": 134,
+      "n_samples": 1
+    },
+    {
+      "split": "test",
+      "task": "task1",
+      "mouse": "mice1",
+      "session": "session1",
+      "path": "test/task1/mice1/session1.npz",
+      "n_units": 134,
+      "n_samples": 1
+    },
+    {
+      "split": "train",
+      "task": "train",
+      "mouse": "mice2",
+      "session": "session1",
+      "path": "train/mice2/session1.npz",
+      "n_units": 78,
+      "n_samples": 4
+    },
+    {
+      "split": "test",
+      "task": "task3",
+      "mouse": "mice2",
+      "session": "session1",
+      "path": "test/task3/mice2/session1.npz",
+      "n_units": 78,
+      "n_samples": 1
+    },
+    {
+      "split": "train",
+      "task": "train",
+      "mouse": "mice1",
+      "session": "session1",
+      "path": "train/mice1/session1.npz",
+      "n_units": 134,
+      "n_samples": 4
+    },
+    {
+      "split": "test",
+      "task": "task1",
+      "mouse": "mice2",
+      "session": "session1",
+      "path": "test/task1/mice2/session1.npz",
+      "n_units": 78,
+      "n_samples": 1
+    }
+  ]
+}

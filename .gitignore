@@ -1,0 +1,74 @@
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.idea/
+.vscode/
+*.code-workspace
+
+# AppleDouble resource forks (common on non-APFS / network volumes)
+._*
+.Spotlight-V100
+.Trashes
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+.ipynb_checkpoints/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+*.log
+
+# --- Secrets / credentials ---
+.kaggle/
+**/kaggle.json
+**/access_token
+*.pem
+*.key
+
+# --- Large competition data (download via Kaggle CLI; keep directory markers) ---
+data/raw/*.zip
+data/raw/_unzip/
+data/official_dataset/**
+!data/official_dataset/.gitkeep
+!data/official_dataset/README.md
+
+# Demo NPZs (~few MB) may be tracked under data/demo_dataset for offline EDA.
+# Mirror copies inside sources/ packages stay local-only to avoid duplication in git.
+sources/participant_package_en/data/
+sources/participant_package_zh/data/
+
+# --- Experiment artifacts ---
+runs/
+models/**
+!models/.gitkeep
+submissions/**
+!submissions/.gitkeep
+!submissions/README.md
+*.pt
+*.pth
+*.ckpt
+*.onnx
+wandb/
+mlruns/
+outputs/
+lightning_logs/
+
+# --- Notebook / local caches ---
+*.parquet
+*.h5
+*.hdf5
+tmp/
+scratch/

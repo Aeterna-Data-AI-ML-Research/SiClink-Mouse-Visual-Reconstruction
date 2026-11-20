@@ -1,0 +1,14 @@
+---
+description: Conventions for competition notebooks and EDA
+globs: notebooks/**/*.ipynb
+alwaysApply: false
+---
+
+# Notebooks
+
+- Resolve repo root robustly; use `data/demo_dataset` by default, gate full data behind a flag
+- Add `sources/participant_package_en` to `sys.path` instead of copying the loader
+- Show glyphs + spike rasters/rates; print shapes `(n_trials, n_units, n_bins)`
+- When scoring, use official OCF (`float/255` preds, refs `>= 128`)
+- Clear outputs of huge arrays before commit; avoid embedding dataset blobs
+- Name notebooks `NN_topic.ipynb` (e.g. `02_train_cnn.ipynb`); link findings into `runs/` or `docs/` if durable

@@ -1,0 +1,14 @@
+---
+description: Submission packaging and Kaggle upload constraints
+globs: submissions/**/*,sources/kaggle_submission_adapter/**/*,**/submission.py
+alwaysApply: false
+---
+
+# Submissions
+
+- PNG zip root must be `task1/`, `task2/`, `task3/` with `<sample_id>.png` only
+- Convert with `sources/kaggle_submission_adapter/convert_to_kaggle.py`
+- Upload **`kaggle_submission.zip`** (CSV of base64 PNGs), never the PNG zip
+- Limit: **1 submission / team / day (UTC)** — ask the user before uploading
+- Do not hand-edit prediction pixels in CSV; do not use `sample_submission.csv` as a model
+- Keep artifacts under `submissions/<run_name>/` with a short README of the generating run
