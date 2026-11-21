@@ -50,15 +50,17 @@ Without uploading, build zip locally and assert:
 - Round-trip: PNG → `/255` → `src.ocf.score` matches in-memory uint8 path (±1e-6 mean)
 - File size sanity: no empty / all-black accidental dump (`mean ink > 0` on ≥99% preds)
 
-### Gate 3 — Local score quality (inductive Fold-0 on official)
-Promote a candidate only if **all** hold vs previous best inductive:
+### Gate 3 — Pareto per-task non-degradation (inductive Fold-0)
+Config: `configs/promotion_gates.yaml` (via `siclink.gates`). Promote only if **all** hold vs prior best inductive:
 | Check | Rule |
 |---|---|
-| Equal_Mean | ≥ prior best − 0.5 (no silent regressions) |
-| Balance | `min(S1,S2,S3) ≥ max(S1,S2,S3) − 15` |
-| Open-set | `S1 ≥ max(11.3, 0.7 × S3)` (beat random; don’t starve Task1) |
-| Mice | Both mice Equal_Mean within 10 of each other |
-| Tag | Default candidate = **inductive**; transductive logged separately |
+| Equal_Mean | ≥ prior best **+ 0.5** (with paired bootstrap 95% CI logged) |
+| S1 protect | ≥ `max(12.0, prior_S1 − 1.0)` |
+| S2 / S3 | ≥ prior − 1.5 each (allows closed-set lifts without cross-task caps) |
+| Mice | `mice{1,2}_equal ≥ prior_mice − 1.0` |
+| Tag | Primary track = **inductive**; transductive logged separately |
+
+Removed artificial caps (`max−min≤15`, `S1≥0.7×S3`, `|mice1−mice2|≤10`).
 
 ### Gate 4 — Model-class gates
 - Linear/ridge: require Anscombe or log1p beat binary @ same `bin_ms` on Fold-0 S2+S3 mean

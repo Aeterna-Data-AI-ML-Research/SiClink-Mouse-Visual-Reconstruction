@@ -1,0 +1,13 @@
+{
+  "allow_kaggle_submit": false,
+  "pipeline": "exp02_hybrid_mbr_exp00+MBR_pack",
+  "n_total": 30200,
+  "png_zip_mb": 13.322577,
+  "kaggle_zip_mb": 6.692995,
+  "validator": {
+    "ok": true,
+    "errors": [],
+    "n_rows": 30200,
+    "ink_mean": 0.21080398559570312
+  }
+}

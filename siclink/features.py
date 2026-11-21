@@ -169,16 +169,49 @@ def apply_vst(x: np.ndarray, transform: TransformName) -> np.ndarray:
     raise ValueError(transform)
 
 
-def multi_resolution_features(
+def compact_v1_features(
     block: BlockData,
     *,
     transform: TransformName = "anscombe",
     fine_bin_ms: int = 10,
-    fine_window_ms: tuple[int, int] = (25, 225),
+    fine_window_ms: tuple[int, int] = (20, 220),
     coarse_bin_ms: int = 50,
     include_pop_rate: bool = True,
+    standardize_block: bool = True,
 ) -> np.ndarray:
-    """Per-sample feature matrix (n_samples, F) with fine+coarse counts + optional pop rate."""
+    """Compact float32 features for linear/prototype baselines.
+
+    Default: 10 ms Anscombe over 20–220 ms (20 bins/unit) + 50 ms coarse (5 bins/unit)
+    + optional pop-rate. Optionally z-score using **this block's** unlabeled mean/std
+    (handles cross-day firing-rate drift for session4 / session5).
+    """
+    x = multi_resolution_features(
+        block,
+        transform=transform,
+        fine_bin_ms=fine_bin_ms,
+        fine_window_ms=fine_window_ms,
+        coarse_bin_ms=coarse_bin_ms,
+        include_pop_rate=include_pop_rate,
+    ).astype(np.float32, copy=False)
+    if standardize_block and len(x) > 1:
+        mu, sd = standardize_fit(x)
+        x = standardize_apply(x, mu, sd)
+    return x
+
+
+def multi_resolution_features(
+    block: BlockData,
+    *,
+    transform: TransformName = "anscombe",
+    fine_bin_ms: int = 5,
+    fine_window_ms: tuple[int, int] = (0, 250),
+    coarse_bin_ms: int = 25,
+    include_pop_rate: bool = True,
+) -> np.ndarray:
+    """Per-sample feature matrix (n_samples, F) with fine+coarse counts + optional pop rate.
+
+    Default: 5 ms × 0–250 ms (50 bins/unit) + 25 ms coarse (10 bins/unit) + pop rate.
+    """
     fine = count_matrix(block, bin_ms=fine_bin_ms, binary=(transform == "binary"), average_trials=True)
     coarse = count_matrix(block, bin_ms=coarse_bin_ms, binary=(transform == "binary"), average_trials=True)
     if transform != "binary":
@@ -192,10 +225,56 @@ def multi_resolution_features(
 
     parts = [fine_u, coarse]
     if include_pop_rate:
-        # total population rate scalar from fine bins → (n_samples, 1)
         pop = fine.reshape(len(block), block.n_units, n_bins_fine).mean(axis=(1, 2))
         parts.append(pop.reshape(len(block), 1).astype(np.float32))
     return np.concatenate(parts, axis=1).astype(np.float32)
+
+
+def snr_weights_from_fit(
+    X: np.ndarray,
+    targets: np.ndarray,
+    *,
+    eps: float = 1e-6,
+) -> np.ndarray:
+    """Per-feature SNR across repeated targets on the fit split only (ANOVA-style)."""
+    X = np.asarray(X, dtype=np.float64)
+    targets = np.asarray(targets)
+    classes = np.unique(targets)
+    if len(classes) < 2 or len(X) < 4:
+        return np.ones(X.shape[1], dtype=np.float32)
+    means = []
+    within = []
+    for c in classes:
+        xc = X[targets == c]
+        means.append(xc.mean(0))
+        if len(xc) > 1:
+            within.append(xc.var(0, ddof=1))
+    means_arr = np.stack(means, axis=0)
+    signal = means_arr.var(axis=0)
+    noise = np.mean(np.stack(within, axis=0), axis=0) if within else np.ones_like(signal)
+    w = signal / (noise + eps)
+    w = w / (np.median(w) + eps)
+    return np.clip(w, 0.05, 20.0).astype(np.float32)
+
+
+def apply_feature_weights(X: np.ndarray, w: np.ndarray) -> np.ndarray:
+    return (np.asarray(X, dtype=np.float32) * np.asarray(w, dtype=np.float32)[None, :]).astype(np.float32)
+
+
+def huber_pool_vectors(xs: list[np.ndarray], *, z_clip: float = 3.0) -> np.ndarray:
+    """Robust mean across trial feature vectors; downweight >z_clip residual bursts."""
+    if not xs:
+        raise ValueError("empty")
+    if len(xs) == 1:
+        return np.asarray(xs[0], dtype=np.float32)
+    stack = np.stack([np.asarray(x, dtype=np.float64) for x in xs], axis=0)
+    med = np.median(stack, axis=0)
+    mad = np.median(np.abs(stack - med), axis=0) + 1e-6
+    z = np.abs(stack - med) / mad
+    weights = np.clip(1.0 - (z / z_clip - 1.0).clip(0, None), 0.05, 1.0)
+    # scalar weight per trial = mean over features
+    tw = weights.mean(axis=1, keepdims=True)
+    return ((stack * tw).sum(0) / tw.sum()).astype(np.float32)
 
 
 def pool_trials_cube(cube: np.ndarray) -> tuple[np.ndarray, np.ndarray, float]:

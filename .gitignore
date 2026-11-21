@@ -72,3 +72,4 @@ lightning_logs/
 *.hdf5
 tmp/
 scratch/
+.cache_tmp/

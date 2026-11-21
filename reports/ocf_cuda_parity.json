@@ -1,0 +1,14 @@
+{
+  "allow_kaggle_submit": false,
+  "pod_id": "csklqsgqh1vbcq",
+  "gpu": "NVIDIA A40",
+  "n_pairs": 256,
+  "max_abs_diff": 1.2859916729723864e-05,
+  "mean_abs_diff": 1.2189134724980427e-06,
+  "cpu_sec": 51.512123961001635,
+  "cuda_sec": 4.109268928994425,
+  "cpu_imgs_per_sec": 4.9697038350391125,
+  "cuda_imgs_per_sec": 62.29818598478672,
+  "parity_ok": true,
+  "note": "Synced from RunPod A40 EU-SE-1; bank building with top_k=32 after parity"
+}

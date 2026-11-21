@@ -99,7 +99,8 @@ def make_fold_splits(
         else:
             unseen = unseen_pool[f * n_unseen : (f + 1) * n_unseen]
         seen = np.setdiff1d(np.arange(n_glyphs), unseen, assume_unique=False)
-        held = sessions[f % len(sessions)]
+        # Fold 0 holds out session4 (Task2 analogue); Fold 1 → session3, etc.
+        held = sessions[3 - (f % 4)]
         train_sess = [s for s in sessions if s != held]
         # demo may only have session1 — handled by callers checking available sessions
         folds.append(
@@ -267,3 +268,21 @@ def sample_dynamic_trial_pool(
         return [members[i] for i in idx]
     idx = rng.choice(len(members), size=T, replace=True)
     return [members[i] for i in idx]
+
+
+def make_inner_calib(
+    seen_targets: np.ndarray,
+    *,
+    n_calib: int = 160,
+    seed: int = 0,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Hold out ``n_calib`` seen glyphs for Inner-Calib (early stop / post / ensemble).
+
+    Gradients must use only the returned fit set — never Val-S1/S2/S3.
+    """
+    rng = np.random.default_rng(seed)
+    seen = np.asarray(seen_targets, dtype=np.int64)
+    n_calib = int(min(n_calib, max(1, len(seen) // 8)))
+    calib = np.sort(rng.choice(seen, size=n_calib, replace=False))
+    fit = np.setdiff1d(seen, calib, assume_unique=False)
+    return fit, calib

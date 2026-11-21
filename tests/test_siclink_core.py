@@ -18,8 +18,10 @@ from siclink.features import (
     load_pictures,
     multi_resolution_features,
 )
-from siclink.metrics import equal_mean, eval_ocf_uint8, float_to_uint8_png_pixels
+from siclink.gates import evaluate_promotion, load_promotion_gates
+from siclink.metrics import binarize_ref_uint8, equal_mean, eval_ocf_uint8, float_to_uint8_png_pixels
 from siclink.paths import ALLOW_KAGGLE_SUBMIT, load_paths
+from siclink.postprocess import apply_postprocess, binarize_glyphs, PostParams
 from siclink.validation import build_fold_protocol, make_fold_splits
 
 assert ALLOW_KAGGLE_SUBMIT is False
@@ -55,7 +57,7 @@ def test_png_roundtrip_ocf(demo_root):
     pics = load_pictures(demo_root)
     gt = pics[0]
     # Host compares float pred to binarized ref; a crisp binary glyph should score ~100
-    crisp = ((gt >= 128) * 255).astype(np.uint8)
+    crisp = binarize_ref_uint8(gt)
     pred_f = crisp.astype(np.float32) / 255.0
     u8 = float_to_uint8_png_pixels(pred_f)[0]
     scores = eval_ocf_uint8(u8, crisp, device="cpu")
@@ -67,6 +69,37 @@ def test_png_roundtrip_ocf(demo_root):
     # Anti-aliased originals vs binarized refs are imperfect by design of OCF inputs
     s_aa = float(eval_ocf_uint8(gt, gt, device="cpu")[0])
     assert s_aa >= s0
+    assert s_aa < 95.0  # explains historical self(AA)≈70.8 on official glyphs
+
+
+def test_bin128_self_ceiling(demo_root):
+    """Official path: pred bin128 /255 vs GT thr128 → exact match → 100."""
+    pics = load_pictures(demo_root)
+    gt = pics[0]
+    pred = ((gt >= 128) * 255).astype(np.uint8)
+    sc = float(eval_ocf_uint8(pred, gt, device="cpu")[0])
+    assert sc == 100.0
+    sc2 = float(eval_ocf_uint8(binarize_glyphs(pics[:3]), pics[:3], device="cpu").mean())
+    assert sc2 == 100.0
+
+
+def test_postprocess_hard():
+    x = np.linspace(0, 1, 64 * 64, dtype=np.float32).reshape(1, 64, 64)
+    u8 = apply_postprocess(x, PostParams("hard", theta=0.5))
+    assert u8.shape == (1, 64, 64) and u8.dtype == np.uint8
+    assert set(np.unique(u8)).issubset({0, 255})
+
+
+def test_promotion_gates_pareto():
+    g = load_promotion_gates()
+    assert g["equal_mean_min_lift"] == 0.5
+    assert g["s1_floor"] == 12.0
+    prior = {"equal_mean": 20.0, "S1": 15.0, "S2": 25.0, "S3": 22.0, "mice1_equal": 20.0, "mice2_equal": 20.0}
+    good = {"track": "inductive", "equal_mean": 21.0, "S1": 14.5, "S2": 26.0, "S3": 23.0, "mice1_equal": 21.0, "mice2_equal": 20.5}
+    assert evaluate_promotion(good, prior)["promote"] is True
+    bad = dict(good, equal_mean=20.2)  # lift < 0.5
+    assert evaluate_promotion(bad, prior)["promote"] is False
+    assert evaluate_promotion(dict(good, track="transductive"), prior)["promote"] is False
 
 
 

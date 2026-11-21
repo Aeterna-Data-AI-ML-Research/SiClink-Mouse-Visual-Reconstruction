@@ -1,0 +1,22 @@
+{
+  "allow_kaggle_submit": false,
+  "official": true,
+  "n_total": 30200,
+  "png_zip_mb": 12.666057,
+  "ALLOW_KAGGLE_SUBMIT": false,
+  "validator": {
+    "ok": true,
+    "errors": [],
+    "n_rows": 30200,
+    "ink_checks": {
+      "n": 100,
+      "mean": 0.1960595703125,
+      "min": 0.122314453125,
+      "max": 0.263427734375,
+      "within_08_35_frac": 1.0
+    },
+    "has_appledouble": false
+  },
+  "kaggle_zip_mb": 6.970028,
+  "elapsed_sec": 159.07195525
+}

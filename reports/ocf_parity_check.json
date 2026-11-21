@@ -1,0 +1,8 @@
+{
+  "n": 128,
+  "cpu_sec": 0.08606558399999997,
+  "cpu_imgs_per_sec": 1487.2379184692459,
+  "cuda_available": false,
+  "max_abs_delta": null,
+  "mean_abs_delta": null
+}

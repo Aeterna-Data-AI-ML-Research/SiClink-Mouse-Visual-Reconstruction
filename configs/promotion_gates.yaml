@@ -1,0 +1,15 @@
+# Pareto per-task non-degradation gates (primary track = inductive).
+# Update prior_best_* in runs/exp00_full_official/prior_best.json after each promote.
+
+track: inductive
+equal_mean_min_lift: 0.5   # Equal_Mean >= prior_best + 0.5
+s1_floor: 12.0             # S1 >= max(12.0, prior_S1 - s1_max_drop)
+s1_max_drop: 1.0
+s2_max_drop: 1.5
+s3_max_drop: 1.5
+mice_equal_max_drop: 1.0
+transductive_logged_separately: true
+notes: >
+  Replaces artificial cross-task gap caps (max-min<=15, S1>=0.7*S3, |mice1-mice2|<=10).
+  Protects zero-shot Task1 without capping closed-set S2/S3 gains.
+  Log paired bootstrap 95% CI with every candidate.

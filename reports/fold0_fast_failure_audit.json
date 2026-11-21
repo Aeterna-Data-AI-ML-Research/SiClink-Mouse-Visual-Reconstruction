@@ -1,0 +1,125 @@
+{
+  "allow_kaggle_submit": false,
+  "heldout_session": "session4",
+  "bugs": [
+    {
+      "id": "B1_feature_dim",
+      "detail": "fold0_fast used fine_bin_ms=5 over 0\u2013250 ms \u2192 50 bins/unit (mice1 F=8041). With max_fit\u22483500\u20136000 and Ridge(alpha=30), this overfits single-trial noise (p\u226bn).",
+      "severity": "high"
+    },
+    {
+      "id": "B2_session4_norm_mismatch",
+      "detail": "Val-S2 held-out session4: norms were fit only on train sessions ['session1', 'session2', 'session3']. Session4 features were z-scored with train-session fallback \u03bc/\u03c3, NOT session4's own unlabeled marginal spike mean/std \u2192 cross-day rate drift destroys cosine prototypes.",
+      "severity": "critical"
+    },
+    {
+      "id": "B3_m1_hybrid_drag",
+      "detail": "S2/S3 used hybrid bank|M1. If Top-1 glyph retrieval is weak OR M1 blur leaks in, OCF can fall near/below random-glyph floor (~11.3) even when classification carries some signal.",
+      "severity": "high"
+    },
+    {
+      "id": "B4_subsample_max_fit",
+      "detail": "fold0_fast subsampled fit (max_fit=3500/6000) and val (max_val=200/256); not a full Fold-0 estimate.",
+      "severity": "medium"
+    }
+  ],
+  "accuracy": {
+    "old_raw": {
+      "mice1": {
+        "S2": {
+          "n": 400,
+          "n_classes": 2408,
+          "chance_top1": 0.0004152823920265781,
+          "top1_acc": 0.0325,
+          "top5_acc": 0.095,
+          "top20_acc": 0.2,
+          "ocf_top1_glyph": 17.829367846419494,
+          "ocf_random_glyph": 12.01886232508886
+        },
+        "S3": {
+          "n": 400,
+          "n_classes": 2408,
+          "chance_top1": 0.0004152823920265781,
+          "top1_acc": 0.0025,
+          "top5_acc": 0.015,
+          "top20_acc": 0.065,
+          "ocf_top1_glyph": 14.925662468690255,
+          "ocf_random_glyph": 12.105867561247024
+        }
+      },
+      "mice2": {
+        "S2": {
+          "n": 400,
+          "n_classes": 2408,
+          "chance_top1": 0.0004152823920265781,
+          "top1_acc": 0.0075,
+          "top5_acc": 0.0225,
+          "top20_acc": 0.075,
+          "ocf_top1_glyph": 13.956163484189041,
+          "ocf_random_glyph": 12.01886232508886
+        },
+        "S3": {
+          "n": 400,
+          "n_classes": 2408,
+          "chance_top1": 0.0004152823920265781,
+          "top1_acc": 0.0075,
+          "top5_acc": 0.015,
+          "top20_acc": 0.0525,
+          "ocf_top1_glyph": 15.08913412996746,
+          "ocf_random_glyph": 12.105867561247024
+        }
+      }
+    },
+    "block_zscore_compact": {
+      "mice1": {
+        "S2": {
+          "n": 400,
+          "n_classes": 2408,
+          "chance_top1": 0.0004152823920265781,
+          "top1_acc": 0.0225,
+          "top5_acc": 0.075,
+          "top20_acc": 0.1975,
+          "ocf_top1_glyph": 17.1286510381687,
+          "ocf_random_glyph": 12.01886232508886
+        },
+        "S3": {
+          "n": 400,
+          "n_classes": 2408,
+          "chance_top1": 0.0004152823920265781,
+          "top1_acc": 0.0075,
+          "top5_acc": 0.0125,
+          "top20_acc": 0.07,
+          "ocf_top1_glyph": 14.075640917135257,
+          "ocf_random_glyph": 12.105867561247024
+        }
+      },
+      "mice2": {
+        "S2": {
+          "n": 400,
+          "n_classes": 2408,
+          "chance_top1": 0.0004152823920265781,
+          "top1_acc": 0.0075,
+          "top5_acc": 0.0425,
+          "top20_acc": 0.105,
+          "ocf_top1_glyph": 15.359976637402177,
+          "ocf_random_glyph": 12.01886232508886
+        },
+        "S3": {
+          "n": 400,
+          "n_classes": 2408,
+          "chance_top1": 0.0004152823920265781,
+          "top1_acc": 0.0,
+          "top5_acc": 0.0125,
+          "top20_acc": 0.0525,
+          "ocf_top1_glyph": 13.63449823024434,
+          "ocf_random_glyph": 12.105867561247024
+        }
+      }
+    }
+  },
+  "elapsed_sec": 1436.8117218749999,
+  "verdict_lines": [
+    "mice1 S2 Top-1: old_raw=3.2500% compact_blockZ=2.2500% (chance\u22480.0415%)",
+    "mice2 S2 Top-1: old_raw=0.7500% compact_blockZ=0.7500% (chance\u22480.0415%)"
+  ]
+}

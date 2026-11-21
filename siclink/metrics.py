@@ -72,6 +72,98 @@ def equal_mean(s1: float, s2: float, s3: float) -> float:
     return float((s1 + s2 + s3) / 3.0)
 
 
+def binarize_ref_uint8(gt: np.ndarray, thr: int = 128) -> np.ndarray:
+    """Glyph bank / prediction crisp form matching host GT binarization display."""
+    return ((np.asarray(gt) >= thr) * 255).astype(np.uint8)
+
+
+def assert_mice_balance(items: list, *, task: str, tol: int = 0) -> dict[str, int]:
+    """Official tasks are 50/50 mice1/mice2; assert for aggregation parity."""
+    from collections import Counter
+
+    c = Counter(it["mouse"] for it in items)
+    n1, n2 = int(c.get("mice1", 0)), int(c.get("mice2", 0))
+    if abs(n1 - n2) > tol:
+        raise AssertionError(f"{task} mice imbalance mice1={n1} mice2={n2}")
+    return {"mice1": n1, "mice2": n2, "total": n1 + n2}
+
+
+def run_ocf_parity_benchmark(
+    pred_uint8: np.ndarray,
+    gt_uint8: np.ndarray,
+    *,
+    out_path: Path | None = None,
+    batch_size: int = 8,
+) -> dict[str, Any]:
+    """CPU vs CUDA OCF parity on up to n pairs; CPU-only fallback is OK."""
+    import time
+
+    pred = np.asarray(pred_uint8, dtype=np.uint8)
+    gt = np.asarray(gt_uint8, dtype=np.uint8)
+    if pred.ndim == 2:
+        pred, gt = pred[None], gt[None]
+    n = len(pred)
+    t0 = time.perf_counter()
+    cpu = eval_ocf_uint8(pred, gt, device="cpu", batch_size=batch_size)
+    t_cpu = time.perf_counter() - t0
+    out: dict[str, Any] = {
+        "n": n,
+        "cpu_sec": t_cpu,
+        "cpu_imgs_per_sec": n / max(t_cpu, 1e-9),
+        "cuda_available": False,
+        "max_abs_delta": None,
+        "mean_abs_delta": None,
+    }
+    try:
+        import torch
+
+        cuda_ok = bool(torch.cuda.is_available())
+    except Exception:
+        cuda_ok = False
+    out["cuda_available"] = cuda_ok
+    if cuda_ok:
+        t1 = time.perf_counter()
+        gpu = eval_ocf_uint8(pred, gt, device="cuda", batch_size=batch_size)
+        t_gpu = time.perf_counter() - t1
+        delta = np.abs(cpu.astype(np.float64) - gpu.astype(np.float64))
+        out.update(
+            {
+                "cuda_sec": t_gpu,
+                "cuda_imgs_per_sec": n / max(t_gpu, 1e-9),
+                "max_abs_delta": float(delta.max()),
+                "mean_abs_delta": float(delta.mean()),
+            }
+        )
+    if out_path is not None:
+        Path(out_path).parent.mkdir(parents=True, exist_ok=True)
+        Path(out_path).write_text(json.dumps(out, indent=2), encoding="utf-8")
+    return out
+
+
+def paired_bootstrap_equal_mean(
+    s1: np.ndarray,
+    s2: np.ndarray,
+    s3: np.ndarray,
+    *,
+    n_boot: int = 500,
+    seed: int = 0,
+) -> dict[str, Any]:
+    """Bootstrap CI for Equal_Mean with independent task resampling (official agg)."""
+    a1 = np.asarray(s1, dtype=np.float64).ravel()
+    a2 = np.asarray(s2, dtype=np.float64).ravel()
+    a3 = np.asarray(s3, dtype=np.float64).ravel()
+    em = equal_mean(float(a1.mean()), float(a2.mean()), float(a3.mean()))
+    rng = np.random.default_rng(seed)
+    boots = np.empty(n_boot, dtype=np.float64)
+    for i in range(n_boot):
+        m1 = a1[rng.integers(0, len(a1), size=len(a1))].mean()
+        m2 = a2[rng.integers(0, len(a2), size=len(a2))].mean()
+        m3 = a3[rng.integers(0, len(a3), size=len(a3))].mean()
+        boots[i] = (m1 + m2 + m3) / 3.0
+    lo, hi = np.quantile(boots, [0.025, 0.975])
+    return {"equal_mean": em, "ci95": [float(lo), float(hi)], "n_boot": n_boot}
+
+
 def bootstrap_ci(
     scores: np.ndarray,
     *,
