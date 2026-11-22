@@ -1,0 +1,39 @@
+{
+  "as_of_utc": "2026-11-21",
+  "live_lb": 22.63617,
+  "live_ref": "58677524",
+  "live_sha256": "2f703a21266d34d2c68e4db92a8e067cbfae6ddfbe805c37ac1303457126e27b",
+  "lb_number_one": 35.33859,
+  "files": [
+    {
+      "name": "01_CANON_RULES_DATA_AND_OCF_METRIC.md",
+      "bytes": 14249,
+      "lines": 263,
+      "sha256": "3a514b167a10ac5514a54a45a67f5377199414ce7e10a516bbb4beb193b57aab"
+    },
+    {
+      "name": "02_MASTER_SCOREBOARD_AND_CV_LB_CALIBRATION.md",
+      "bytes": 4495,
+      "lines": 93,
+      "sha256": "1769483c1228a8036b334ba9d701bcad5cd0f7a8215317945a8bae70b799e51e"
+    },
+    {
+      "name": "03_DEAD_ENDS_AND_FAILURE_POSTMORTEMS.md",
+      "bytes": 5162,
+      "lines": 93,
+      "sha256": "1f17ced9e83d0a0ca2a5e9a6d0e8009b5a96d04e71eabf960e6ec209874bb0b9"
+    },
+    {
+      "name": "04_REPO_ARCHITECTURE_AND_SUBMISSION_CONTRACT.md",
+      "bytes": 6328,
+      "lines": 149,
+      "sha256": "6801a3a0336726d94b7ab6f4e9bcc966a139c143a2c1d1095c6f7615afdba61a"
+    },
+    {
+      "name": "05_GM_WAR_ROOM_BRIEF_EXP06_TO_35PLUS.md",
+      "bytes": 3839,
+      "lines": 61,
+      "sha256": "0c0c9cf1edfa566272704c0924cb2326e5693464a34c69d9d09fa35be5489e0b"
+    }
+  ]
+}

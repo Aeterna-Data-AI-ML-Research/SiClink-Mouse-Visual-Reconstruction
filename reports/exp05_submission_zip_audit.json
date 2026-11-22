@@ -1,0 +1,214 @@
+{
+  "dir": "/Volumes/pics/kaggle/SiClink/Untitled/submissions/exp05_inductive",
+  "rules_source": "docs/evaluation.md + docs/submission.md",
+  "png_zip": {
+    "path": "submissions/exp05_inductive/submission.zip",
+    "bytes": 12804489,
+    "mb": 12.8045,
+    "sha256": "30a2ffc6c542a31e6faf136b73d9ccdecfe413602f9005d66d42f8e2ffcce825",
+    "n_entries": 30200,
+    "has_mac_junk": false,
+    "junk_count": 0,
+    "top_level": [
+      "task1",
+      "task2",
+      "task3"
+    ],
+    "nested_parent": false,
+    "all_pngs_under_tasks": true,
+    "tasks": {
+      "task1": {
+        "n": 2720,
+        "expected_n": 2720,
+        "missing_ids_n": 0,
+        "extra_ids_n": 0,
+        "missing_head": [],
+        "extra_head": [],
+        "id_contiguous_0_to_n-1": true,
+        "sample_modes": {
+          "L": 200
+        },
+        "sample_sizes": {
+          "(64, 64)": 200
+        },
+        "sample_bad_n": 0,
+        "ink_frac_sample": {
+          "min": 0.1083984375,
+          "mean": 0.19566162109375,
+          "max": 0.2568359375
+        },
+        "unique_png_md5": 940,
+        "duplicate_png_groups": 1780
+      },
+      "task2": {
+        "n": 5496,
+        "expected_n": 5496,
+        "missing_ids_n": 0,
+        "extra_ids_n": 0,
+        "missing_head": [],
+        "extra_head": [],
+        "id_contiguous_0_to_n-1": true,
+        "sample_modes": {
+          "L": 200
+        },
+        "sample_sizes": {
+          "(64, 64)": 200
+        },
+        "sample_bad_n": 0,
+        "ink_frac_sample": {
+          "min": 0.114013671875,
+          "mean": 0.2044775390625,
+          "max": 0.2578125
+        },
+        "unique_png_md5": 1715,
+        "duplicate_png_groups": 3781
+      },
+      "task3": {
+        "n": 21984,
+        "expected_n": 21984,
+        "missing_ids_n": 0,
+        "extra_ids_n": 0,
+        "missing_head": [],
+        "extra_head": [],
+        "id_contiguous_0_to_n-1": true,
+        "sample_modes": {
+          "L": 200
+        },
+        "sample_sizes": {
+          "(64, 64)": 200
+        },
+        "sample_bad_n": 0,
+        "ink_frac_sample": {
+          "min": 0.1201171875,
+          "mean": 0.201671142578125,
+          "max": 0.256591796875
+        },
+        "unique_png_md5": 2484,
+        "duplicate_png_groups": 19500
+      }
+    },
+    "total_pngs": 30200,
+    "sample_compress": [
+      [
+        "task1/test_task1_pic0.png",
+        0
+      ],
+      [
+        "task1/test_task1_pic1.png",
+        0
+      ],
+      [
+        "task1/test_task1_pic10.png",
+        0
+      ],
+      [
+        "task1/test_task1_pic100.png",
+        0
+      ],
+      [
+        "task1/test_task1_pic1000.png",
+        0
+      ]
+    ]
+  },
+  "kaggle_zip": {
+    "path": "submissions/exp05_inductive/kaggle_submission.zip",
+    "bytes": 7151385,
+    "mb": 7.1514,
+    "sha256": "2f703a21266d34d2c68e4db92a8e067cbfae6ddfbe805c37ac1303457126e27b",
+    "namelist": [
+      "submission.csv"
+    ],
+    "only_submission_csv": true,
+    "csv_bytes": 12916640,
+    "bom": false,
+    "n_rows": 30200,
+    "fields": [
+      "sample_id",
+      "prediction"
+    ],
+    "n_lines": 30201,
+    "match_sample_submission_ids": true,
+    "n_sample_csv": 30200,
+    "duplicate_sample_ids": 0,
+    "decode": {
+      "n_ok": 30200,
+      "n_bad": 0,
+      "bad_head": [],
+      "modes": {
+        "L": 30200
+      },
+      "sizes": {
+        "(64, 64)": 30200
+      },
+      "n_all_black": 0,
+      "n_all_white": 0,
+      "n_inv_heuristic": 0,
+      "ink_frac": {
+        "min": 0.078125,
+        "p01": 0.125244140625,
+        "mean": 0.20290981671668046,
+        "p99": 0.256591796875,
+        "max": 0.263427734375
+      },
+      "png_csv_parity_max_abs_diff": 0,
+      "png_csv_parity_n": 500
+    },
+    "task_counts": {
+      "task1": 2720,
+      "task2": 5496,
+      "task3": 21984
+    },
+    "identical_to_exp03_kaggle": false,
+    "exp03_sha256": "c4ec0997ca6dc63d3db946bd4f36009c104ec92c456abe30185a2ad86579dbc6"
+  },
+  "fourteen_pt": {
+    "1_submission_zip_layout": {
+      "pass": true
+    },
+    "2_kaggle_zip_adapter_output": {
+      "pass": true
+    },
+    "3_csv_schema_linecount": {
+      "pass": true
+    },
+    "4_id_parity": {
+      "pass": true
+    },
+    "5_task_cardinalities": {
+      "pass": true
+    },
+    "6_full_base64_pil_decode": {
+      "pass": true
+    },
+    "7_bitexact_parity": {
+      "pass": true
+    },
+    "8_no_degenerate": {
+      "pass": true
+    },
+    "9_closedset_diversity": {
+      "pass": true
+    },
+    "10_task1_diversity": {
+      "pass": true
+    },
+    "11_spotcheck_grid": {
+      "pass": true
+    },
+    "12_pareto_gates": {
+      "pass": true
+    },
+    "13_repro_readme": {
+      "pass": true
+    },
+    "14_upload_lock": {
+      "pass": true
+    }
+  },
+  "fourteen_pt_overall": true,
+  "fourteen_pt_score": "14/14",
+  "upload_target": "kaggle_submission.zip ONLY (never submission.zip)",
+  "allow_kaggle_submit": false,
+  "ready_to_submit_structure": true
+}

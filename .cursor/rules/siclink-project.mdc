@@ -42,6 +42,13 @@ When the Kaggle Evaluation / Submission page text changes, update `docs/evaluati
 - Commit checkpoints, zip archives, or Kaggle credentials
 - Submit without user unlock
 
+## Cloud GPU anti-waste (hard)
+
+- **No cloud R&D** until Mac `MPS` solo script: mice1 Fold-0, full fold eval (no `n≤400`), `≥300k` params, loss↓, beats `CHAMPION.json` by `≥+0.5` OCF
+- **No proxies:** no linear/CSLS/PCA stand-ins for requested nets; assert params + full Val-S1/S2/S3 sizes
+- **No full refit/pack** until 2-fold CV beats champion (`Δ≥+0.30`, `z≥2.5`)
+- **RunPod:** `timeout` + `trap EXIT` → sync Mac, wipe data, **terminate** pod (zero stopped storage). `ALLOW_KAGGLE_SUBMIT=False` until unlock
+
 ## New code
 
 Prefer `notebooks/`, repo-owned `siclink/` package, `runs/<exp>/`. Minimize forks of `sources/participant_package_*`.

@@ -1,0 +1,28 @@
+{
+  "overall_pass": true,
+  "pass_count": 14,
+  "total_checks": 14,
+  "sha256_kaggle_zip": "2f703a21266d34d2c68e4db92a8e067cbfae6ddfbe805c37ac1303457126e27b",
+  "notes": {
+    "row_count": "30,200 (expected 30,200)",
+    "mean_ink_frac": "0.2050",
+    "b64_errors": "0",
+    "max_abs_pixel_diff": "0"
+  },
+  "checks": {
+    "01_kaggle_zip_exists": true,
+    "02_single_submission_csv_member": true,
+    "03_exact_csv_header": true,
+    "04_exact_row_count": true,
+    "05_unique_nonempty_ids": true,
+    "06_matches_sample_submission_ids": true,
+    "07_valid_base64_png_stream": true,
+    "08_mode_L_grayscale": true,
+    "09_exact_64x64_shape": true,
+    "10_zero_all_black_or_white": true,
+    "11_healthy_ink_density": true,
+    "12_png_zip_clean_no_appledouble": true,
+    "13_png_zip_task_counts_match": true,
+    "14_lossless_png_to_csv_parity": true
+  }
+}

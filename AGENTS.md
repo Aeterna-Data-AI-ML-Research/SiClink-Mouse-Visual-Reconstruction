@@ -48,6 +48,13 @@ Prefer these paths. Do not invent alternate dataset roots.
 5. **One PNG per `sample_id`**, mode `L`, 64×64, white-on-black, exact IDs `test_task{1,2,3}_pic*`. Upload **`kaggle_submission.zip`** (CSV), never the raw PNG zip.
 6. **Balance all three tasks** when designing validation and models. Task3 has the most samples but only 1/3 of the score (`docs/evaluation.md`).
 7. **Smoke-test on `data/demo_dataset` first**, then scale to `data/official_dataset`.
+
+### Cloud GPU anti-waste contract (hard)
+
+1. **Zero cloud R&D:** Never start/connect a cloud GPU until a standalone script has **already** trained on local Mac `MPS` (`mice1` Fold-0, **0** validation subsampling, `>=300k` trainable params, decreasing loss logged) and beaten `runs/autoresearch/CHAMPION.json` by **`>= +0.5` OCF** on that fold/task.
+2. **No proxies:** Do not replace a requested neural architecture with linear/CSLS/PCA proxies, or evaluate on `n < full_fold` validation. Assert param counts and full fold sizes (`Val-S1=340`, `Val-S2=2408`, `Val-S3=7224` per mouse) in code.
+3. **Gate full refit:** Never run full `87,936`-trial refit or `30,200` packaging unless **2-fold CV** already beats `CHAMPION.json` with **`Δ >= +0.30`** and **`z >= 2.5`**.
+4. **Auto-terminate ($0 idle):** Every RunPod job must use `timeout` + `trap EXIT` that syncs artifacts to Mac, wipes `/workspace/siclink/data`, and **terminates** the pod (remove — no stopped volume fees). Prefer local `MPS` until the cloud gate clears.
 8. **Do not privately share competition code/data** outside the team (competition rules). Public forum sharing is OK if made available to all participants.
 9. **External data/models** must be publicly equally accessible (or meet Reasonableness Standard)—document every third-party asset and license in the run notes.
 10. **Ask before** force-push, deleting official data, submitting to Kaggle, or changing competition-critical scoring/submission code.
