@@ -1,0 +1,17 @@
+{
+  "id": "moranzavdi/siclink-ocf-equal-mean-checklist-png-parity",
+  "title": "SiClink OCF equal-mean checklist PNG parity",
+  "code_file": "siclink-ocf-equal-mean-checklist.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": "false",
+  "enable_gpu": "false",
+  "enable_tpu": "false",
+  "enable_internet": "false",
+  "dataset_sources": [],
+  "competition_sources": [
+    "siclink-mouse-visual-reconstruction-bci-challenge"
+  ],
+  "kernel_sources": [],
+  "model_sources": []
+}

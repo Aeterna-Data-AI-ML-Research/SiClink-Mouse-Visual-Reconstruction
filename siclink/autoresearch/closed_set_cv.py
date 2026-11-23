@@ -56,6 +56,27 @@ def blend(Ls, w=(0.45, 0.35, 0.20)):
     return out
 
 
+def soft_mbr(Zi, classes, S, tau, top_m=32, K=64):
+    """Fast expected soft-IoU MBR (matrix S only — no ExactPair memo loop)."""
+    classes = np.asarray(classes, np.int64)
+    N = len(Zi)
+    p = softmax_np(Zi, tau=tau)
+    top = np.argpartition(-Zi, min(top_m, Zi.shape[1] - 1), axis=1)[:, :top_m]
+    mask = np.zeros_like(p)
+    rows = np.arange(N)[:, None]
+    mask[rows, top] = p[rows, top]
+    mask /= mask.sum(1, keepdims=True).clip(1e-8)
+    cand = np.argpartition(-Zi, min(K, Zi.shape[1] - 1), axis=1)[:, :K]
+    pred = np.empty(N, np.int64)
+    for i in range(N):
+        t_idx, c_idx = top[i], cand[i]
+        post = mask[i, t_idx]
+        t_ids, c_ids = classes[t_idx], classes[c_idx]
+        exp_s = S[np.ix_(c_ids, t_ids)] @ post
+        pred[i] = int(c_ids[int(np.argmax(exp_s))])
+    return pred
+
+
 def exact_mbr(Zi, classes, S, memo, tau, top_m=32, K=64):
     classes = np.asarray(classes, np.int64)
     N = len(Zi)
@@ -301,13 +322,52 @@ def run_fold_head(
 
             Zi = row_zscore(csls_debias(Z, beta=beta, hub_means=hub))
             rng = np.random.default_rng(0 if mouse == "mice1" else 1)
-            n_take = min(len(items), 340 if tname == "S1" else 400)
-            idx = np.arange(len(items)) if len(items) <= n_take else rng.choice(len(items), n_take, replace=False)
-            pred = exact_mbr(Zi[idx], classes, S, memo, tau=tau, top_m=top_m, K=64)
-            sc = eval_ocf_closed_bank(pred, yt[idx], bin_pics, memo, n_workers=1)
+            # Anti-proxy: full_fold=True (or FULL_FOLD=1) uses entire Val-S* — no n≤400.
+            full_fold = bool(cfg.get("full_fold", False)) or (
+                str(__import__("os").environ.get("FULL_FOLD", "")).lower() in ("1", "true", "yes")
+            )
+            if full_fold:
+                expected = {"S1": 340, "S2": 2408, "S3": 7224}[tname]
+                assert len(items) == expected, (
+                    f"full_fold {mouse}/{tname}: got n={len(items)} expected {expected}"
+                )
+                idx = np.arange(len(items))
+                # Soft-IoU MBR on full fold (tractable); ExactPair MBR only on ≤400 proxy.
+                t_mbr = time.perf_counter()
+                print(
+                    f"  fold{fold} {mouse}/{tname} soft_mbr n={len(idx)}…",
+                    flush=True,
+                )
+                pred = soft_mbr(Zi[idx], classes, S, tau=tau, top_m=top_m, K=64)
+                print(
+                    f"  fold{fold} {mouse}/{tname} soft_mbr done {time.perf_counter()-t_mbr:.1f}s",
+                    flush=True,
+                )
+                decode = "soft_mbr"
+            else:
+                n_take = min(len(items), 340 if tname == "S1" else 400)
+                idx = (
+                    np.arange(len(items))
+                    if len(items) <= n_take
+                    else rng.choice(len(items), n_take, replace=False)
+                )
+                pred = exact_mbr(Zi[idx], classes, S, memo, tau=tau, top_m=top_m, K=64)
+                decode = "exact_mbr"
+            n_workers = 8 if full_fold else 1
+            sc = eval_ocf_closed_bank(pred, yt[idx], bin_pics, memo, n_workers=n_workers)
             key = f"{mouse}/{tname}"
-            out["per_mouse"][key] = {"ocf": float(sc.mean()), "n": int(len(sc)), "cfg": cfg}
-            print(f"  fold{fold} {key} {head} OCF={sc.mean():.3f} n={len(sc)}", flush=True)
+            out["per_mouse"][key] = {
+                "ocf": float(sc.mean()),
+                "n": int(len(sc)),
+                "cfg": cfg,
+                "full_fold": full_fold,
+                "decode": decode,
+            }
+            print(
+                f"  fold{fold} {key} {head} OCF={sc.mean():.3f} n={len(sc)} "
+                f"full_fold={full_fold} decode={decode}",
+                flush=True,
+            )
 
     for tname in ("S1", "S2", "S3"):
         vals = [v["ocf"] for k, v in out["per_mouse"].items() if k.endswith("/" + tname)]

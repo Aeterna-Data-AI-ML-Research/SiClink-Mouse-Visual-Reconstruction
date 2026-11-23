@@ -1,6 +1,6 @@
 """Scan EXPERIMENT_LEDGER for stranded Rung-2 winners and build a salvage job queue.
 
-Excludes H2_S3_InSession_Shrinkage until the query-label leak is fixed.
+H2 leak is fixed (train-only session prototypes). Prefer full_fold CV before promote.
 Prioritizes HARD task clears, then per-(task,mouse) slot clears, then SOFT.
 """
 from __future__ import annotations
@@ -15,10 +15,8 @@ assert ALLOW_KAGGLE_SUBMIT is False
 
 LEDGER = AR / "EXPERIMENT_LEDGER.jsonl"
 
-# Known invalid / non-real heads
-BLOCKLIST_PREFIXES = (
-    "H2_S3_InSession_Shrinkage",  # query-label leak in session_shrink
-)
+# Known invalid / non-real heads (empty: H2 leak fixed in closed_set_cv)
+BLOCKLIST_PREFIXES: tuple[str, ...] = ()
 
 
 def _blocked(hyp: str) -> bool:

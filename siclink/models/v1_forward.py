@@ -121,7 +121,10 @@ def ledoit_wolf_precision(residuals: np.ndarray) -> np.ndarray:
     if len(X) < 8:
         return np.eye(X.shape[1], dtype=np.float64)
     lw = LedoitWolf().fit(X)
-    return np.linalg.inv(lw.covariance_).astype(np.float64)
+    try:
+        return np.linalg.inv(lw.covariance_).astype(np.float64)
+    except np.linalg.LinAlgError:
+        return np.linalg.pinv(lw.covariance_).astype(np.float64)
 
 
 def noise_precision_ll(
