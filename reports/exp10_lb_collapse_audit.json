@@ -1,0 +1,111 @@
+{
+  "exp10": [
+    {
+      "slot": "task1/mice1",
+      "n": 1360,
+      "identical": 0.0,
+      "mean_ocf_vs_anchor": 9.743960756156593,
+      "ink": 0.16607594209558824
+    },
+    {
+      "slot": "task1/mice2",
+      "n": 1360,
+      "identical": 0.0,
+      "mean_ocf_vs_anchor": 10.364561403131727,
+      "ink": 0.16792943617876838
+    },
+    {
+      "slot": "task2/mice1",
+      "n": 2748,
+      "identical": 0.0,
+      "mean_ocf_vs_anchor": 47.557025711698664,
+      "ink": 0.16564683761485627
+    },
+    {
+      "slot": "task2/mice2",
+      "n": 2748,
+      "identical": 0.0,
+      "mean_ocf_vs_anchor": 47.97039342936908,
+      "ink": 0.16673631959606988
+    },
+    {
+      "slot": "task3/mice1",
+      "n": 10992,
+      "identical": 0.0,
+      "mean_ocf_vs_anchor": 10.943662803856132,
+      "ink": 0.16723543969477803
+    },
+    {
+      "slot": "task3/mice2",
+      "n": 10992,
+      "identical": 1.0,
+      "mean_ocf_vs_anchor": 100.0,
+      "ink": 0.2039838454955877
+    }
+  ],
+  "exp09": [
+    {
+      "slot": "task1/mice1",
+      "n": 1360,
+      "identical": 0.0,
+      "mean_ocf_vs_anchor": 10.351268224084134,
+      "ink": 0.17023907829733456
+    },
+    {
+      "slot": "task1/mice2",
+      "n": 1360,
+      "identical": 0.0,
+      "mean_ocf_vs_anchor": 11.318620882817884,
+      "ink": 0.1707119212431066
+    },
+    {
+      "slot": "task2/mice1",
+      "n": 2748,
+      "identical": 0.0,
+      "mean_ocf_vs_anchor": 42.26701309644136,
+      "ink": 0.16917799237513648
+    },
+    {
+      "slot": "task2/mice2",
+      "n": 2748,
+      "identical": 0.0,
+      "mean_ocf_vs_anchor": 42.09308061939225,
+      "ink": 0.17167554741516558
+    },
+    {
+      "slot": "task3/mice1",
+      "n": 10992,
+      "identical": 0.0,
+      "mean_ocf_vs_anchor": 11.47490029989524,
+      "ink": 0.16723543969477803
+    },
+    {
+      "slot": "task3/mice2",
+      "n": 10992,
+      "identical": 1.0,
+      "mean_ocf_vs_anchor": 100.0,
+      "ink": 0.2039838454955877
+    }
+  ],
+  "live_lb": {
+    "exp05": 22.63617,
+    "exp10": 16.16278
+  },
+  "root_cause": {
+    "primary": "task3/mice1 bit-exact from exp09_s3_hybrid has ~10.9 mean pairwise OCF vs exp05 LB winner (near-random). Copying S3 from exp09 was not LB-safe.",
+    "secondary": "task1 both mice ~10 OCF vs exp05; task2 ~48 (changed, not hub-collapsed). Unique glyph counts healthy \u2014 not Gate16 hubness.",
+    "code_bug": "package_exp10_mt_arm_replace.py uses train-MT hub_means for CSLS; Task#7 CV uses hub_means=Zi0.mean(0) on fused batch. prepare_Zi defined but unused.",
+    "killed_slots": [
+      "task3/mice1",
+      "task1/mice1",
+      "task1/mice2"
+    ],
+    "safe_slots": [
+      "task3/mice2"
+    ],
+    "live_lb": {
+      "exp05": 22.63617,
+      "exp10_ref_58901489": 16.16278
+    }
+  }
+}

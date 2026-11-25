@@ -64,6 +64,10 @@ Local validation must mirror this via `src.ocf.score` / `siclink.metrics.eval_oc
 
 ## Checklist before upload (when unlocked)
 
+- [ ] **Gate 15 (mandatory):** `PYTHONPATH=. python scripts/verify_gate15_anchor.py --dir submissions/<name>` vs live LB anchor `submissions/exp05_inductive` (`SHA256` starts with `2f703a21`). Hard-fail if `task3/*` not 100% identical / OCF 100, or `task1/*` mean_OCF < 35, or `task2/*` mean_OCF < 40.
+- [ ] **Gate 16 (mandatory):** unique glyphs ≥ 450 and max single-glyph freq < 2.5% on each ~2748 closed-set block (covered by `verify_gate15_anchor.py`).
+- [ ] Full wrapper: `PYTHONPATH=. python scripts/verify_submission.py --dir submissions/<name>` (14/14 + Gate 15/16)
+- [ ] **Never** copy fallback/S3 slots from `exp09_s3_hybrid` — only bit-exact from `exp05_inductive`
 - [ ] Gates in `reports/lb_compare_and_gates.md` green (CI + dry-run + Fold-0 quality)
 - [ ] 30,200 PNGs, correct task folders, no extra root directory
 - [ ] All IDs match catalog / sample submission

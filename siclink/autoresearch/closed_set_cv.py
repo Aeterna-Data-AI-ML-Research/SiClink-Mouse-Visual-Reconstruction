@@ -217,7 +217,10 @@ def run_fold_head(
     out = {"fold": fold, "heldout": proto["heldout_session"], "per_mouse": {}, "tasks": {}}
     from siclink.ocf_bank import eval_ocf_closed_bank
 
-    for mouse in ("mice1", "mice2"):
+    only_mice = cfg.get("only_mice")
+    mice_iter = tuple(only_mice) if only_mice else ("mice1", "mice2")
+
+    for mouse in mice_iter:
         fit = [it for it in proto["train_fit"] if it["mouse"] == mouse]
         Xrg, y, sess = explode(rg, fit)
         Xcz, _, _ = explode(cz, fit)
