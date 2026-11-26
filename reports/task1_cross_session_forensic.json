@@ -1,0 +1,365 @@
+{
+  "allow_kaggle_submit": false,
+  "root": "/Volumes/pics/kaggle/SiClink/Untitled/.cache_tmp/siclink_data_cache/official_dataset",
+  "compliance": {
+    "joint_test_sessions_or_mice_task1": "PERMITTED under competition rules as unlabeled test use is not explicitly banned; team tags this TRANSDUCTIVE (docs/compliance.md). Inductive baseline = per-sample decode only.",
+    "block_transductive_task2_task3": "PERMITTED (not explicitly banned); team convention: tag as TRANSDUCTIVE (e.g. session5 CORAL/ZCA, Sinkhorn block matching) and score separately from inductive."
+  },
+  "npz_schema": [
+    {
+      "path": "train/mice1/session1.npz",
+      "keys": [
+        "sample_ids",
+        "group_ptr",
+        "trial_ptr",
+        "spike_samples",
+        "unit_index",
+        "target"
+      ],
+      "info": {
+        "sample_ids": {
+          "shape": [
+            10992
+          ],
+          "dtype": "<U32"
+        },
+        "group_ptr": {
+          "shape": [
+            10993
+          ],
+          "dtype": "int64"
+        },
+        "trial_ptr": {
+          "shape": [
+            10993
+          ],
+          "dtype": "int64"
+        },
+        "spike_samples": {
+          "shape": [
+            4484193
+          ],
+          "dtype": "int32"
+        },
+        "unit_index": {
+          "shape": [
+            4484193
+          ],
+          "dtype": "int32"
+        },
+        "target": {
+          "shape": [
+            10992
+          ],
+          "dtype": "int64"
+        }
+      },
+      "first5_sample_ids": [
+        "train_pic76944",
+        "train_pic76945",
+        "train_pic76946",
+        "train_pic76947",
+        "train_pic76948"
+      ]
+    },
+    {
+      "path": "test/task1/mice1/session1.npz",
+      "keys": [
+        "sample_ids",
+        "group_ptr",
+        "trial_ptr",
+        "spike_samples",
+        "unit_index"
+      ],
+      "info": {
+        "sample_ids": {
+          "shape": [
+            340
+          ],
+          "dtype": "<U32"
+        },
+        "group_ptr": {
+          "shape": [
+            341
+          ],
+          "dtype": "int64"
+        },
+        "trial_ptr": {
+          "shape": [
+            6801
+          ],
+          "dtype": "int64"
+        },
+        "spike_samples": {
+          "shape": [
+            2916982
+          ],
+          "dtype": "int32"
+        },
+        "unit_index": {
+          "shape": [
+            2916982
+          ],
+          "dtype": "int32"
+        }
+      },
+      "first5_sample_ids": [
+        "test_task1_pic2040",
+        "test_task1_pic2041",
+        "test_task1_pic2042",
+        "test_task1_pic2043",
+        "test_task1_pic2044"
+      ]
+    },
+    {
+      "path": "test/task2/mice1/session5.npz",
+      "keys": [
+        "sample_ids",
+        "group_ptr",
+        "trial_ptr",
+        "spike_samples",
+        "unit_index"
+      ],
+      "info": {
+        "sample_ids": {
+          "shape": [
+            2748
+          ],
+          "dtype": "<U32"
+        },
+        "group_ptr": {
+          "shape": [
+            2749
+          ],
+          "dtype": "int64"
+        },
+        "trial_ptr": {
+          "shape": [
+            10993
+          ],
+          "dtype": "int64"
+        },
+        "spike_samples": {
+          "shape": [
+            4891314
+          ],
+          "dtype": "int32"
+        },
+        "unit_index": {
+          "shape": [
+            4891314
+          ],
+          "dtype": "int32"
+        }
+      },
+      "first5_sample_ids": [
+        "test_task2_pic0",
+        "test_task2_pic1",
+        "test_task2_pic2",
+        "test_task2_pic3",
+        "test_task2_pic4"
+      ]
+    },
+    {
+      "path": "test/task3/mice1/session1.npz",
+      "keys": [
+        "sample_ids",
+        "group_ptr",
+        "trial_ptr",
+        "spike_samples",
+        "unit_index"
+      ],
+      "info": {
+        "sample_ids": {
+          "shape": [
+            2748
+          ],
+          "dtype": "<U32"
+        },
+        "group_ptr": {
+          "shape": [
+            2749
+          ],
+          "dtype": "int64"
+        },
+        "trial_ptr": {
+          "shape": [
+            2749
+          ],
+          "dtype": "int64"
+        },
+        "spike_samples": {
+          "shape": [
+            1115698
+          ],
+          "dtype": "int32"
+        },
+        "unit_index": {
+          "shape": [
+            1115698
+          ],
+          "dtype": "int32"
+        }
+      },
+      "first5_sample_ids": [
+        "test_task3_pic13740",
+        "test_task3_pic13741",
+        "test_task3_pic13742",
+        "test_task3_pic13743",
+        "test_task3_pic13744"
+      ]
+    }
+  ],
+  "chronological": {
+    "YES_NO": "NO",
+    "evidence": [
+      "Keys are sample_ids/group_ptr/trial_ptr/spike_samples/unit_index (+target on train); no wall-clock timestamp field.",
+      "sample_id overlaps train\u2229task1=0 train\u2229task3=0 task1\u2229task3=0.",
+      "trial_ptr/group_ptr are local CSR indices into each file's spike_samples \u2014 not a shared session timeline across splits."
+    ],
+    "overlaps": {
+      "train\u2229task1": 0,
+      "train\u2229task3": 0,
+      "task1\u2229task3": 0
+    }
+  },
+  "burst_30khz": {
+    "exists_30khz_spike_samples": true,
+    "key": "spike_samples",
+    "min": 0,
+    "max": 7499,
+    "n_spikes": 4620098,
+    "in_0_7499": true,
+    "pct_isi_lt_4ms": 14.008378548412997,
+    "isi_scope": "within_trial_per_unit",
+    "n_isi": 3867257
+  },
+  "glyph_bbox": {
+    "y0:y1,x0:x1": "[8:56, 8:56]",
+    "bbox": [
+      8,
+      56,
+      8,
+      56
+    ]
+  },
+  "ridge_alpha": 1000.0,
+  "similarity_table": [
+    {
+      "pair": "CTRL_SAME_340 m1 s1\u2194s2",
+      "diag_mean": -0.08214103430509567,
+      "offdiag_mean": -0.21526695787906647,
+      "rowmax_mean": 0.046448856592178345,
+      "mutual_nn": 168,
+      "top1_same_idx_rate": 0.08529411764705883
+    },
+    {
+      "pair": "CTRL_DISJOINT_340 m1 s1\u2194s2",
+      "diag_mean": -0.2176520824432373,
+      "offdiag_mean": -0.211686372756958,
+      "rowmax_mean": 0.04542892053723335,
+      "mutual_nn": 178,
+      "top1_same_idx_rate": 0.0029411764705882353
+    },
+    {
+      "pair": "T1 mice1 s1\u21942",
+      "diag_mean": -0.2659728229045868,
+      "offdiag_mean": -0.27320921421051025,
+      "rowmax_mean": 0.08238019049167633,
+      "mutual_nn": 205,
+      "top1_same_idx_rate": 0.0
+    },
+    {
+      "pair": "T1 mice1 s1\u21943",
+      "diag_mean": -0.24905790388584137,
+      "offdiag_mean": -0.25022801756858826,
+      "rowmax_mean": 0.05358448997139931,
+      "mutual_nn": 173,
+      "top1_same_idx_rate": 0.0
+    },
+    {
+      "pair": "T1 mice1 s1\u21944",
+      "diag_mean": -0.26447662711143494,
+      "offdiag_mean": -0.2595984637737274,
+      "rowmax_mean": 0.06504938751459122,
+      "mutual_nn": 189,
+      "top1_same_idx_rate": 0.008823529411764706
+    },
+    {
+      "pair": "T1 mice2 s1\u21942",
+      "diag_mean": -0.35517966747283936,
+      "offdiag_mean": -0.3620416820049286,
+      "rowmax_mean": 0.05458146333694458,
+      "mutual_nn": 157,
+      "top1_same_idx_rate": 0.0058823529411764705
+    },
+    {
+      "pair": "T1 mice2 s1\u21943",
+      "diag_mean": -0.3864055871963501,
+      "offdiag_mean": -0.37970325350761414,
+      "rowmax_mean": 0.0626671239733696,
+      "mutual_nn": 188,
+      "top1_same_idx_rate": 0.0058823529411764705
+    },
+    {
+      "pair": "T1 mice2 s1\u21944",
+      "diag_mean": -0.3503115177154541,
+      "offdiag_mean": -0.3592197000980377,
+      "rowmax_mean": 0.05394292622804642,
+      "mutual_nn": 173,
+      "top1_same_idx_rate": 0.0058823529411764705
+    },
+    {
+      "pair": "XM_CTRL_SAME_340 holdout",
+      "diag_mean": -0.15484948456287384,
+      "offdiag_mean": -0.7047955393791199,
+      "rowmax_mean": 0.04440049082040787,
+      "mutual_nn": 94,
+      "top1_same_idx_rate": 0.10294117647058823
+    },
+    {
+      "pair": "XM_CTRL_DISJOINT_340 holdout",
+      "diag_mean": -0.6600278615951538,
+      "offdiag_mean": -0.6801710724830627,
+      "rowmax_mean": 0.04682312160730362,
+      "mutual_nn": 96,
+      "top1_same_idx_rate": 0.0
+    },
+    {
+      "pair": "XM_T1 m1s1\u2192m2 vs m2s1",
+      "diag_mean": -0.6298926472663879,
+      "offdiag_mean": -0.620955228805542,
+      "rowmax_mean": 0.03517066314816475,
+      "mutual_nn": 101,
+      "top1_same_idx_rate": 0.0
+    }
+  ],
+  "similarity_verdict": "SAME_SET_SHUFFLED",
+  "step5": {
+    "task1_split_half_cosine_mean": 0.9785087715176976,
+    "task1_pct_trials_gt_3sigma": 0.14705882352941177,
+    "trials_per_sample": 20,
+    "n_units": 134,
+    "session5_drift": {
+      "mice1": {
+        "ratio_min": 0.5243072509765625,
+        "ratio_p10": 0.7769287824630737,
+        "ratio_median": 1.0248582363128662,
+        "ratio_p90": 1.260043978691101,
+        "ratio_max": 2.930696964263916,
+        "n_units_rel_lt_0.05": 8,
+        "n_units": 134
+      },
+      "mice2": {
+        "ratio_min": 0.004729445558041334,
+        "ratio_p10": 0.6375664472579956,
+        "ratio_median": 0.9407258033752441,
+        "ratio_p90": 1.140089988708496,
+        "ratio_max": 1.3878625631332397,
+        "n_units_rel_lt_0.05": 1,
+        "n_units": 78
+      }
+    }
+  },
+  "elapsed_s": 40.67104620800819
+}
