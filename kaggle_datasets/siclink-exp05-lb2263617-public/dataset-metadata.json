@@ -1,0 +1,42 @@
+{
+  "title": "SiClink exp05 public LB 22.63617",
+  "id": "moranzavdi/siclink-exp05-lb2263617-public",
+  "subtitle": "Bit-exact inductive kaggle_submission.zip scored 22.63617 on public LB",
+  "description": "# SiClink exp05 inductive submission package\n\n**Public leaderboard: 22.63617** \u00b7 submission ref `58677524` \u00b7 SHA256 `2f703a21266d34d2\u2026e27b`\n\nPredictions-only artifact for the [SiClink Mouse Visual Reconstruction BCI Challenge](https://www.kaggle.com/competitions/siclink-mouse-visual-reconstruction-bci-challenge). Equal access for all participants via this **public** Kaggle dataset.\n\n## Files\n\n| File | Description |\n|---|---|\n| `kaggle_submission.zip` | Adapter CSV zip (`sample_id`, `prediction`) \u2014 **upload this** |\n| `QUICKSTART.md` | Fastest path to verify + submit |\n| `verify_sha.py` | Checks SHA256 matches the scored run |\n| `cover.png` | Dataset banner |\n| `dataset-metadata.json` | Kaggle metadata (API uploads) |\n\n## Integrity (do this first)\n\n```bash\npython verify_sha.py\n# expect: OK 2f703a21266d34d2c68e4db92a8e067cbfae6ddfbe805c37ac1303457126e27b\n```\n\n| Check | Expected |\n|---|---|\n| SHA256 | `2f703a21266d34d2c68e4db92a8e067cbfae6ddfbe805c37ac1303457126e27b` |\n| Rows | 30,200 |\n| Task counts | T1=2720 \u00b7 T2=5496 \u00b7 T3=21984 |\n| Track | Inductive (no Sinkhorn / test-block remap) |\n\nIf you re-zip, re-encode PNGs, or open/save in Excel, the score may change even if the notebook \u201clooks\u201d the same.\n\n## How to submit\n\n1. Download `kaggle_submission.zip` from this dataset.\n2. Open the competition **Submit Predictions** page.\n3. Upload **this zip unchanged**.\n4. Respect **1 submission / team / day (UTC)**.\n\nNotebook path (optional): attach this dataset \u2192 copy zip to `/kaggle/working/` \u2192 download from output \u2192 submit.\n\nCompanion: [OCF Audit / 14-point verifier](https://www.kaggle.com/code/moranzavdi/siclink-ocf-audit-v1-drift-14-point-verifier).\n\n## What you get vs what you don\u2019t\n\n**Included:** the exact scored prediction archive for public LB **22.63617**.  \n**Not included:** competition spike NPZs, glyph `pictures.npz`, or training weights. Get data from the competition Data tab after accepting the rules.\n\n## Modeling notes (high level)\n\n- Host metric: official **OCF** after PNG `/255` float preds and GT binarize at **128**.\n- Aggregation: \\((S_1+S_2+S_3)/3\\) \u2014 Task3 volume \u2260 Task3 weight.\n- This zip: inductive multi-view residual / closed-set MBR family (exp05 Pareto floor).\n- Transductive fuses from the same account scored **worse** on public LB; treat TD uniqueness lifts with caution.\n\n## Rules & license\n\n- Packaging/docs layer: **CC-BY-4.0** (see dataset license).\n- Competition data & participation: follow live [SiClink rules](https://www.kaggle.com/competitions/siclink-mouse-visual-reconstruction-bci-challenge/rules) (non-commercial / academic; no private sharing of competition data outside eligible teams).\n- This dataset is public so every eligible participant can access the same file.\n\n## FAQ\n\n**Will every re-upload score 22.63617?**  \nOnly if the bytes match the SHA above.\n\n**Can I use this in a team merge?**  \nFollow Kaggle team / submission rules; still one submit per team per day.\n\n**Is this the final private LB?**  \nNo \u2014 only a public-LB reference package.\n\n**How do I beat it?**  \nTrain your own inductive closed-set / Exact-OCF MBR stack with full-fold CV; don\u2019t chase Task3-only or unverified TD remaps.\n\n## Acknowledgments\n\nSiClink organizers; official `participant_package_en` and `kaggle_submission_adapter`.\n\n## Context\n\nSiClink asks for 64\u00d764 reconstructions from mouse visual-cortex spikes. The host scores **Oriented Contour Fidelity (OCF)** and averages Task1/2/3 equally. Packaging mistakes (wrong archive type, anti-aliased self-scores, Task3-only optimization) waste the daily submit.\n\n## Inspiration\n\nUse this zip as a **calibration anchor**:\n\n1. Confirm your local verifier and Kaggle upload path can reproduce **22.63617**.\n2. Then replace it with your own inductive model while keeping PNG parity and equal-mean reporting.\n3. Share improvements publicly (notebook / dataset) so all participants benefit equally.\n",
+  "licenses": [
+    {
+      "name": "CC-BY-4.0"
+    }
+  ],
+  "keywords": [
+    "biology",
+    "neuroscience",
+    "beginner",
+    "tabular",
+    "image"
+  ],
+  "image": "cover.png",
+  "resources": [
+    {
+      "path": "kaggle_submission.zip",
+      "description": "Bit-exact scored submission archive (submission.csv: sample_id, prediction). Public LB 22.63617. SHA256 2f703a21266d34d2c68e4db92a8e067cbfae6ddfbe805c37ac1303457126e27b."
+    },
+    {
+      "path": "README.md",
+      "description": "Full documentation: integrity, submit steps, rules, FAQ."
+    },
+    {
+      "path": "QUICKSTART.md",
+      "description": "60-second path: download, verify SHA, submit."
+    },
+    {
+      "path": "verify_sha.py",
+      "description": "Asserts downloaded zip matches scored SHA256."
+    },
+    {
+      "path": "cover.png",
+      "description": "1900x400 cover banner."
+    }
+  ],
+  "expectedUpdateFrequency": "Not specified"
+}
