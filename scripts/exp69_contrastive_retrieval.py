@@ -30,8 +30,8 @@ class Retriever(nn.Module):
         return 12 * query @ templates.T
 
 
-def episodes(train,queries,kernel):
-    features = [neural_features(x) for x in train]
+def episodes(train,queries,kernel,features_fn=neural_features):
+    features = [features_fn(x) for x in train]
     means = [x.mean((0,1)) for x in features]
     scales = [np.maximum(.12,x.std((0,1))) for x in features]
     templates = [(x.mean(1)-m)/s for x,m,s in zip(features,means,scales)]
@@ -43,18 +43,18 @@ def episodes(train,queries,kernel):
         q,y = time_bank(trial,profiles[j])
         base = posterior(add_evidence(view(fit,q,kernel,j)[2],
                          score_time(days,filters,y,kernel,j),.35),.36)
-        obs = (neural_features(trial)[:,0]-means[j])/scales[j]
+        obs = (features_fn(trial)[:,0]-means[j])/scales[j]
         yield torch.from_numpy(obs),torch.from_numpy(.5*templates[j]+.5*shared),base
 
 
-def train_model(train,kernel,ink,seed):
+def train_model(train,kernel,ink,seed,features_fn=neural_features):
     rng = np.random.default_rng(seed)
     torch.manual_seed(seed)
     bank = []
-    for hold in range(3):
+    for hold in range(train[0].shape[1]):
         source = [np.delete(x,hold,axis=1) for x in train]
         queries = [x[:,hold:hold+1] for x in train]
-        for q,g,base in episodes(source,queries,kernel):
+        for q,g,base in episodes(source,queries,kernel,features_fn):
             ids = np.arange(len(q))
             shortlist = top(base,200)
             missed = ~(shortlist==ids[:,None]).any(1)
