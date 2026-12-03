@@ -5,10 +5,8 @@ import numpy as np
 from concurrent.futures import ThreadPoolExecutor
 from scipy.optimize import linear_sum_assignment
 from src.ocf.score import score
-from siclink.exp99_t1_cal import audit
+from siclink.exp99_t1_cal import audit as T
 sys.path[:]=[p for p in sys.path if '/sources/' not in p]
-sys.path.insert(0,str(Path('runs/exp99_t1_cal').resolve()))
-import tau_proof as T
 from siclink.paths import ALLOW_KAGGLE_SUBMIT
 assert ALLOW_KAGGLE_SUBMIT is False
 cp=ThreadPoolExecutor(max_workers=4)
@@ -24,6 +22,9 @@ ref=json.loads((T.RUNS/'exp85_v4_audit/stage1/REPORT_stage1.json').read_text())
 alpha=[ref['selects']['iso'][m]['alpha'] for m in T.MICE]
 root=T.ROOT/'data/official_dataset'
 catalog=json.loads((root/'catalog.json').read_text())['blocks']
+def mouse_cells(scores):
+    return {"m1": float(scores[0].mean()), "m2": float(scores[1].mean()), "mean": float(scores.mean())}
+
 def derange(rng):
     while True:
         p=rng.permutation(340)
@@ -122,7 +123,7 @@ for f,d in D.items():
                 rates[f,m,k]=accept
                 score_grid(f,k,m,ls)
             np.save(cache/f'gate_memo{f}.npy',d['memo'])
-    reports['grid'][str(f)]={str(k):{r:T.mouse_cells(vec(f,k,r)) for r in ('R4','A_R8')} for k in opts}
+    reports['grid'][str(f)]={str(k):{r:mouse_cells(vec(f,k,r)) for r in ('R4','A_R8')} for k in opts}
     out.write_text(json.dumps(reports,indent=2))
     print('scored grid',f,flush=True)
 for f,d in D.items():
@@ -138,7 +139,7 @@ for f,d in D.items():
             ls,accept=gated(d,m,sig,b,p);frac.append(accept)
             control.append(evaluate(d,m,ls)[r])
         base=vec(f,'base',r); v=vec(f,best,r)
-        tab[r]={'baseline':T.mouse_cells(base),'selected':best,'true':T.mouse_cells(v),'paired':T.stats(v,base),'control_probe':probe,'control':T.stats(np.stack(control),base),'active_probe_real':T.stats(vec(f,probe,r),base),'real_accepted_fraction':[rates[f,m,probe] for m in (0,1)],'negative_accepted_fraction':frac}
+        tab[r]={'baseline':mouse_cells(base),'selected':best,'true':mouse_cells(v),'paired':T.stats(v,base),'control_probe':probe,'control':T.stats(np.stack(control),base),'active_probe_real':T.stats(vec(f,probe,r),base),'real_accepted_fraction':[rates[f,m,probe] for m in (0,1)],'negative_accepted_fraction':frac}
         print(f,r,tab[r],flush=True)
     np.save(cache/f'gate_memo{f}.npy',d['memo'])
 reports['status']='complete'
