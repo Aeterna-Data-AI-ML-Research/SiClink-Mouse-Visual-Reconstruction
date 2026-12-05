@@ -57,3 +57,26 @@ Record for every run: seed, `bin_ms`, trial pooling, epochs, data root, git comm
 
 - Spike-rate nearest neighbor (notebook) — weak on Task1 by construction
 - Conditional DDPM (official example) — starting generative baseline
+
+## Live research stack (LB ≈ 47.89)
+
+Authoritative scoreboard, engine lock refs, and kill table: **[`research_status_lb4789.md`](research_status_lb4789.md)**.
+
+| Task | Do use | Do not casually replace with |
+|---|---|---|
+| T1 | exp85 / exp100_safe L79+util (+ refine) | Open-bank / bio-sync arms that lost to refine (exp120 KILL) |
+| T2 | T2_1 `L_base` @ 0.17 ± EXP122B γ1/γ2 LDA fusion | Standalone Y9 Σ⁻¹ / twin GenCE as the shipped logit |
+| T3 | exp69 contrastive + exp70 union rerank (Exact ≈22.52) | Standalone neural metrics landing ~19–21 (exp121/123/132 KILL) |
+
+### Recurring failure modes (post-121)
+
+- **Cross-day gallery smear is load-bearing on T3** (`0.5*day + 0.5*shared` in exp69). Clean within-session bijection metrics have not beaten exp70 yet.
+- **Sinkhorn lift needs column hubs + soft margins** on T2_1-scale logits (`med_row_std` ≫ 1); row-z alone does not explain the +16pp post-Top1 gap vs EXP112-scale L.
+- **`hybrid_S` is Dead End #15** — ban for gates and packaging; use exp40/exp43 `utility_f*` (+ correction on T3).
+- **Representation walls**: matched-Y9 HGRM / ConvNeXt / Spike2Vis / cross-unit align failed to clear SCALE or oracle ceilings — prefer evidence additive to T2_1 / exp70, not full stack replacement, until a dual-fold Exact PNG gate clears.
+
+### Experiment code layout (124+)
+
+- Runners: `scripts/run_exp12*.py`, `scripts/run_exp13*.py`, `scripts/run_audit_*.py`
+- Packages: `siclink/exp126_*` … `siclink/exp132_*`
+- Artifacts: `runs/<exp>/REPORT*.json`, caches under `.cache_tmp/<exp>/` (not for git)

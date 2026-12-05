@@ -5,6 +5,7 @@ SiClink Mouse Visual Reconstruction BCI Challenge — working docs for humans an
 | Document | Description |
 |---|---|
 | [evaluation.md](evaluation.md) | **Host Evaluation/Submission canon** — update when Kaggle text changes |
+| [research_status_lb4789.md](research_status_lb4789.md) | **Live LB 47.89 status** — winning engines, post-121 kill ladder, bans |
 | [competition.md](competition.md) | Goal, three tasks, OCF metric, timeline, prizes |
 | [data.md](data.md) | Directory layout, splits, NPZ schema, loaders |
 | [modeling.md](modeling.md) | Baselines, validation design, common failure modes |
@@ -14,6 +15,7 @@ SiClink Mouse Visual Reconstruction BCI Challenge — working docs for humans an
 Also read:
 
 - [`../AGENTS.md`](../AGENTS.md) — instructions for coding agents
+- [`research_status_lb4789.md`](research_status_lb4789.md) — current scoreboard / dead ends (update when LB or shipped stack changes)
 - [`../reports/ds_audit_report.md`](../reports/ds_audit_report.md) — detailed DS audit
 - [`../reports/evaluation_compliance_standing.md`](../reports/evaluation_compliance_standing.md) — standing vs Evaluation text
 - [`../sources/participant_package_en/README.md`](../sources/participant_package_en/README.md) — official package

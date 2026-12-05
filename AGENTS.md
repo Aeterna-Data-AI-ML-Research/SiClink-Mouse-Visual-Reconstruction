@@ -75,6 +75,7 @@ Prefer these paths. Do not invent alternate dataset roots.
 | Doc | Use when |
 |---|---|
 | `docs/evaluation.md` | **Host Evaluation/Submission canon** — update when Kaggle text changes |
+| `docs/research_status_lb4789.md` | **Live LB ≈47.89** — winning engines, post-121 kills, bans (update when LB/stack changes) |
 | `docs/competition.md` | Problem, tasks, metric, prizes |
 | `docs/data.md` | Splits, NPZ schema, loaders |
 | `docs/modeling.md` | Baselines, pitfalls, validation |

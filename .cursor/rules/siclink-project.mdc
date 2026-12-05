@@ -5,8 +5,9 @@ alwaysApply: true
 
 # SiClink BCI repo — always on
 
-Read `AGENTS.md`, `docs/evaluation.md`, and `docs/README.md` before non-trivial work.
+Read `AGENTS.md`, `docs/evaluation.md`, `docs/research_status_lb4789.md`, and `docs/README.md` before non-trivial work.
 When the Kaggle Evaluation / Submission page text changes, update `docs/evaluation.md` first, then `AGENTS.md` + this rule.
+When live LB or the shipped T1/T2/T3 stack changes, update `docs/research_status_lb4789.md` (and `docs/modeling.md` pointers).
 
 ## Paths
 
