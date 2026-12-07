@@ -1,7 +1,8 @@
 # Research status — live LB 47.89 ladder
 
-**As of 2026-12-05.** Equal-mean OCF; `ALLOW_KAGGLE_SUBMIT=False` until unlock.  
-Compliance: tag inductive vs **transductive** arms separately (`docs/compliance.md`).
+**As of 2026-12-07.** Equal-mean OCF; `ALLOW_KAGGLE_SUBMIT=False` until unlock.  
+Compliance: tag inductive vs **transductive** arms separately (`docs/compliance.md`).  
+Session notes: `reports/research_state_2026-12-07.md` (exp154–157 + literature coverage).
 
 ## Live anchor
 
@@ -64,9 +65,60 @@ Shipped package lineage: **EXP121** (`exp100_safe` T1 + T2_1+EXP122B T2 + exp70 
 | exp130 cross-unit align | LOO neural align | **ORACLE_CEILING_KILL** | oracle ≪ T2_1 |
 | exp131 HGRM / DwiseNeuro | matched-Y9 FEV | **REPRESENTATION_WALL_KILL** | ≈KRR FEV, no runaway |
 | exp132 bijection Sinkhorn T3 | clean-room 2408×2408 log-Sinkhorn metric | **KILL** | util C≈19.18 / B≈18.77; Exact B≈19.42 ≪ 22.52 |
+| exp133 matcher→T3 fuse | exp91 match@0.15 into view+time+Retriever | **KILL** | Exact 22.480 vs ctrl 22.508 |
+| exp134 10U LDA→T3 | Σ_day_drift LDA into T3 stack | **KILL** | γ*=0 both mice; fuse≡ctrl |
+| exp135 Y9 ECOC forest | soft hierarchical binary LDA forest | **KILL** | Exact 19.34; R@20≈0.12 = Y9 centroid ceiling ≪ exp70 0.28 |
+| exp136 T3 confusion rerank | view+time C + session-LOSO LR shortlist | **KILL** | Δ+0.11 vs arch70; z=1.8; ablate fail |
+| exp137 T2 confusion rerank | inner-LODO C + nested LR on T2_1 | **KILL** | Exact 38.33 vs T2_1 38.98 (**hurts**) |
+| exp138 T2 visual shortlist | ridge Y9→ink cos among top-20 | **KILL** | vis Exact ~23; gate still −0.50 vs T2_1 |
+| exp139 T2 Gauss shortlist | PCA64+LW LL re-score top-20 | **KILL** | mix 31.67 ≪ 38.98 |
+| exp140 T2 cross-mouse C | mice1 C → mice2 shortlist (and vice versa) | **KILL** | Δ−0.06 |
+| exp141 T2 oracle-imitate | train to util-best among top-20 | **KILL** | Δ−0.09; features cannot recover oracle picks |
+| exp146 T3 reranker with EXP145 posterior | full swap A / feature-only D on shipped exp70 | **KILL** | fold0 A−S +0.045 (CI −0.07…+0.16); fold1 not run; `runs/exp146_reranker_oof_swap/` |
+| exp147 T2 evidence-term ablation | drop time / match / both on T2_1 anchor | **KILL** | every removal hurts exact OCF (f0 m1 −5.06/−1.41; m2 −2.86/−0.43); `runs/exp147_t2_term_ablation/REPORT.json` |
+| exp148 T2 per-mouse (g2, tau) | inner-LODO selection of LDA weight/temp per mouse | **KILL** | f0 +1.03 PASS, f1 −1.02 KILL (mice2 −2.03); `runs/exp148_t2_per_mouse_lda/CLOSURE.md` |
+| exp151 T2 ridge identifier | 2408-class one-hot ridge fused into shipped T2 (shared alpha) | **KILL (inner)** | inner gain −0.50 / −1.87 / −4.15 for alpha 0.1 / 0.25 / 0.5; `runs/exp151_t2_ridge_identifier/f0/CLOSURE.md` |
+| exp152 A contrastive dual tower | T2 episode retriever fused into shipped T2 | **KILL (inner)** | inner gain −0.23 / −1.11 / −3.14; `runs/exp152_t2_identifiers/f0/CLOSURE.md` |
+| exp152 B RBF KRR on ink | kernel ridge identifier fused into shipped T2 | **KILL (inner)** | inner gain −0.89 / −3.15 / −6.41; `runs/exp152_t2_identifiers/f0/CLOSURE.md` |
+| exp152 D cosine kNN | max-over-fit-days cosine identifier | **KILL (inner)** | inner gain −0.05 / −0.57 / −2.06; `runs/exp152_t2_identifiers/f0/CLOSURE.md` |
+| exp152 E CCA | CCA (k 32, reg 1e-2) identifier | **KILL (inner)** | inner gain −0.41 / −1.43 / −3.49; `runs/exp152_t2_identifiers/f0/CLOSURE.md` |
+| exp152 C stacked ensemble | stack of identifiers | **not run** | no identifier had positive inner signal to stack |
+| exp153 T3 listwise top-200 shortlist | exp69 encoder, round-1 masked softmax over each query's top-200 of OOF blend | **KILL** | mice1 f0 23.845 vs shipped 24.38 (delta -0.535; gate +0.50); `runs/exp153_t3_shortlist_listwise/CLOSURE.md` |
+| exp154 T2 view term, NB count likelihood | swap Poisson `gain_ll` for NB with per-cell training dispersion in shipped `hooked_view` (session=None) | **KILL (fold 0)** | fold-0 mean gain -0.045 (mice1 -0.050, mice2 -0.040) vs +0.30 gate; training dispersion at Poisson level; earlier -1.87 / -2.91 runs were kernel bugs (invalid); `runs/exp154_t2_nb_view/CLOSURE.md` |
+| exp156 T2 decoder selection (tau x top-K restricted MBR) | decode-only change on shipped T2_1 fused L; inner-selected tau 0.24, K=20 | **NOT PROMOTED** (fold 0 pass, fold 1 inner null) | fold 0: inner +0.121 (noisy surface), outer +1.119 (mice1 +1.455, mice2 +0.782), bootstrap z 5.35; fold 1: shipped decode is inner best (gain 0), no outer read; `runs/exp156_t2_decoder_select/CLOSURE.md` |
+| exp155 T2 whitened shrinkage Gaussian identifier | exp13-style shrinkage Gaussian on PCA-whitened EXP151 features, added as alpha term to shipped T2 | **KILL (inner)** | inner mean gain -0.041 / -0.577 / -1.664 at alpha 0.1 / 0.25 / 0.5; standalone top-1 0.3-1.4%; `runs/exp155_t2_whitened_gauss/f0/CLOSURE.md` |
+| exp157(a) T2 forward-twin synthetic pairs | ForwardV1Real twin (1.24M params, 40 ep, weak fit loss 1.00→0.97) generates k synthetic days for the whitened Gaussian identifier | **NOT PROMOTED (KILL_OUTER, fold 0)** | inner best k1 alpha 0.10 gain +0.002 (≈0); outer mice1 +0.557, mice2 +0.394, mean +0.476 (passes +0.30), paired z 2.21 < 2.5; outer read consumed, no re-tune; `runs/exp157_t2_next_three/twin/f0/CLOSURE.md` |
+| exp157(b) T2 uncertainty-gated identifier | sigmoid(a+b·z) gate on standardized shipped posterior entropy multiplies the exp155 identifier term | **KILL (inner, fold 0)** | best gate (-1,1) alpha 0.25 gain -0.001; ungated alpha 0.1 -0.174; all 18 settings ≤ 0; `runs/exp157_t2_next_three/gate/f0/CLOSURE.md` |
+| exp157(c) T2 per-unit first-spike + burst timing identifier | per-unit mean first-spike bin and ISI<4 ms burst fraction, whitened Gaussian identifier | **KILL (inner, fold 0)** | inner gain -0.254 / -1.034 / -2.845 at alpha 0.1 / 0.25 / 0.5; `runs/exp157_t2_next_three/timing/f0/CLOSURE.md` |
+| exp149b T1 R20 parity | reproduce packaged `Arm_B_iso` R20 choices from v4 bag + rel_v4 | **PASS (2720/2720)** | `runs/exp149b_t1_r20_parity/REPORT.json`; exp99's earlier 151-row gap came from the refit bag |
+| exp149c T1 utility shrinkage (per-block) | U' = (1-λ)U + λ·100·I, λ ∈ {0, .05, .10, .20} | **KILL (outer)** | inner f0 λ*=0.10 (gain +0.21, exp40 forest, user-approved deviation); outer f4 +0.255, f5 +0.221 vs +0.30 gate; `runs/exp149c_t1_shrink/CLOSURE.md` |
+| exp149 T1 utility shrinkage | `(1−λ)U + λ·100·I` on cached R20 logits | **NOT RUN (parity)** | cached R20 decode matches 2569/2720 `Arm_B_iso` rows; closed this cycle; `runs/exp149_t1_closure/CLOSURE.md` |
+| solo pixel DDPM (S1) | conditional DDPM, 4.0M params, 120 epochs, mice1 fold 0 | **DEAD END** | pure DDPM medoid 9.32 (ValS1 n=340); DDPM forward rerank 9.47; hybrid 8+16 19.84 ≈ exp03 floor; `runs/solo_s1_ddpm/SYNERGY_DEAD_END.json`; ban pixel DDPM from exp08 |
+| solo forward V1 identifier (S2/S3) | 1.24M-param forward V1 model used as glyph identifier, mice1 fold 0 | **KILL** | S2 MBR 22.71 vs exp10 champion 25.95 (exp07 29.95); S3 MBR 21.07 vs exp10 champion 20.42 but vs shipped exp70 T3 24.38 (S3 top-1 0.28%); `runs/solo_forward_v1/mice1_fold0_results.json` |
 | AUDIT Sinkhorn paradox | why T2_1 Sinkhorn +16pp vs EXP112 +5pp | done | row_z≈noop; **col_z / rank_gauss** cut util; med_row_std drives scale |
 | AUDIT STTwin5 | exp100 ST5 | **ST5_LEAK_CONFIRMED** | poisson diagonal gain |
 | exp107 vision kernels | nonlinear K FEV | **STEP1_FEV_KILL** | multi-kernel FEV insufficient |
+
+### Structural finding (2026-12-06) — selection ceiling
+
+T2_1 Fold-0 **oracle@20 Exact ≈ 81.7 / 64.2 (mean ~73)** vs MBR **46.4 / 31.5 (mean ~39)**. GT is in the top-20 on 77.5% / 56.9% of rows, but every post-hoc shortlist model tried (confusion graph, visual ink, Gaussian Y9, cross-mouse C, oracle-imitating LR) **fails to beat MBR**. Closing the gap requires **better primary likelihoods** (view/time/match/Retriever), not another reranker on frozen P.
+
+T3 post-hoc fusion of matcher / 10U-LDA / Y9-ECOC likewise dead. Next leap class: new primary evidence or a ≥300k-param net that beats `CHAMPION.json` by ≥+0.5 on Mac MPS (cloud gate).
+
+### Coverage update (2026-12-07) — exp154–157
+
+Fold-0 locked-protocol tests closed three previously unchecked directions plus two earlier primary-likelihood probes:
+
+| Direction | Exp | Fold-0 verdict |
+|---|---|---|
+| NB count likelihood in T2 view | exp154 | KILL (mean −0.045) |
+| Whitened shrinkage Gaussian identifier | exp155 | KILL (inner) |
+| Tau × top-K restricted MBR decode | exp156 | NOT PROMOTED (f0 pass, f1 inner null) |
+| Forward-twin synthetic pairs | exp157(a) | NOT PROMOTED (`KILL_OUTER`, z 2.21 < 2.5; outer day consumed) |
+| Uncertainty-gated identifier | exp157(b) | KILL (inner) |
+| Per-unit first-spike + burst timing | exp157(c) | KILL (inner) |
+
+Still **not** tested under the locked protocol: explicit IFR exponential kernels, ON/OFF ink-channel split, temporal-consistency self-supervision. Do not re-tune exp157(a) on the already-read outer day.
 
 ## Hard bans (still active)
 
@@ -80,15 +132,19 @@ Shipped package lineage: **EXP121** (`exp100_safe` T1 + T2_1+EXP122B T2 + exp70 
 | Task | Approx live / Fold-0 ref | Hole note |
 |---|---|---|
 | T3 | Exact ≈22.52 | Largest equal-mean hole; standalone neural metrics keep landing ~19–21 |
-| T2 | Exact ≈39–40 fused | γ2 already ceiling on f1/f3; need new evidence beyond LDA residual |
+| T2 | Exact ≈39–40 fused | γ2 already ceiling on f1/f3; identifiers / NB view / timing / gated inject / weak twin all KILL or near-miss; need new primary evidence |
 | T1 | strong relative to T2/T3 | Protect refine / CAND path; open-set experiments often regress |
 
-## Script / package map (exp124–132)
+## Script / package map (exp124–157)
 
 | Path | Role |
 |---|---|
 | `scripts/run_exp124_tl_final.py` … `run_exp132_t3_biject.py` | Experiment runners |
 | `scripts/run_audit_4789_reanchor.py` | LB 47.89 slot re-anchor audit |
+| `scripts/run_exp154_t2_nb_view.py` | T2 NB view likelihood |
+| `scripts/run_exp155_t2_whitened_gauss.py` | T2 whitened Gaussian identifier |
+| `scripts/run_exp156_t2_decoder_select.py` | T2 tau × top-K restricted MBR |
+| `scripts/run_exp157_t2_next_three.py` | T2 twin / timing / uncertainty-gate (modes) |
 | `siclink/exp126_convnext_v1/` | ConvNeXt e2e |
 | `siclink/exp127_t3_cross_neural/` | LOGO / Gaussian LL |
 | `siclink/exp129_spike2vis/` | Spike2Vis |
@@ -96,4 +152,4 @@ Shipped package lineage: **EXP121** (`exp100_safe` T1 + T2_1+EXP122B T2 + exp70 
 | `siclink/exp131_hgrm/` | HGRM + 13-ch features |
 | `siclink/exp132_t3_biject/` | Bijection Sinkhorn metric |
 
-Reports live under `runs/<exp>/REPORT*.json` (often gitignored / local-only).
+Reports live under `runs/<exp>/REPORT*.json` / `CLOSURE.md` (often gitignored / local-only). Dated state: `reports/research_state_2026-12-07.md`.
