@@ -14,12 +14,12 @@ Question: which primary-likelihood families could improve the T2 view/time/match
 | Restricted MBR decode (tau × top-K) | decode-only | **Tested**: exp156. NOT PROMOTED (f0 pass, f1 null). |
 | Poisson gain-invariant likelihood | T1 path | Used in T1 (`gain_invariant_poisson_ll_np`). T2 view uses `gain_ll` (Poisson profile). |
 
-## Candidates still open (after 2026-12-07)
+## Candidates still open (after exp159–160)
 
 1. **Latent-factor (shared variability) likelihood.** J Neurosci 2024 + NeurIPS 2025 latent-factor paper. Covariance / LDA residuals already covered (exp122B, exp134, exp148); marginal gain uncertain.
-2. **Explicit IFR exponential kernels** (input-representation gap; not the same as binned Anscombe).
-3. **ON/OFF ink-channel split** (spatial polarity; exp104 retinotopic twin was a different test).
-4. **Temporal-consistency self-supervision** (Spike-CLIP killed; temporal SSL not tested).
+2. **Temporal-consistency self-supervision** (Spike-CLIP killed; temporal SSL not tested).
+
+Closed: **Explicit IFR exponential kernels** → exp159 KILL (inner). **ON/OFF ink-channel split** → exp160 KILL (inner); signed polarity ≤ unsigned \|D\| control.
 
 ## Ruled out / closed this lever
 - **NB view (candidate 1 from the original survey):** executed as exp154 → KILL.

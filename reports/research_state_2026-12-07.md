@@ -14,13 +14,13 @@ User-listed input-representation and supervision items were checked against the 
 |---|---|---|---|
 | Binned firing rates / Anscombe | shipped in T2_1 view | — | shipped |
 | ISI / first-to-spike features | partial (exp72 KILL; 1 burst dim in 10U) | **exp157(c)** | **KILL (inner)** −0.254 / −1.03 / −2.85 |
-| Receptive-field / spatial ON/OFF | partial (exp104 retinotopic KILL) | — | **still untested** as ON/OFF ink split |
+| Receptive-field / spatial ON/OFF | partial (exp104) → **exp160** | **exp160** | **KILL (inner)** α*=0; signed ≤ unsigned |
 | Hybrid learnable spike embeddings | Spike-CLIP / forward V1 / HGRM KILL | — | killed earlier |
 | Forward simulator / twin synthetic pairs | not tested as identifier augment | **exp157(a)** | **KILL_OUTER** mean +0.476, z 2.21 |
 | CLIP / temporal-consistency SSL | Spike-CLIP KILL; temporal SSL untested | — | temporal-consistency **still untested** |
 | Uncertainty-aware hybrid decode | adaptive τ / risk KILL; no learned gate | **exp157(b)** | **KILL (inner)** best −0.001 |
 | Flow matching | engine1 KILL | — | killed earlier |
-| Explicit IFR exponential kernels | not tested | — | **still untested** |
+| Explicit IFR exponential kernels | not tested → **exp159** | **exp159** | **KILL (inner)** α*=0; exact ≤ control |
 
 ## Results this session
 
@@ -51,11 +51,21 @@ User-listed input-representation and supervision items were checked against the 
 - Exp157(a) outer day has been read once for the selected setting. Further work needs a new experiment and a fresh outer day.
 - One MPS hang occurred during twin training (`waitUntilCompleted`); restarted from scratch with deterministic inner losses. Hang log kept as `run_hung_mps_attempt2.log`.
 
+### T2 IFR kernels (EXP159, Codex RUN_B)
+- Causal 8 ms exp kernel → 10×25 ms windows; whitened Gauss ID; bin-smear control.
+- Inner: α*=0; exact −0.030/−0.121/−0.390 at α 0.05/0.10/0.20. KILL before outer.
+- Closure: `runs/exp159_t2_exp_ifr/f0/CLOSURE.md`. Consult: `.cache_tmp/exp159_consult/answer.md`.
+
+### EXP158 note
+First run died after 2/6 inner twins. Retry resumed from ckpts (solo MPS); q0/q1 reused, q2 training live. Incomplete until `SELECTION_LOCK.json` / `REPORT.json`.
+
+### T2 ON/OFF ink (EXP160, Codex)
+- DoG σ1−σ3; split [|D|,D]/√2 vs unsigned |D|; ridge→neural. α*=0. KILL.
+- Closure: `runs/exp160_t2_onoff_ink/f0/CLOSURE.md`.
+
 ## Next levers (not started)
-1. Explicit IFR exponential kernels (input representation gap).
-2. ON/OFF ink-channel split (spatial polarity gap).
-3. Temporal-consistency self-supervision (supervision gap).
-4. Stronger forward twin under a **new** inner-only protocol (optional; do not reuse the consumed outer day).
-5. A T3 ranking signal that is not a retriever loss (unchanged from 2026-12-06).
+1. Temporal-consistency self-supervision (supervision gap).
+2. Finish EXP158 retry (fold 1 stronger twin; in progress).
+3. A T3 ranking signal that is not a retriever loss (unchanged from 2026-12-06).
 
 Canon kill table: `docs/research_status_lb4789.md`. Prior day: `reports/research_state_2026-12-06.md`.

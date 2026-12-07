@@ -90,6 +90,9 @@ Shipped package lineage: **EXP121** (`exp100_safe` T1 + T2_1+EXP122B T2 + exp70 
 | exp157(a) T2 forward-twin synthetic pairs | ForwardV1Real twin (1.24M params, 40 ep, weak fit loss 1.00→0.97) generates k synthetic days for the whitened Gaussian identifier | **NOT PROMOTED (KILL_OUTER, fold 0)** | inner best k1 alpha 0.10 gain +0.002 (≈0); outer mice1 +0.557, mice2 +0.394, mean +0.476 (passes +0.30), paired z 2.21 < 2.5; outer read consumed, no re-tune; `runs/exp157_t2_next_three/twin/f0/CLOSURE.md` |
 | exp157(b) T2 uncertainty-gated identifier | sigmoid(a+b·z) gate on standardized shipped posterior entropy multiplies the exp155 identifier term | **KILL (inner, fold 0)** | best gate (-1,1) alpha 0.25 gain -0.001; ungated alpha 0.1 -0.174; all 18 settings ≤ 0; `runs/exp157_t2_next_three/gate/f0/CLOSURE.md` |
 | exp157(c) T2 per-unit first-spike + burst timing identifier | per-unit mean first-spike bin and ISI<4 ms burst fraction, whitened Gaussian identifier | **KILL (inner, fold 0)** | inner gain -0.254 / -1.034 / -2.845 at alpha 0.1 / 0.25 / 0.5; `runs/exp157_t2_next_three/timing/f0/CLOSURE.md` |
+| exp160 T2 ON/OFF ink-channel split | DoG σ1−σ3 polarity; split [|D|,D]/√2 vs unsigned |D| control; ridge→neural LL | **KILL (inner, fold 0)** | α*=0; split −0.097/−0.128/−0.160 vs ctrl −0.068/−0.094/−0.146 at α 0.05/0.10/0.20; `runs/exp160_t2_onoff_ink/f0/CLOSURE.md` |
+| exp158 T2 stronger forward twin (fold 1) | ForwardV1Real+unit gain, 100 ep, deterministic syn day, 2-real-day matched IDs | **KILL (inner, fold 1)** | best k1 α0.05 +0.066 < +0.10 advance; k0 α0.05 +0.063; no outer; twin-synth line closed; `runs/exp158_t2_strong_twin/f1/CLOSURE.md` |
+| exp159 T2 explicit IFR exp kernels (8 ms) | causal unit-area exp kernel → 10×25 ms windows; Anscombe; whitened Gauss ID; bin-smear control | **KILL (inner, fold 0)** | α* = 0; exact −0.030/−0.121/−0.390 at α 0.05/0.10/0.20 (ctrl −0.004/−0.073/−0.475); sub-bin timing adds no gain; `runs/exp159_t2_exp_ifr/f0/CLOSURE.md` |
 | exp149b T1 R20 parity | reproduce packaged `Arm_B_iso` R20 choices from v4 bag + rel_v4 | **PASS (2720/2720)** | `runs/exp149b_t1_r20_parity/REPORT.json`; exp99's earlier 151-row gap came from the refit bag |
 | exp149c T1 utility shrinkage (per-block) | U' = (1-λ)U + λ·100·I, λ ∈ {0, .05, .10, .20} | **KILL (outer)** | inner f0 λ*=0.10 (gain +0.21, exp40 forest, user-approved deviation); outer f4 +0.255, f5 +0.221 vs +0.30 gate; `runs/exp149c_t1_shrink/CLOSURE.md` |
 | exp149 T1 utility shrinkage | `(1−λ)U + λ·100·I` on cached R20 logits | **NOT RUN (parity)** | cached R20 decode matches 2569/2720 `Arm_B_iso` rows; closed this cycle; `runs/exp149_t1_closure/CLOSURE.md` |
@@ -118,7 +121,7 @@ Fold-0 locked-protocol tests closed three previously unchecked directions plus t
 | Uncertainty-gated identifier | exp157(b) | KILL (inner) |
 | Per-unit first-spike + burst timing | exp157(c) | KILL (inner) |
 
-Still **not** tested under the locked protocol: explicit IFR exponential kernels, ON/OFF ink-channel split, temporal-consistency self-supervision. Do not re-tune exp157(a) on the already-read outer day.
+Still **not** tested under the locked protocol: temporal-consistency self-supervision. ON/OFF ink split closed as exp160 (KILL inner). Explicit IFR kernels closed as exp159 (KILL inner). Do not re-tune exp157(a) on the already-read outer day. EXP158 stronger twin on fold 1 completed after retry: KILL_INNER_NO_ADVANCE (best k1 +0.066 < +0.10); twin-synth line closed.
 
 ## Hard bans (still active)
 
@@ -145,6 +148,9 @@ Still **not** tested under the locked protocol: explicit IFR exponential kernels
 | `scripts/run_exp155_t2_whitened_gauss.py` | T2 whitened Gaussian identifier |
 | `scripts/run_exp156_t2_decoder_select.py` | T2 tau × top-K restricted MBR |
 | `scripts/run_exp157_t2_next_three.py` | T2 twin / timing / uncertainty-gate (modes) |
+| `scripts/run_exp158_t2_strong_twin.py` | T2 stronger twin (fold 1; incomplete run) |
+| `scripts/run_exp159_t2_exp_ifr.py` | T2 explicit IFR exp-kernel features |
+| `scripts/run_exp160_t2_onoff_ink.py` | T2 ON/OFF ink-channel split |
 | `siclink/exp126_convnext_v1/` | ConvNeXt e2e |
 | `siclink/exp127_t3_cross_neural/` | LOGO / Gaussian LL |
 | `siclink/exp129_spike2vis/` | Spike2Vis |
