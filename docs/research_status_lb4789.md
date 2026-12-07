@@ -148,7 +148,7 @@ Still **not** tested under the locked protocol: temporal-consistency self-superv
 | `scripts/run_exp155_t2_whitened_gauss.py` | T2 whitened Gaussian identifier |
 | `scripts/run_exp156_t2_decoder_select.py` | T2 tau × top-K restricted MBR |
 | `scripts/run_exp157_t2_next_three.py` | T2 twin / timing / uncertainty-gate (modes) |
-| `scripts/run_exp158_t2_strong_twin.py` | T2 stronger twin (fold 1; incomplete run) |
+| `scripts/run_exp158_t2_strong_twin.py` | T2 stronger twin (fold 1; KILL inner) |
 | `scripts/run_exp159_t2_exp_ifr.py` | T2 explicit IFR exp-kernel features |
 | `scripts/run_exp160_t2_onoff_ink.py` | T2 ON/OFF ink-channel split |
 | `siclink/exp126_convnext_v1/` | ConvNeXt e2e |
