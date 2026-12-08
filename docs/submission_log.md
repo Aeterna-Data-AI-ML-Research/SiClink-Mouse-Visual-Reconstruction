@@ -1,17 +1,19 @@
 # Daily submission log
 
-Live copy (edit there first): https://claude.ai/artifact/3PmvNENsy59taR9zmqzxsP
+This file is the canonical copy of the log.
 
 One Kaggle submit per UTC day; about 43 slots left before 2027-01-20 10:00 UTC. The public LB covers all 30,200 rows, so each submit is an exact read of the final score. Check this log before using a slot.
 
 ## Rules for using a slot
 
-1. **Candidate needs a local score increase**: pooled Δ > 0 vs the shipped package, z ≥ 1.5, worst mouse ≥ −0.5. For T2, fold 0 (session4 held out) is the primary fold.
+1. **Candidate needs a local score increase**: pooled Δ > 0 vs the shipped package, z ≥ 1.5, worst mouse ≥ −0.5, **and no fold negative at either the inner or the outer stage**. (Changed 2026-12-08 after the exp156 LB miss: a single-fold T2 pass is no longer enough.)
 2. **One change per submit** where possible, so the LB delta can be attributed (LB Δ × 3 = exact task Δ).
 3. **Write the entry before submitting**: what changed, local evidence, expected LB, and what we learn if it is flat or down.
 4. **After the score lands**: record the LB, the verdict (KEEP becomes the new base, REVERT keeps the old one), and the CV→LB ratio for that task.
 5. **Choosing between candidates**: pick the one with the higher expected LB gain × confidence. Break ties toward the change that teaches more.
 6. **Unused day**: if no candidate qualifies, skip the slot rather than submit noise.
+
+**Paused:** decode-only T2 tuning (τ / top-K / MBR variants on the shipped T2 likelihood). The exp156 A/B missed on the LB (CV→LB ratio −0.58), so these need new evidence before using a slot.
 
 ## Candidate queue
 
