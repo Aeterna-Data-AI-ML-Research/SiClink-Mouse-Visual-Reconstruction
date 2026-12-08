@@ -23,7 +23,7 @@ One Kaggle submit per UTC day; about 43 slots left before 2027-01-20 10:00 UTC. 
 | 2 | EXP166 Hungarian decode on exp70 posterior | T3 | f0 −1.74 / f1 −1.56 (B); all arms negative, z ≤ −8 | — | **KILL** |
 | 3 | EXP167 five-seed Retriever ensemble | T3 | f0 +0.050 (z 0.96), f1 −0.096 (z −1.68) | — | **KILL** |
 | 4 | exp157a forward twin | T2 | outer +0.48, z 2.21 | +0.05 to +0.15 | ready to package |
-| 5 | exp149c T1 shrinkage λ 0.10 | T1 | outer f4 +0.255, f5 +0.221 | +0.07 to +0.09 | ready to package |
+| 5 | exp149c T1 shrinkage λ 0.10 | T1 | vs shipped τ (exp149d): f0 −0.014, f4 +0.115 (z 1.48), f5 +0.076 (z 1.10) | — | **fails rule 1** (negative inner fold; exp149c's +0.25 was vs old τ 0.22) |
 | 6 | EXP122B γ2 grid past 1.0 | T2 | not run | +0.03 to +0.15 | to run |
 | — | Per-task probe submits (blank tasks) | all | no score increase by design | info only | needs approval |
 
