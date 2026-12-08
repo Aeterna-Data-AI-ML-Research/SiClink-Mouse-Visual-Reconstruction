@@ -25,6 +25,7 @@ One Kaggle submit per UTC day; about 43 slots left before 2027-01-20 10:00 UTC. 
 | 4 | exp157a forward twin | T2 | outer +0.48, z 2.21 | +0.05 to +0.15 | on hold (fold-1 analogue exp158 killed) |
 | 5 | exp149c T1 shrinkage λ 0.10 | T1 | vs shipped τ (exp149d): f0 −0.014, f4 +0.115 (z 1.48), f5 +0.076 (z 1.10) | — | **fails rule 1** (negative inner fold; exp149c's +0.25 was vs old τ 0.22) |
 | 6 | EXP122B γ2 grid past 1.0 | T2 | EXP172: inner lock unchanged on all 4 folds (Δ 0) | — | **NULL** |
+| 7 | **EXP168 T2 self-training** (st_rho0.4_kap4.0_r2_a0.25), `submissions/exp168_t2_selftrain` sha256 8dd6a69e…68de4a | T2 | Fixed-setting outer reads: f0 +0.406 (m1 +0.362, m2 +0.450, z 2.33), f1 +0.254 (m1 +0.101, m2 +0.407, z 1.63); 2-fold mean +0.330, z ≈ 2.8 (approx.). Inner: every mouse mean ≥ 0 on both folds (f0 m2 +0.011 lowest). Ctrl arm (no self-training) ≈ 0. New target-day evidence, not decode-only tuning. Package: live T2 replay parity 2748/2748 both mice; 709/5,496 T2 rows changed; T1/T3 untouched | +0.03 to +0.15 | **ready**: meets rule 1 (no negative fold at inner or outer stage); TRANSDUCTIVE tag |
 | — | Per-task probe submits (blank tasks) | all | no score increase by design | info only | needs approval |
 
 ## Log
