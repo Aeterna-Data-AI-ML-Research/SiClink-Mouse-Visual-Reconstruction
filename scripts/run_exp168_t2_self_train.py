@@ -48,6 +48,7 @@ KAPPAS = (1.0, 4.0)
 ROUNDS = (1, 2)
 ALPHAS = (0.1, 0.25, 0.5)
 ADVANCE, PASS_MEAN, PASS_FLOOR = 0.10, 0.30, -0.15
+N_WORKERS = int(os.environ.get("N_WORKERS", "4"))
 INNER_ONLY = os.environ.get("INNER_ONLY", "0") == "1"
 OUT = RUNS / "exp168_t2_self_train" / f"f{FOLD}"
 _LOCK = json.loads((RUNS / "exp122_t2_crossday" / f"REPORT_B_f{FOLD}.json").read_text())["inner_lock"]
@@ -159,7 +160,45 @@ def kstr(k):
     return f"{k[0]}_rho{k[1]}_kap{k[2]}_r{k[3]}_a{k[4]}"
 
 
+def confirm(setting):
+    """Outer-only read of one FIXED setting (no selection): both mice, held-out day, paired bootstrap."""
+    from siclink.paired_gate import paired_sample_bootstrap_z  # noqa: E402
+    t0 = time.time()
+    key = parse_key(setting)
+    assert key[0] == "st"
+    C = build()
+    ids, pix, memo = C["ids"], C["pix"], C["memo"]
+    U = np.asarray(C["U2"], np.float32)
+    ctx = fold_ctx(FOLD)
+    sessions = [*ctx["train_sessions"], ctx["heldout_session"]]
+    kernel = kernel_t2(FOLD)
+    per, gm, ca, ba = {}, [], [], []
+    for m in MICE:
+        counts = [load_train(m, s)[0][ids].sum(-1).astype(np.float32) for s in sessions]
+        L_ship = fuse_np(C["LB"][m], C["ZO"][m], C["ZL"][m], G1, G2)
+        _, ps = mbr(L_ship, U)
+        assert int((ps != np.load(CACHE_B / f"pred_T2_1_boosted_lda_{m}.npy")).sum()) == 0, f"preflight failed {m}"
+        L = selftrain_L(Day(counts, [0, 1, 2], 3, kernel), L_ship, C["LB"][m].astype(np.float32), U, *key[1:])
+        _, pc = mbr(L, U)
+        s0 = exact_png(ids[ps], ids, pix, memo, n_workers=N_WORKERS)
+        s1 = exact_png(ids[pc], ids, pix, memo, n_workers=N_WORKERS)
+        g = float((s1 - s0).mean())
+        gm.append(g)
+        ca.append(np.asarray(s1, np.float64))
+        ba.append(np.asarray(s0, np.float64))
+        per[m] = dict(ocf_ship=float(s0.mean()), ocf_sel=float(s1.mean()), gain=g, changed=int((pc != ps).sum()))
+        log(f"confirm {m}: shipped {s0.mean():.4f} selftrain {s1.mean():.4f} gain {g:+.4f}")
+    z = paired_sample_bootstrap_z(np.concatenate(ca), np.concatenate(ba))
+    rep = dict(experiment="EXP168_CONFIRM", fold=FOLD, setting=setting, per_mouse=per, mean_gain=float(np.mean(gm)),
+               paired_bootstrap=z, no_negative_mouse=bool(min(gm) >= 0), wall_s=time.time() - t0)
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / f"REPORT_confirm_{setting}.json").write_text(json.dumps(rep, indent=2, default=float))
+    log(f"confirm fold {FOLD} {setting}: mean {rep['mean_gain']:+.4f} z {z}")
+
+
 def main():
+    if os.environ.get("CONFIRM"):
+        return confirm(os.environ["CONFIRM"])
     t0 = time.time()
     C = build()
     ids, pix, memo = C["ids"], C["pix"], C["memo"]
