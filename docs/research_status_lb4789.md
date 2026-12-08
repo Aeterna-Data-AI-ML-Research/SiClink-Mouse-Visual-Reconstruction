@@ -102,6 +102,7 @@ Shipped package lineage: **EXP121** (`exp100_safe` T1 + T2_1+EXP122B T2 + exp70 
 | exp170 T2 day-shift tax (diagnostic, fold 0) | single-trial query; same-day vs cross-day templates; one fixed diag-Gauss identifier | **DIAGNOSTIC** | mice1 no tax at matched 3 trials (top-20 5.9 vs 5.9–7.1 %); mice2 large ranking tax (3.2 → 1.0–1.4 %), per-day centring recovers it (→ 6.7 %); exact-OCF gaps small at this weak operating point (pooled −0.04/−0.22 n.s.); `runs/exp170_t2_dayshift_tax/CLOSURE.md` |
 | exp170b T2 day-shift tax, multi-rep queries (f0+f1) | 2-rep same vs cross; 4-rep (test format) cross raw vs per-day centred | **DIAGNOSTIC** | no same-day advantage at matched trials (+0.14 f0 / −0.28 f1); mice2 tax is session4-specific (f1 none); per-day centring +0.76 (z 3.6) f0 / +0.35 (z 2.2) f1 at Q4 — but T2_1+EXP122B already centre/scale every term per day, so EXP171 has nothing to add (not run); `runs/exp170b_t2_dayshift_tax_multirep/CLOSURE.md` |
 | exp149d T1 λ0.10 rule-1 re-check | exp149c per-sample z, vs shipped per-mouse τ (0.16/0.12) and vs τ0.22 | **FAIL rule 1** | exp149c used τ 0.22, not the shipped τ; vs shipped: f0 −0.014, f4 +0.115 (z 1.48), f5 +0.076 (z 1.10); not submitted; `runs/exp149d_t1_shrink_z/CLOSURE.md` |
+| exp172 EXP122B γ2 grid → 3.0 (4 folds) | G2 + {1.5, 2, 3}; inner-LODO re-lock; single outer read | **NULL / KILL** | inner lock unchanged on all 4 folds (Δ 0); γ2 interior optimum in [0.5, 1.0]; γ2 1.5/2/3 cost −0.17…−0.82 inner; `runs/exp172_t2_gamma2_grid/CLOSURE.md` |
 | exp149 T1 utility shrinkage | `(1−λ)U + λ·100·I` on cached R20 logits | **NOT RUN (parity)** | cached R20 decode matches 2569/2720 `Arm_B_iso` rows; closed this cycle; `runs/exp149_t1_closure/CLOSURE.md` |
 | solo pixel DDPM (S1) | conditional DDPM, 4.0M params, 120 epochs, mice1 fold 0 | **DEAD END** | pure DDPM medoid 9.32 (ValS1 n=340); DDPM forward rerank 9.47; hybrid 8+16 19.84 ≈ exp03 floor; `runs/solo_s1_ddpm/SYNERGY_DEAD_END.json`; ban pixel DDPM from exp08 |
 | solo forward V1 identifier (S2/S3) | 1.24M-param forward V1 model used as glyph identifier, mice1 fold 0 | **KILL** | S2 MBR 22.71 vs exp10 champion 25.95 (exp07 29.95); S3 MBR 21.07 vs exp10 champion 20.42 but vs shipped exp70 T3 24.38 (S3 top-1 0.28%); `runs/solo_forward_v1/mice1_fold0_results.json` |
@@ -166,6 +167,7 @@ The shipped T2 (EXP121/EXP122B refit) rebuilds exactly **only in the `siclink-bc
 | `scripts/run_exp170_t2_dayshift_tax.py` | T2 day-shift tax diagnostic |
 | `scripts/run_exp170b_t2_dayshift_tax_multirep.py` | T2 day-shift tax, multi-rep queries |
 | `scripts/run_exp149d_t1_shrink_z.py` | exp149c per-sample z vs shipped T1 τ |
+| `scripts/run_exp172_t2_gamma2_grid.py` | EXP122B γ2 grid extension (bci venv) |
 | `scripts/run_exp167_t3_seed_ensemble.py` | T3 5-seed Retriever ensemble |
 | `scripts/run_exp156_package.py` | exp156 T2-decode one-change package (build in `siclink-bci` venv) |
 | `siclink/gevp_sign.py` | sign-canonical GEVP filters for new scripts |
