@@ -17,6 +17,10 @@ inner nets, rescore and decode are untouched):
 Arms (each is a full exp70 retrain: 3 inner rankers' nets + outer net):
   V2w4  RetrieverV2 on the shipped 4-window features (capacity only)
   V2w8  RetrieverV2 on 8 finer windows (capacity + timing)
+Blend: each arm is also decoded with the Retriever's geometric blend weight raised
+from the shipped .15 to .30 and .50 (arm keys <arm>_b0.3 / _b0.5); a blend weight
+is selected on fold 0 and read once on fold 1.
+Arm V1 = shipped Retriever + shipped ranker at blend .15/.30/.50 (blend-only control).
 Control: shipped exp70 preds/scores (EXP70 npz). Standalone retrieval recall of the
 new `other` posterior vs the shipped Retriever is logged as a diagnostic.
 Assertions: >=300k params, decreasing loss, full fold sizes.
@@ -141,12 +145,34 @@ def fit_bank_v2(bank, ink, rng):
     return net.cpu().eval(), losses
 
 
+BLENDS = (.15, .30, .50)
+
+
+def rescore_w(model, base, other, q, g, w):
+    """exp70.rescore with the geometric blend weight of `other` as a parameter (.15 = shipped)."""
+    if w == .15:
+        return e70.rescore(model, base, other, q, g)[0]
+    from scipy.special import softmax
+    blend = softmax((1 - w) * np.log(np.maximum(base, 1e-30)) + w * np.log(np.maximum(other, 1e-30)), axis=1)
+    ix, valid, x = e70.design(base, other, q, g)
+    rows, cols = np.nonzero(valid)
+    logit = np.full(ix.shape, -np.inf)
+    logit[valid] = model.decision_function(x[valid])
+    original = blend[rows, ix[rows, cols]]
+    mass = np.where(valid, blend[np.arange(len(ix))[:, None], ix], 0).sum(1)
+    from scipy.special import softmax as sm
+    probs = sm(logit, axis=1)[valid] * mass[rows]
+    revised = blend.copy()
+    revised[rows, ix[rows, cols]] = .5 * original + .5 * probs
+    return revised
+
+
 def install_v2():
     e69.fit_bank = fit_bank_v2
     e70.fit_bank = fit_bank_v2
 
 
-ARMS = {'V2w4': neural_features, 'V2w8': features8}
+ARMS = {'V1': neural_features, 'V2w4': neural_features, 'V2w8': features8}
 
 
 def run_fold(f, arms):
@@ -168,40 +194,57 @@ def run_fold(f, arms):
         for arm in arms:
             t0 = time.time()
             fn = ARMS[arm]
-            path = CACHE / f'ranker_{arm}_f{f}_{mouse}.pkl'
-            if path.exists():
-                model = pickle.load(open(path, 'rb'))
+            if arm == 'V1':
+                # shipped exp70 ranker (EXP166 cache) + shipped Retriever (EXP167 seed-0 cache);
+                # only the blend weight varies. Its .15 arm must equal exp70 exactly.
+                model = pickle.load(open(RUNS / 'exp166_t3_hungarian' / 'cache' /
+                                         f'ranker_f{f}_{mouse}.pkl', 'rb'))
+                blob = torch.load(RUNS / 'exp167_t3_seed_ensemble' / 'cache' /
+                                  f'net_f{f}_{mouse}_s{seed}.pt')
+                net = e69.Retriever(blob['width'])
+                net.load_state_dict(blob['state'])
+                net.eval()
+                losses = blob['losses']
             else:
-                model = e70.ranker(train, ctx['kernel'], ctx['ink'], seed + 1000, features_fn=fn)
-                pickle.dump(model, open(path, 'wb'))
-            net, losses = e69.train_model(train, ctx['kernel'], ctx['ink'], seed, features_fn=fn)
-            out, r1, r100 = [], [], []
+                path = CACHE / f'ranker_{arm}_f{f}_{mouse}.pkl'
+                if path.exists():
+                    model = pickle.load(open(path, 'rb'))
+                else:
+                    model = e70.ranker(train, ctx['kernel'], ctx['ink'], seed + 1000, features_fn=fn)
+                    pickle.dump(model, open(path, 'wb'))
+                net, losses = e69.train_model(train, ctx['kernel'], ctx['ink'], seed, features_fn=fn)
+            out, r1, r100 = {w: [] for w in BLENDS}, [], []
             for q, g, base in e69.episodes(train, [x[:, 3:4] for x in raw], ctx['kernel'], fn):
                 with torch.no_grad():
                     other = posterior(net(q, g, ctx['ink']).numpy(), .36)
                 rows = np.arange(n)[:, None]
                 r1.append((other.argmax(1) == np.arange(n)).mean())
                 r100.append((top(other, 100) == rows).any(1).mean())
-                revised, _ = e70.rescore(model, base, other, q.numpy(), g.numpy())
-                out.append(decode_mbr(revised, ctx['utility']))
-            preds[arm] = np.concatenate(out)
-            s = eval_ocf_closed_bank(ids[preds[arm]], np.tile(ids, 3), ctx['pix'], memo,
-                                     n_workers=N_WORKERS)
-            assert len(s) == 3 * N_SEEN
-            scores[arm] = s
+                for w in BLENDS:
+                    revised = rescore_w(model, base, other, q.numpy(), g.numpy(), w)
+                    out[w].append(decode_mbr(revised, ctx['utility']))
             diag[mouse][arm] = dict(other_r1=float(np.mean(r1)), other_r100=float(np.mean(r100)),
                                     losses=[float(x) for x in losses])
-            print(f'f{f} {mouse} {arm}: {s.mean():.3f} vs ctrl {scores["ctrl"].mean():.3f}; '
-                  f'standalone R@1 {np.mean(r1):.4f} R@100 {np.mean(r100):.4f}; '
-                  f'{(ids[preds[arm]] != p_ctrl).mean()*100:.1f}% rows changed; {time.time()-t0:.0f}s',
-                  flush=True)
+            for w in BLENDS:
+                key = arm if w == .15 else f'{arm}_b{w:g}'
+                preds[key] = np.concatenate(out[w])
+                if key == 'V1':
+                    np.testing.assert_array_equal(ids[preds[key]], p_ctrl)
+                s = eval_ocf_closed_bank(ids[preds[key]], np.tile(ids, 3), ctx['pix'], memo,
+                                         n_workers=N_WORKERS)
+                assert len(s) == 3 * N_SEEN
+                scores[key] = s
+                print(f'f{f} {mouse} {key}: {s.mean():.3f} vs ctrl {scores["ctrl"].mean():.3f}; '
+                      f'standalone R@1 {np.mean(r1):.4f} R@100 {np.mean(r100):.4f}; '
+                      f'{(ids[preds[key]] != p_ctrl).mean()*100:.1f}% rows changed; {time.time()-t0:.0f}s',
+                      flush=True)
         np.savez_compressed(OUT / f'f{f}_{mouse}.npz',
                             **{f'pred_{k}': ids[v] for k, v in preds.items()},
                             **{f'score_{k}': v for k, v in scores.items()},
                             truth=np.tile(ids, 3))
         per_mouse[mouse] = scores
     report = dict(diagnostic=diag, arms={})
-    for arm in arms:
+    for arm in [k for k in per_mouse['mice1'] if k != 'ctrl']:
         sub = {m: stats(sc[arm], sc['ctrl'], n, seed=174 + f) for m, sc in per_mouse.items()}
         both = lambda k: np.concatenate([per_mouse[m][k] for m in ('mice1', 'mice2')])
         sub['both'] = stats(both(arm), both('ctrl'), n, seed=174 + f)
