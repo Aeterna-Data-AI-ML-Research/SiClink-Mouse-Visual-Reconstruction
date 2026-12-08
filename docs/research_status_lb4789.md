@@ -99,6 +99,7 @@ Shipped package lineage: **EXP121** (`exp100_safe` T1 + T2_1+EXP122B T2 + exp70 
 | exp149c T1 utility shrinkage (per-block) | U' = (1-λ)U + λ·100·I, λ ∈ {0, .05, .10, .20} | **KILL (outer)** | inner f0 λ*=0.10 (gain +0.21, exp40 forest, user-approved deviation); outer f4 +0.255, f5 +0.221 vs +0.30 gate; `runs/exp149c_t1_shrink/CLOSURE.md` |
 | exp166 T3 block-bijection decode | Hungarian on E=revised·Uᵀ / on log p; Sinkhorn τ∈{.05,.1,.2,.5}+MBR on exp70 `revised` (control == exp70 exactly) | **KILL (both folds)** | f0 Δ −1.74 (B) / −2.11 (C) / −1.14 (D τ0.5), f1 −1.56 / −2.23 / −1.14, all z ≤ −8.6; exact hits +0.3–1.1 pp but non-exact rows lose ~2 OCF: per-row MBR reuses 500–1,100 hub glyphs per 2,408-row block for partial credit, bijection forbids it; `runs/exp166_t3_hungarian/CLOSURE.md` |
 | exp167 T3 5-seed Retriever ensemble | mean of 5 seeds' `other` posteriors → unchanged exp70 rescore → per-row MBR | **KILL (both folds)** | f0 +0.050 (z 0.96), f1 −0.096 (z −1.68); seed-0 == exp70 asserted; `runs/exp167_t3_seed_ensemble/CLOSURE.md` |
+| exp170 T2 day-shift tax (diagnostic, fold 0) | single-trial query; same-day vs cross-day templates; one fixed diag-Gauss identifier | **DIAGNOSTIC** | mice1 no tax at matched 3 trials (top-20 5.9 vs 5.9–7.1 %); mice2 large ranking tax (3.2 → 1.0–1.4 %), per-day centring recovers it (→ 6.7 %); exact-OCF gaps small at this weak operating point (pooled −0.04/−0.22 n.s.); `runs/exp170_t2_dayshift_tax/CLOSURE.md` |
 | exp149 T1 utility shrinkage | `(1−λ)U + λ·100·I` on cached R20 logits | **NOT RUN (parity)** | cached R20 decode matches 2569/2720 `Arm_B_iso` rows; closed this cycle; `runs/exp149_t1_closure/CLOSURE.md` |
 | solo pixel DDPM (S1) | conditional DDPM, 4.0M params, 120 epochs, mice1 fold 0 | **DEAD END** | pure DDPM medoid 9.32 (ValS1 n=340); DDPM forward rerank 9.47; hybrid 8+16 19.84 ≈ exp03 floor; `runs/solo_s1_ddpm/SYNERGY_DEAD_END.json`; ban pixel DDPM from exp08 |
 | solo forward V1 identifier (S2/S3) | 1.24M-param forward V1 model used as glyph identifier, mice1 fold 0 | **KILL** | S2 MBR 22.71 vs exp10 champion 25.95 (exp07 29.95); S3 MBR 21.07 vs exp10 champion 20.42 but vs shipped exp70 T3 24.38 (S3 top-1 0.28%); `runs/solo_forward_v1/mice1_fold0_results.json` |
@@ -160,6 +161,7 @@ The shipped T2 (EXP121/EXP122B refit) rebuilds exactly **only in the `siclink-bc
 | `scripts/run_exp159_t2_exp_ifr.py` | T2 explicit IFR exp-kernel features |
 | `scripts/run_exp160_t2_onoff_ink.py` | T2 ON/OFF ink-channel split |
 | `scripts/run_exp166_t3_hungarian.py` | T3 block-bijection decode (KILL) |
+| `scripts/run_exp170_t2_dayshift_tax.py` | T2 day-shift tax diagnostic |
 | `scripts/run_exp167_t3_seed_ensemble.py` | T3 5-seed Retriever ensemble |
 | `scripts/run_exp156_package.py` | exp156 T2-decode one-change package (build in `siclink-bci` venv) |
 | `siclink/gevp_sign.py` | sign-canonical GEVP filters for new scripts |
