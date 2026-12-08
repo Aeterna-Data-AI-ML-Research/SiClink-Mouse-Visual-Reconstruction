@@ -101,6 +101,8 @@ Shipped package lineage: **EXP121** (`exp100_safe` T1 + T2_1+EXP122B T2 + exp70 
 | exp175 T3 template scaling | k same-session repeats × n gallery sessions (base only) | **DIAGNOSTIC** | k2→k3 +0.6…+1.0; n2→n3 +0.2…+0.4; 4th session +0.1…+0.3 |
 | exp176 T3 cross-session ridge-mapped templates | cross-fitted ridge map of other sessions' templates, Gaussian LL into base | **KILL (inner, both folds)** | α* = 0 both folds; α>0 −0.3…−1.45 inner |
 | exp177 T3 self-training (TRANSDUCTIVE) | confident query rows as pseudo extra repeat | **KILL (f0)** | inner plain; outer ρ .1/.2/.4 −0.50/−0.68/−0.73 (z ≤ −5.4); pseudo acc 6–21 % |
+| exp178 T3 raw/KRR same-session template mix | b = R/(R+κ) raw mean into view templates + rates | **KILL (f0)** | inner κ*=∞; outer κ 12/6/3 −0.73/−1.36/−2.02 (z ≤ −7.3) |
+| exp179 T3 cross-mouse Retriever pretrain | trunk pretrained on other mouse, exp70 retrain | **KILL (neutral)** | f0 +0.036 (z 0.57), f1 −0.046 (z −0.72) |
 | exp149b T1 R20 parity | reproduce packaged `Arm_B_iso` R20 choices from v4 bag + rel_v4 | **PASS (2720/2720)** | `runs/exp149b_t1_r20_parity/REPORT.json`; exp99's earlier 151-row gap came from the refit bag |
 | exp149c T1 utility shrinkage (per-block) | U' = (1-λ)U + λ·100·I, λ ∈ {0, .05, .10, .20} | **KILL (outer)** | inner f0 λ*=0.10 (gain +0.21, exp40 forest, user-approved deviation); outer f4 +0.255, f5 +0.221 vs +0.30 gate; `runs/exp149c_t1_shrink/CLOSURE.md` |
 | exp166 T3 block-bijection decode | Hungarian on E=revised·Uᵀ / on log p; Sinkhorn τ∈{.05,.1,.2,.5}+MBR on exp70 `revised` (control == exp70 exactly) | **KILL (both folds)** | f0 Δ −1.74 (B) / −2.11 (C) / −1.14 (D τ0.5), f1 −1.56 / −2.23 / −1.14, all z ≤ −8.6; exact hits +0.3–1.1 pp but non-exact rows lose ~2 OCF: per-row MBR reuses 500–1,100 hub glyphs per 2,408-row block for partial credit, bijection forbids it; `runs/exp166_t3_hungarian/CLOSURE.md` |
@@ -175,7 +177,7 @@ The shipped T2 (EXP121/EXP122B refit) rebuilds exactly **only in the `siclink-bc
 | `scripts/run_exp149d_t1_shrink_z.py` | exp149c per-sample z vs shipped T1 τ |
 | `scripts/run_exp172_t2_gamma2_grid.py` | EXP122B γ2 grid extension (bci venv) |
 | `scripts/run_exp167_t3_seed_ensemble.py` | T3 5-seed Retriever ensemble |
-| `scripts/run_exp173_t3_repeat_selfnorm.py` … `run_exp177_t3_self_train.py` | T3 overnight round (all KILL / diagnostic) |
+| `scripts/run_exp173_t3_repeat_selfnorm.py` … `run_exp179_t3_crossmouse_pretrain.py` | T3 overnight round (all KILL / diagnostic) |
 | `scripts/mac_guard.sh` | one-job Mac runner with memory watchdog |
 | `scripts/run_exp156_package.py` | exp156 T2-decode one-change package (build in `siclink-bci` venv) |
 | `siclink/gevp_sign.py` | sign-canonical GEVP filters for new scripts |
