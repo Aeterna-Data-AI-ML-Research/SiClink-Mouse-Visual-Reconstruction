@@ -9,6 +9,8 @@ LOG="$1"; shift
 MIN_FREE_PCT="${MIN_FREE_PCT:-20}"
 export OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 VECLIB_MAXIMUM_THREADS=4 OPENBLAS_NUM_THREADS=4 NUMEXPR_NUM_THREADS=4
 export PYTORCH_MPS_HIGH_WATERMARK_RATIO="${PYTORCH_MPS_HIGH_WATERMARK_RATIO:-0.5}"
+# low watermark defaults to 1.4 and must not exceed the high one, or MPS refuses to allocate
+export PYTORCH_MPS_LOW_WATERMARK_RATIO="${PYTORCH_MPS_LOW_WATERMARK_RATIO:-0.4}"
 mkdir -p "$(dirname "$LOG")"
 set -m  # job gets its own process group (pgid == PID), so the watchdog never kills this shell
 nice -n 15 "$@" >"$LOG" 2>&1 &

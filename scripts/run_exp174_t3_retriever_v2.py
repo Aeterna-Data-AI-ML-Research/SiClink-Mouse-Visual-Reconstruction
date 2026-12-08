@@ -38,9 +38,10 @@ import scripts.exp69_contrastive_retrieval as e69
 import scripts.exp70_union_reranker as e70
 from scripts.exp66_visual_retrieval import neural_features
 from scripts.run_exp166_t3_hungarian import (
-    RUNS, EXP70, N_SEEN, fold_context, mouse_raw, shipped_seed, posterior, top,
+    RUNS, EXP70, N_SEEN, fold_context, mouse_raw, shipped_seed, posterior,
     decode_mbr, stats, open_memo, eval_ocf_closed_bank,
 )
+from scripts.exp63_task3_retrieval import top
 
 OUT = RUNS / 'exp174_t3_retriever_v2'
 CACHE = OUT / 'cache'
