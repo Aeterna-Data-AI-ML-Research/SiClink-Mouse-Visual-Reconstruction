@@ -139,6 +139,22 @@ def candidates(day, L_ship, L_base, U):
                     yield (arm, rho, kappa, 2, a), L_ship + a * add_evidence(L_base, R2, None)
 
 
+def selftrain_L(day, L_ship, L_base, U, rho, kappa, rounds, alpha):
+    """Single selected setting (used by the test refit/package script). Same maths as candidates()."""
+    P, pred = mbr(L_ship, U)
+    L = L_ship
+    for _ in range(rounds):
+        rows, labels = pseudo(P, pred, rho)
+        L = L_ship + alpha * add_evidence(L_base, day.r_term(rows, labels, kappa), None)
+        P, pred = mbr(L, U)
+    return L
+
+
+def parse_key(s):
+    arm, rho, kap, r, a = s.split("_")
+    return arm, float(rho[3:]), float(kap[3:]), int(r[1:]), float(a[1:])
+
+
 def kstr(k):
     return f"{k[0]}_rho{k[1]}_kap{k[2]}_r{k[3]}_a{k[4]}"
 
