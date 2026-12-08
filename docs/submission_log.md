@@ -1,0 +1,38 @@
+# Daily submission log
+
+Live copy (edit there first): https://claude.ai/artifact/3PmvNENsy59taR9zmqzxsP
+
+One Kaggle submit per UTC day; about 43 slots left before 2027-01-20 10:00 UTC. The public LB covers all 30,200 rows, so each submit is an exact read of the final score. Check this log before using a slot.
+
+## Rules for using a slot
+
+1. **Candidate needs a local score increase**: pooled Δ > 0 vs the shipped package, z ≥ 1.5, worst mouse ≥ −0.5. For T2, fold 0 (session4 held out) is the primary fold.
+2. **One change per submit** where possible, so the LB delta can be attributed (LB Δ × 3 = exact task Δ).
+3. **Write the entry before submitting**: what changed, local evidence, expected LB, and what we learn if it is flat or down.
+4. **After the score lands**: record the LB, the verdict (KEEP becomes the new base, REVERT keeps the old one), and the CV→LB ratio for that task.
+5. **Choosing between candidates**: pick the one with the higher expected LB gain × confidence. Break ties toward the change that teaches more.
+6. **Unused day**: if no candidate qualifies, skip the slot rather than submit noise.
+
+## Candidate queue
+
+| Rank | Candidate | Task | Local evidence | Expected LB | Status |
+|---|---|---|---|---:|---|
+| 1 | exp156 decode (τ 0.24, top-K 20) | T2 | f0 outer +1.12, z 5.35; f1 inner null | +0.1 to +0.35 | ready to package |
+| 2 | EXP166 Hungarian decode on exp70 posterior | T3 | running | 0 to +0.7 | running |
+| 3 | EXP167 five-seed Retriever ensemble | T3 | queued after EXP166 | +0.15 to +0.5 | queued |
+| 4 | exp157a forward twin | T2 | outer +0.48, z 2.21 | +0.05 to +0.15 | ready to package |
+| 5 | exp149c T1 shrinkage λ 0.10 | T1 | outer f4 +0.255, f5 +0.221 | +0.07 to +0.09 | ready to package |
+| 6 | EXP122B γ2 grid past 1.0 | T2 | not run | +0.03 to +0.15 | to run |
+| — | Per-task probe submits (blank tasks) | all | no score increase by design | info only | needs approval |
+
+## Log
+
+| UTC date | Package | Change vs base | Why this slot | Expected | Public LB | Δ LB | Verdict |
+|---|---|---|---|---|---:|---:|---|
+| 2026-11-21 | exp05_inductive | first inductive baseline | — | — | 22.63617 | — | KEEP |
+| 2026-11-22 | exp08_transductive | transductive fuse | — | — | 20.86957 | −1.77 | REVERT |
+| 2026-11-26 | exp10_mt_s2_sinkhorn | T2 Sinkhorn τ 0.5 | — | — | 24.32489 | +1.69 | KEEP |
+| 2026-11-27 | exp16_rc5_sk_s2 | T2 multiscale + RC5 | — | — | 24.86483 | +0.54 | KEEP |
+| 2026-11-29 | exp28_krr_baseline_35p72 | identify notebook port | — | — | 35.71766 | +10.85 | KEEP |
+| (date?) | exp100_safe_floor | native stacks, all tasks | — | — | 47.66162 | +11.94 | KEEP |
+| (date?) | exp121_candidate | T2 + EXP122B LDA | — | — | 47.89296 | +0.23 | KEEP (live) |
