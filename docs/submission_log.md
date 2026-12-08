@@ -17,9 +17,9 @@ One Kaggle submit per UTC day; about 43 slots left before 2027-01-20 10:00 UTC. 
 
 | Rank | Candidate | Task | Local evidence | Expected LB | Status |
 |---|---|---|---|---:|---|
-| 1 | exp156 decode (τ 0.24, top-K 20) | T2 | f0 outer +1.12, z 5.35; f1 inner null | +0.1 to +0.35 | ready to package |
-| 2 | EXP166 Hungarian decode on exp70 posterior | T3 | running | 0 to +0.7 | running |
-| 3 | EXP167 five-seed Retriever ensemble | T3 | queued after EXP166 | +0.15 to +0.5 | queued |
+| 1 | exp156 decode (τ 0.24, top-K 20) | T2 | f0 outer +1.12, z 5.35; f1 inner null | +0.1 to +0.35 | packaged `submissions/exp156_t2_decode` (14/14) |
+| 2 | EXP166 Hungarian decode on exp70 posterior | T3 | f0 −1.74 / f1 −1.56 (B); all arms negative, z ≤ −8 | — | **KILL** |
+| 3 | EXP167 five-seed Retriever ensemble | T3 | f0 +0.050 (z 0.96), f1 −0.096 (z −1.68) | — | **KILL** |
 | 4 | exp157a forward twin | T2 | outer +0.48, z 2.21 | +0.05 to +0.15 | ready to package |
 | 5 | exp149c T1 shrinkage λ 0.10 | T1 | outer f4 +0.255, f5 +0.221 | +0.07 to +0.09 | ready to package |
 | 6 | EXP122B γ2 grid past 1.0 | T2 | not run | +0.03 to +0.15 | to run |
@@ -36,3 +36,4 @@ One Kaggle submit per UTC day; about 43 slots left before 2027-01-20 10:00 UTC. 
 | 2026-11-29 | exp28_krr_baseline_35p72 | identify notebook port | — | — | 35.71766 | +10.85 | KEEP |
 | (date?) | exp100_safe_floor | native stacks, all tasks | — | — | 47.66162 | +11.94 | KEEP |
 | (date?) | exp121_candidate | T2 + EXP122B LDA | — | — | 47.89296 | +0.23 | KEEP (live) |
+| 2026-12-08 | exp156_t2_decode (sha256 e539eb60…48b4) | T2 decode only: τ 0.17 MBR-all → τ 0.24 top-20 restricted MBR; 897/5,496 T2 rows changed (m1 412, m2 485); T1/T3 CSV rows byte-identical to exp121 | Rank-1 queue item; meets rule 1 on T2 primary fold f0 (pooled +1.119, z 5.35, worst mouse +0.78). Caveats: f1 inner −0.075 for this setting; refit ships τ 0.17, so this also moves τ (f0 evidence was K=20 at τ 0.24). Flat/down ⇒ exp156 f0 gain was a fold artifact; drop decode tuning | LB −0.05 to +0.20 | (pending) | | |
