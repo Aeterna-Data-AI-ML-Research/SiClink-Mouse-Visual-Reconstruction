@@ -1,6 +1,6 @@
 # Core EDA / notebook
 numpy>=1.24
-scipy>=1.10
+scipy>=1.10  # NOTE: shipped T2 (EXP121/122 refit) reproduces only with scipy==1.13.1 (venv siclink-bci); eigh signs differ in 1.17. See siclink/gevp_sign.py
 Pillow>=10.0
 matplotlib>=3.7
 pandas>=2.0

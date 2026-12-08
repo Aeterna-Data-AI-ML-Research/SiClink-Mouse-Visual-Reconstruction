@@ -1,28 +1,30 @@
 # Daily submission log
 
-Live copy (edit there first): https://claude.ai/artifact/3PmvNENsy59taR9zmqzxsP
+This file is the canonical copy of the log.
 
 One Kaggle submit per UTC day; about 43 slots left before 2027-01-20 10:00 UTC. The public LB covers all 30,200 rows, so each submit is an exact read of the final score. Check this log before using a slot.
 
 ## Rules for using a slot
 
-1. **Candidate needs a local score increase**: pooled Δ > 0 vs the shipped package, z ≥ 1.5, worst mouse ≥ −0.5. For T2, fold 0 (session4 held out) is the primary fold.
+1. **Candidate needs a local score increase**: pooled Δ > 0 vs the shipped package, z ≥ 1.5, worst mouse ≥ −0.5, **and no fold negative at either the inner or the outer stage**. (Changed 2026-12-08 after the exp156 LB miss: a single-fold T2 pass is no longer enough.)
 2. **One change per submit** where possible, so the LB delta can be attributed (LB Δ × 3 = exact task Δ).
 3. **Write the entry before submitting**: what changed, local evidence, expected LB, and what we learn if it is flat or down.
 4. **After the score lands**: record the LB, the verdict (KEEP becomes the new base, REVERT keeps the old one), and the CV→LB ratio for that task.
 5. **Choosing between candidates**: pick the one with the higher expected LB gain × confidence. Break ties toward the change that teaches more.
 6. **Unused day**: if no candidate qualifies, skip the slot rather than submit noise.
 
+**Paused:** decode-only T2 tuning (τ / top-K / MBR variants on the shipped T2 likelihood). The exp156 A/B missed on the LB (CV→LB ratio −0.58), so these need new evidence before using a slot.
+
 ## Candidate queue
 
 | Rank | Candidate | Task | Local evidence | Expected LB | Status |
 |---|---|---|---|---:|---|
-| 1 | exp156 decode (τ 0.24, top-K 20) | T2 | f0 outer +1.12, z 5.35; f1 inner null | +0.1 to +0.35 | ready to package |
-| 2 | EXP166 Hungarian decode on exp70 posterior | T3 | running | 0 to +0.7 | running |
-| 3 | EXP167 five-seed Retriever ensemble | T3 | queued after EXP166 | +0.15 to +0.5 | queued |
-| 4 | exp157a forward twin | T2 | outer +0.48, z 2.21 | +0.05 to +0.15 | ready to package |
-| 5 | exp149c T1 shrinkage λ 0.10 | T1 | outer f4 +0.255, f5 +0.221 | +0.07 to +0.09 | ready to package |
-| 6 | EXP122B γ2 grid past 1.0 | T2 | not run | +0.03 to +0.15 | to run |
+| 1 | exp156 decode (τ 0.24, top-K 20) | T2 | f0 outer +1.12, z 5.35; f1 inner null | +0.1 to +0.35 | submitted 2026-12-08: LB 47.67690 (−0.216) → **REVERT** |
+| 2 | EXP166 Hungarian decode on exp70 posterior | T3 | f0 −1.74 / f1 −1.56 (B); all arms negative, z ≤ −8 | — | **KILL** |
+| 3 | EXP167 five-seed Retriever ensemble | T3 | f0 +0.050 (z 0.96), f1 −0.096 (z −1.68) | — | **KILL** |
+| 4 | exp157a forward twin | T2 | outer +0.48, z 2.21 | +0.05 to +0.15 | on hold (fold-1 analogue exp158 killed) |
+| 5 | exp149c T1 shrinkage λ 0.10 | T1 | vs shipped τ (exp149d): f0 −0.014, f4 +0.115 (z 1.48), f5 +0.076 (z 1.10) | — | **fails rule 1** (negative inner fold; exp149c's +0.25 was vs old τ 0.22) |
+| 6 | EXP122B γ2 grid past 1.0 | T2 | EXP172: inner lock unchanged on all 4 folds (Δ 0) | — | **NULL** |
 | — | Per-task probe submits (blank tasks) | all | no score increase by design | info only | needs approval |
 
 ## Log
@@ -36,3 +38,4 @@ One Kaggle submit per UTC day; about 43 slots left before 2027-01-20 10:00 UTC. 
 | 2026-11-29 | exp28_krr_baseline_35p72 | identify notebook port | — | — | 35.71766 | +10.85 | KEEP |
 | (date?) | exp100_safe_floor | native stacks, all tasks | — | — | 47.66162 | +11.94 | KEEP |
 | (date?) | exp121_candidate | T2 + EXP122B LDA | — | — | 47.89296 | +0.23 | KEEP (live) |
+| 2026-12-08 | exp156_t2_decode (sha256 e539eb60…48b4) | T2 decode only: τ 0.17 MBR-all → τ 0.24 top-20 restricted MBR; 897/5,496 T2 rows changed (m1 412, m2 485); T1/T3 CSV rows byte-identical to exp121 | Rank-1 queue item; meets rule 1 on T2 primary fold f0 (pooled +1.119, z 5.35, worst mouse +0.78). Caveats: f1 inner −0.075 for this setting; refit ships τ 0.17, so this also moves τ (f0 evidence was K=20 at τ 0.24). Flat/down ⇒ exp156 f0 gain was a fold artifact; drop decode tuning | LB −0.05 to +0.20 | 47.67690 | −0.216 (T2 task Δ −0.648; CV→LB ratio −0.58 vs f0 +1.119) | **REVERT** — exp121 stays live; f0 decode gain did not transfer to session5 (matches f1 inner null); stop T2 decode-only tuning |
