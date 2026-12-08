@@ -6,6 +6,7 @@ SiClink Mouse Visual Reconstruction BCI Challenge — working docs for humans an
 |---|---|
 | [evaluation.md](evaluation.md) | **Host Evaluation/Submission canon** — update when Kaggle text changes |
 | [research_status_lb4789.md](research_status_lb4789.md) | **Live LB 47.89 status** — winning engines, post-121 kill ladder, bans (as of 2026-12-07) |
+| [../reports/ds_audit_path_to_45plus_2026-12-08.md](../reports/ds_audit_path_to_45plus_2026-12-08.md) | **DS audit** — ladder to live ~47.89; what worked / what killed |
 | [../reports/research_state_2026-12-07.md](../reports/research_state_2026-12-07.md) | Session rollup: exp154–157 + literature coverage gaps |
 | [competition.md](competition.md) | Goal, three tasks, OCF metric, timeline, prizes |
 | [data.md](data.md) | Directory layout, splits, NPZ schema, loaders |
