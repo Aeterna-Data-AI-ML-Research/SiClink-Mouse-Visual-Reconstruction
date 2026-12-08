@@ -97,7 +97,7 @@ def live_fused(mouse, tr, xt, bt, ids, U2, H, ink, lock):
         net = Metric(Uu, p_unit=r.HP["p_unit"], gain_sd=r.HP["gain_sd"], width=r.HP["width"], p_res=r.HP["p_res"]).to(DEV)
         net.load_state_dict(torch.load(ck, map_location="cpu", weights_only=False)["state"])
         net.eval()
-        S.append(r.resid(net, ct, ink))
+        S.append(r.r122.resid(net, ct, ink))
     Z = r.zrow(torch.stack(S).mean(0)).cpu().numpy()
     fused = add_evidence(LB, Z, float(lock["gamma"]))
     g2 = float(lock.get("gamma2", 0.0))
