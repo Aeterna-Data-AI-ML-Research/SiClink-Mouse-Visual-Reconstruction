@@ -17,6 +17,7 @@ Output: .cache_tmp/kaggle_live_stack/bundle/  (gitignored; contains competition-
 
 Usage (siclink-bci venv): python scripts/export_kaggle_live_stack.py
        STAGE=pseudo ...   re-freeze pseudo sets + manifest from an existing bundle (numpy only, no nets)
+       STAGE=exp192 ...   add the EXP192 TTA logits/pseudo sets to an existing bundle (+ manifest)
        STAGE=manifest ... rewrite MANIFEST.json only
 """
 import csv
@@ -42,7 +43,8 @@ OUT = ROOT / ".cache_tmp/kaggle_live_stack/bundle"
 LIVE_SETTING = m.LIVE_SETTING                      # st_rho0.4_kap4.0_r2_a0.25 (EXP168, LB 47.97608)
 SETTING182 = m.SETTING                             # st_rho0.6_kap1.0_a0.5 (EXP182)
 PACKAGES = dict(exp121=ROOT / "submissions/exp121_candidate", exp168=ROOT / "submissions/exp168_t2_selftrain",
-                exp182=ROOT / "submissions/exp182_t2_lda_selftrain")
+                exp182=ROOT / "submissions/exp182_t2_lda_selftrain", exp192=ROOT / "submissions/exp192_t2_window_tta")
+SHIFTS192 = (-2, -1, 0, 1, 2)                      # EXP192 target-day window TTA (scripts/run_exp192_package.py)
 
 # Import closure of the notebook path, traced with sys.addaudithook on a full EXP182 package run.
 CODE = """
@@ -232,6 +234,74 @@ def freeze_pseudo():
         pkg.log(f"{mouse}: pseudo sets frozen ({[len(r) for r, _ in sets]}); EXP168 + EXP182 parity 2748/2748")
 
 
+def freeze_exp192():
+    """Stage C (MPS for the nets): EXP192 5-shift TTA. Per mouse and shift k != 0 freeze the session5 L_ship_k and the
+    LDA q_k (P, A and L_base do not depend on the session5 raster; asserted), then replay the numpy path with frozen
+    logits and record every pseudo-label set; the averaged decode must equal the EXP192 package rasters."""
+    import scripts.run_exp192_package as p192
+    lock = pkg.r.GATE["refit_lock"]
+    tau = float(lock["tau"])
+    e168.TAU = tau
+    pics, U2, kernel = common_inputs()
+    H = pkg.r.tens(np.load(pkg.r.CACHE / "kernel_full.npz")["H"])
+    ink = pics.reshape(2748, 16, 4, 16, 4).mean((2, 4)).reshape(2748, -1).astype(np.float32)
+    ink -= ink.mean(0)
+    ink = pkg.r.tens(16 * ink / np.maximum(np.linalg.norm(ink, axis=1, keepdims=True), 1e-8))
+    with zipfile.ZipFile(PACKAGES["exp192"] / "submission.zip") as zz:
+        png192 = {Path(n).stem: zz.read(n) for n in zz.namelist()}
+    _, rho, kap, rounds, alpha = e168.parse_key(LIVE_SETTING)
+    _, r182, k182, a182 = SETTING182.split("_")
+    r182, k182, a182 = float(r182[3:]), float(k182[3:]), float(a182[1:])
+    real_pseudo = e168.pseudo
+    for mouse in pkg.MICE:
+        z = np.load(OUT / f"frozen/t2_frozen_{mouse}.npz")
+        tr = [pkg.load_train(mouse, s) for s in pkg.SESSIONS]
+        xt, bt, ids = pkg.r.load_task2(mouse)
+        assert np.array_equal(ids, z["ids"].astype(str))
+        frozen = {}
+        for k in SHIFTS192:
+            if k == 0:
+                frozen[k] = (z["L_ship"], z["q"])
+                continue
+            L_ship, L_base, ct = p192.fused_variant(mouse, tr, xt, p192.transform(xt, "shift", k), bt, ids, H, ink, lock)
+            np.testing.assert_array_equal(L_base, z["L_base"])
+            np.testing.assert_allclose(e182.np_(ct.P), z["P"], atol=1e-6)
+            np.testing.assert_allclose(e182.np_(ct.A), z["A"], atol=1e-6)
+            frozen[k] = (L_ship.astype(np.float32), e182.np_(ct.Q.mean(1)))
+        sets, Ls = {}, []
+        for k in SHIFTS192:
+            xk = p192.transform(xt, "shift", k)
+            counts = [x[0].sum(-1).astype(np.float32) for x in tr] + [xk.sum(-1).astype(np.float32)]
+            rec = []
+
+            def recp(*a, **kw):
+                r_, lab = real_pseudo(*a, **kw)
+                rec.append((r_, lab))
+                return r_, lab
+
+            e168.pseudo = recp
+            try:
+                L168 = e168.selftrain_L(e168.Day(counts, [0, 1, 2, 3], 4, kernel), frozen[k][0], z["L_base"], U2,
+                                        rho, kap, rounds, alpha)
+                P0, p168 = e168.mbr(L168, U2)
+                rows, labels = e168.pseudo(P0, p168, r182)
+            finally:
+                e168.pseudo = real_pseudo
+            cfg = FrozenCfg(dict(P=z["P"], A=z["A"], q=frozen[k][1]))
+            Ls.append(L168 + a182 * m.add_evidence(z["L_base"], e182.LdaDay(cfg, kernel).z_st(rows, labels, k182), None))
+            assert len(rec) == rounds + 1
+            sets[k] = rec
+        _, p192v = e168.mbr(np.mean(Ls, 0).astype(np.float32), U2)
+        bad = sum(not np.array_equal(pkg.image(png192[s]), pics[i]) for s, i in zip(ids, p192v))
+        assert bad == 0, f"exp192 parity {mouse}: {bad}"
+        np.savez(OUT / f"frozen/tta192_{mouse}.npz", shifts=np.array(SHIFTS192),
+                 **{f"L_ship_k{k}": frozen[k][0] for k in SHIFTS192 if k != 0},
+                 **{f"q_k{k}": frozen[k][1] for k in SHIFTS192 if k != 0},
+                 **{f"rows_k{k}_{i}": r_ for k in SHIFTS192 for i, (r_, _) in enumerate(sets[k])},
+                 **{f"labels_k{k}_{i}": lab for k in SHIFTS192 for i, (_, lab) in enumerate(sets[k])}, p192=p192v)
+        pkg.log(f"{mouse}: EXP192 TTA frozen (shifts {SHIFTS192}); averaged decode parity 2748/2748")
+
+
 def write_manifest():
     tau = float(pkg.r.GATE["refit_lock"]["tau"])
     for p in OUT.rglob("._*"):                     # exFAT AppleDouble sidecars
@@ -249,18 +319,23 @@ def write_manifest():
                         package_zip_sha256=sha(PACKAGES["exp168"] / "kaggle_submission.zip")),
             exp182=dict(lb=None, expected_pixel_sha256=pixel_sha(PACKAGES["exp182"]),
                         mac_csv_sha256=csv_sha(PACKAGES["exp182"]),
-                        package_zip_sha256=sha(PACKAGES["exp182"] / "kaggle_submission.zip"))),
+                        package_zip_sha256=sha(PACKAGES["exp182"] / "kaggle_submission.zip")),
+            exp192=dict(lb=None, shifts=list(SHIFTS192), expected_pixel_sha256=pixel_sha(PACKAGES["exp192"]),
+                        mac_csv_sha256=csv_sha(PACKAGES["exp192"]),
+                        package_zip_sha256=sha(PACKAGES["exp192"] / "kaggle_submission.zip"))),
         files=files)
     (OUT / "MANIFEST.json").write_text(json.dumps(manifest, indent=1))
     pkg.log(f"bundle written to {OUT} ({sum((OUT / f).stat().st_size for f in files) / 1e6:.1f} MB, {len(files)} files)")
 
 
 def main():
-    stage = os.environ.get("STAGE", "all")       # all | pseudo (numpy only, reuse frozen logits) | manifest
+    stage = os.environ.get("STAGE", "all")       # all | pseudo (numpy only, reuse frozen logits) | exp192 | manifest
     if stage == "all":
         freeze_logits()
     if stage in ("all", "pseudo"):
         freeze_pseudo()
+    if stage in ("all", "exp192"):
+        freeze_exp192()
     write_manifest()
 
 
