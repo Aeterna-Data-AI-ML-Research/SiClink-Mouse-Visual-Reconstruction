@@ -1,0 +1,20 @@
+{
+  "id": "moranzavdi/siclink-live-stack-submit",
+  "title": "SiClink Live Stack Submit",
+  "code_file": "siclink-live-stack.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": "true",
+  "enable_gpu": "false",
+  "enable_tpu": "false",
+  "enable_internet": "false",
+  "keywords": [],
+  "dataset_sources": [
+    "moranzavdi/siclink-live-stack"
+  ],
+  "kernel_sources": [],
+  "competition_sources": [
+    "siclink-mouse-visual-reconstruction-bci-challenge"
+  ],
+  "model_sources": []
+}
