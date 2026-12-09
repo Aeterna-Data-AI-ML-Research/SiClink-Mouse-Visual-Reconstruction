@@ -1,0 +1,51 @@
+{
+ "experiment": "EXP192_PACKAGE",
+ "tag": "TRANSDUCTIVE",
+ "base": "EXP182 st_rho0.6_kap1.0_a0.5",
+ "tta": {
+  "kind": "shift",
+  "shifts": [
+   -2,
+   -1,
+   0,
+   1,
+   2
+  ]
+ },
+ "tau": 0.17,
+ "ALLOW_KAGGLE_SUBMIT": false,
+ "uploaded": false,
+ "mice": {
+  "mice1": {
+   "changed_vs_exp182": 289,
+   "single_variant_changed": {
+    "-2": 661,
+    "-1": 442,
+    "+0": 0,
+    "+1": 474,
+    "+2": 639
+   },
+   "unique_new": 2047,
+   "unique_182": 2040,
+   "fast_utility_new_vs_182": 92.23588562011719
+  },
+  "mice2": {
+   "changed_vs_exp182": 563,
+   "single_variant_changed": {
+    "-2": 1114,
+    "-1": 741,
+    "+0": 0,
+    "+1": 770,
+    "+2": 1054
+   },
+   "unique_new": 1797,
+   "unique_182": 1794,
+   "fast_utility_new_vs_182": 84.62362670898438
+  }
+ },
+ "t2_rasters_replaced": 852,
+ "t1_t3_identical_to_exp182": true,
+ "sha256": "3ff0dd10fa446aea86c8013c5f34e0181dc2342cea14d8cc20a8a6144e824083",
+ "png_zip_sha256": "c5fcff2176231c27806c7732695549b78605b428a9278ca1592ee5e5a0dafa34",
+ "decision": "HOLD for the submission log; NOT uploaded"
+}
