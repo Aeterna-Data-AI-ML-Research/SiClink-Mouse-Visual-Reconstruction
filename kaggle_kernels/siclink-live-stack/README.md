@@ -44,3 +44,12 @@ Verified 2026-12-09: v6 (`exp182`) and v5 (`exp168`) are 30,200/30,200 pixel-ide
 2. Add the stage to `siclink_live_stack.py`, run `python build_notebook.py`, `kaggle kernels push -p .`.
 3. Check `stack_report.json` shows `matches_package: true` before using the notebook output for a submit.
    Submits still follow `docs/submission_log.md` (1/day, write the entry first).
+
+## Credits
+
+Built on the public notebook [SiClink | Identify, don't generate | LB 35.717](https://www.kaggle.com/code/mufasasimon/siclink-identify-don-t-generate-lb-35-717)
+by [mufasasimon](https://www.kaggle.com/mufasasimon) (identification framing, KRR encoding model, Poisson likelihood with
+reliability weights, embedded Task-1 candidate glyphs; ported in `siclink/exp28_krr_assign`). Inherited assets:
+Noto Sans CJK SC (SIL OFL 1.1) and table-of-general-standard-chinese-characters (MIT). The notebook's last section
+carries the full credits, licenses and compliance notes. Kaggle version 7 is the first with them (still
+pixel-identical to EXP182).

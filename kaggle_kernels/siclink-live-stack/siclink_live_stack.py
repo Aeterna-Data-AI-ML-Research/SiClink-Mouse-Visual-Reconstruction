@@ -1,32 +1,78 @@
 # %% [markdown]
-# # SiClink live stack: EXP121 -> EXP168 -> EXP182 (T2 self-training)
+# # SiClink | Live stack rebuild: EXP121 -> EXP168 -> EXP182
 #
-# Rebuilds the team's live submission on Kaggle CPU and writes `/kaggle/working/submission.csv`
-# (`sample_id`, `prediction` = base64 64x64 mode-L PNG, 30,200 rows) for a notebook-output submit.
+# This notebook rebuilds our team's current submission for the
+# [SiClink Mouse Visual Reconstruction BCI Challenge](https://www.kaggle.com/competitions/siclink-mouse-visual-reconstruction-bci-challenge)
+# and writes `submission.csv`, so the submit can be made from the notebook output instead of a file upload.
 #
-# * **T1 / T3**: frozen rasters from the EXP121 package (identical in EXP121, EXP168 and EXP182).
-# * **T2**: decoded here from frozen neural logits (EXP121 metric nets, replayed on the team Mac by
-#   `scripts/export_kaggle_live_stack.py`), then EXP168 Poisson self-training on session5 and, for
-#   `STACK="exp182"`, EXP182 LDA-template self-training. Raw spikes come from the competition data.
-# * The self-training picks pseudo-labels by a confidence cutoff, which is chaotic across CPUs (one float32 ulp
-#   swaps a row at the cutoff and flips a mice1 decode). The notebook recomputes every pseudo set, reports how many
-#   match, and uses the Mac's sets (`frozen/pseudo_{mouse}.npz`) so the solves and decodes it runs give the logged package.
-# * Every decoded raster is checked against the package built on the Mac (pixel sha256 in `MANIFEST.json`; CSV bytes
-#   differ only because the adapter re-encodes PNGs with Kaggle's Pillow/zlib). With `STRICT=True` a mismatch stops
-#   the run, so a submitted output is always pixel-identical to the logged package.
+# **Credit.** The approach is built on the public notebook
+# [SiClink | Identify, don't generate | LB 35.717](https://www.kaggle.com/code/mufasasimon/siclink-identify-don-t-generate-lb-35-717)
+# by [mufasasimon](https://www.kaggle.com/mufasasimon). It showed that the task is *identification* (a crisp copy of
+# the right glyph scores 100 on OCF, a blurry average scores near 0). It also contributed the kernel ridge regression
+# encoding model, the Poisson likelihood with reliability weights, and the 340 embedded Task-1 candidate glyphs.
+# Our code ports it in `siclink/exp28_krr_assign` (bundled here), and EXP168's day model uses its `krr` and
+# `reliability` functions directly. Please upvote the original. Full credits and licenses are at the end.
 #
-# Inputs: this competition + private dataset `siclink-live-stack` (code closure, frozen logits, base package).
+# ## Contents
+# 1. Configuration
+# 2. Locate inputs and verify the bundle
+# 3. Set up the code closure
+# 4. Task 2 decode per mouse (EXP121 -> EXP168 -> EXP182)
+# 5. Package, convert with the official adapter, verify against the logged package
+# 6. Credits, licenses and compliance
+#
+# ## Summary
+# | | |
+# |---|---|
+# | Output | `/kaggle/working/submission.csv`: `sample_id`, `prediction` (base64 64x64 mode-L PNG, white on black), 30,200 rows; `stack_report.json` |
+# | Runtime | about 3 minutes on CPU; no GPU, no internet |
+# | Inputs | competition data + private dataset `moranzavdi/siclink-live-stack` |
+# | Default | `STACK = "exp182"` |
+#
+# | `STACK` | What is rebuilt | Public LB |
+# |---|---|---|
+# | `exp121` | EXP121 package (T1/T3 + T2 LDA fusion) | 47.89296 |
+# | `exp168` | + EXP168 T2 Poisson self-training on session5 | 47.97608 |
+# | `exp182` | + EXP182 T2 LDA-template self-training on session5 | pending |
+#
+# ## Method in brief
+# * **Tasks 1 and 3**: rasters come from the EXP121 package unchanged (EXP168 and EXP182 change Task 2 only).
+# * **Task 2** (session 5, 2,748 trials per mouse, glyphs from the 2,748-picture training bank):
+#   1. **EXP121**: fused log-likelihood `L_ship` over the bank from metric nets and an LDA view, decoded by
+#      minimum-Bayes-risk (MBR) over an OCF utility matrix (`tau = 0.17`).
+#   2. **EXP168**: transductive self-training. The most confident rows (rho = 0.4, unique glyphs) become
+#      pseudo-labels; per-unit firing rates on session 5 are refit by kernel ridge regression (kappa = 4.0) with
+#      cross-fitting, and their Poisson log-likelihood is added (alpha = 0.25). Two rounds.
+#   3. **EXP182**: the same idea for the LDA templates (rho = 0.6, kappa = 1.0, alpha = 0.5).
+#
+# ## Reproducibility
+# Two inputs are computed on our Mac and stored in the dataset, because they do not come out the same on Kaggle CPUs:
+# * the **neural-net logits** (`L_ship`, `L_base`, LDA view `P`, `A`, `q`): MPS vs CPU flips 31 Task-2 rows;
+# * the **pseudo-label sets**: a one-ulp float32 difference swaps one row at the rho cutoff. The notebook still
+#   recomputes every set and reports how many match (`pseudo_sets_same_as_mac`), then uses the Mac's.
+#
+# Everything else (stimulus kernel, rate fits, solves, decodes, packaging, adapter) runs here. The last cell
+# compares a sha256 over every decoded raster with the logged package; with `STRICT = True` a mismatch stops the run
+# before `submission.csv` is written. CSV bytes differ from the Mac file only because the adapter re-encodes PNGs.
+#
+# ## 1. Configuration
+# Environment variables override the defaults when the notebook is run outside Kaggle.
 
 # %%
 import os
 
-STACK = os.environ.get("SICLINK_STACK", "exp182")      # exp121 | exp168 | exp182
+STACK = os.environ.get("SICLINK_STACK", "exp182")      # exp121 | exp168 | exp182 (see the table above)
 STRICT = os.environ.get("SICLINK_STRICT", "1") == "1"  # stop if any raster differs from the Mac package
 OUT_DIR = os.environ.get("SICLINK_OUT", "/kaggle/working")
 INPUT_ROOTS = os.environ.get("SICLINK_INPUT", "/kaggle/input").split(":")
-REPO = os.environ.get("SICLINK_REPO", "/tmp/siclink_repo")
+REPO = os.environ.get("SICLINK_REPO", "/tmp/siclink_repo")  # scratch copy of the bundled repo code
 DIAG = os.environ.get("SICLINK_DIAG", "0") == "1"   # dump mice1 intermediates for a cross-platform parity check
 assert STACK in ("exp121", "exp168", "exp182")
+
+# %% [markdown]
+# ## 2. Locate inputs and verify the bundle
+# Finds the competition data (the folder with `catalog.json`) and the dataset bundle (`MANIFEST.json`), then checks
+# every bundle file against the sha256 recorded when it was built.
 
 # %%
 import base64
@@ -83,8 +129,10 @@ bad = [f for f, h in MAN["files"].items() if hashlib.sha256((BUNDLE / f).read_by
 assert not bad, f"bundle files changed: {bad[:5]}"
 
 # %% [markdown]
-# Lay out the repo code closure under `REPO`, point the team's absolute paths at it, and link the competition data
-# as `data/official_dataset`.
+# ## 3. Set up the code closure
+# The bundle carries the exact repo files the EXP168/EXP182 scripts import (traced from a full package run). They are
+# copied to `REPO`, the team's absolute paths are pointed at that copy, and the competition data is linked as
+# `data/official_dataset`, the path the code expects.
 
 # %%
 repo = Path(REPO)
@@ -152,7 +200,10 @@ class FrozenCfg:
 
 
 # %% [markdown]
-# ## T2 decode per mouse
+# ## 4. Task 2 decode per mouse
+# For each mouse: check the EXP121 decode from the frozen logits (must equal the shipped ids), build session-5 and
+# training spike counts from the raw competition data, run EXP168 self-training and, for `exp182`, EXP182 LDA
+# self-training. The per-mouse report shows how many rows each stage changed and the agreement with the Mac.
 
 # %%
 pics = ((np.load(DATA / "train/pictures.npz")["images"] >= 128) * 255).astype("B")
@@ -206,7 +257,10 @@ for mouse in MICE:
 assert len(pred) == 2 * G
 
 # %% [markdown]
-# ## Package: base PNG zip with T2 rasters replaced -> official adapter -> `submission.csv`
+# ## 5. Package and verify
+# Copy the EXP121 PNG package, replace the Task-2 rasters whose glyph changed, convert with the official
+# `convert_to_kaggle.py` adapter, check every row (30,200 unique ids, binary 64x64 rasters, Task 2 equal to the decode),
+# then compare the pixel sha256 with the logged package and write `submission.csv`.
 
 # %%
 
@@ -263,3 +317,26 @@ if STRICT:
     assert got == want, f"{STACK} rasters differ from the Mac package (pixel sha {got[:12]} vs {want[:12]}); no submission.csv"
 (out / "submission.csv").write_bytes(csv_bytes)
 log(f"wrote {out / 'submission.csv'} ({len(csv_bytes) / 1e6:.1f} MB, {STACK}, matches package: {got == want})")
+
+# %% [markdown]
+# ## 6. Credits, licenses and compliance
+#
+# **Original notebook.** [SiClink | Identify, don't generate | LB 35.717](https://www.kaggle.com/code/mufasasimon/siclink-identify-don-t-generate-lb-35-717)
+# by [mufasasimon](https://www.kaggle.com/mufasasimon) (public, Apache 2.0 as Kaggle notebooks are by default). We use:
+# * the identification framing and the 340 embedded Task-1 candidate glyphs (`siclink/exp28_krr_assign/data/CAND_BITS.b64`);
+# * kernel ridge regression over glyph features with an RBF kernel, Poisson likelihood with held-out reliability
+#   weights, and cross-day gain correction (`siclink/exp28_krr_assign/features.py`, used by EXP168's day model);
+# * the one-to-one assignment and decoding ideas behind our earlier stacks.
+#
+# **Assets inherited through that notebook**, as documented there:
+# * Task-1 candidate bitmaps rendered from Noto Sans CJK SC Regular (SIL Open Font License 1.1);
+# * the character list from table-of-general-standard-chinese-characters (MIT License).
+#
+# **Competition materials.** Data loader format, OCF metric and the `convert_to_kaggle.py` submission adapter come from
+# the official participant package. Competition data is used under the competition rules (non-commercial / academic).
+#
+# **Our work.** EXP100-EXP121 native stacks, EXP122 metric nets and LDA fusion, EXP168 and EXP182 self-training.
+#
+# **Compliance.** No internet; no external data or models beyond those listed above, all publicly available. The
+# private dataset holds our own code and model outputs and is shared only within the team.
+
