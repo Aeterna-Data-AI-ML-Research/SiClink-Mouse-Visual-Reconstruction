@@ -46,7 +46,9 @@ ALPHAS = (0.1, 0.25, 0.5)
 ADVANCE, PASS_MEAN, PASS_FLOOR = 0.10, 0.30, -0.15
 N_WORKERS = int(os.environ.get("N_WORKERS", "3"))
 INNER_ONLY = os.environ.get("INNER_ONLY", "0") == "1"
-OUT = RUNS / "exp182_t2_lda_self_train" / f"f{FOLD}"
+SELECT = os.environ.get("SELECT", "mean")       # mean | maxmin (max over settings of the worse mouse's inner gain)
+CONFIRM = os.environ.get("CONFIRM")             # fixed setting string: skip inner, outer read only
+OUT = RUNS / "exp182_t2_lda_self_train" / f"f{FOLD}" / (f"confirm_{CONFIRM}" if CONFIRM else SELECT)
 
 
 def log(msg):
@@ -135,6 +137,13 @@ def main():
         counts[m] = [load_train(m, s)[0][ids].sum(-1).astype(np.float32) for s in sessions]
         feats[m] = mouse_feats(m, ctx)
 
+    if CONFIRM:
+        arm, rho, kap, a = CONFIRM.split("_")
+        best = (arm, float(rho[3:]), float(kap[3:]), float(a[1:]))
+        assert arm == "st"
+        rep["confirm"] = CONFIRM
+        return outer(rep, best, C, U, counts, feats, kernel, H, ids, pix, memo, t0)
+
     # ---- INNER
     cell, base = {}, {}
     for m in MICE:
@@ -147,7 +156,7 @@ def main():
             L_base = C["LIN"][m][v].detach().cpu().numpy().astype(np.float32)
             L_live = e168.selftrain_L(e168.Day(counts[m], src, v, kernel), L_ship, L_base, U, *LIVE[1:])
             lday = LdaDay(cfg, kernel)
-            np.testing.assert_allclose(lday.z_ship, np_(C["ZLIN"][m][v]), atol=1e-3)
+            np.testing.assert_allclose(lday.z_ship, np_(C["ZLIN"][m][v]), atol=5e-3)  # fp32 cache vs fp64 recompute: max |d| 0.002 seen
             _, p0 = e168.mbr(L_live, U)
             base[(m, v)] = float(exact_png(ids[p0], ids, pix, memo, n_workers=N_WORKERS).mean())
             for k, L in candidates(lday, L_live, L_base, U):
@@ -158,7 +167,8 @@ def main():
     keys = sorted({k for (k, _, _) in cell})
     gains = {k: float(np.mean([cell[(k, m, v)] - base[(m, v)] for m in MICE for v in range(3)])) for k in keys}
     per_mouse = {k: {m: float(np.mean([cell[(k, m, v)] - base[(m, v)] for v in range(3)])) for m in MICE} for k in keys}
-    best = max((k for k in keys if k[0] != "oracle"), key=lambda k: (round(gains[k], 9), -k[3]))
+    crit = (lambda k: gains[k]) if SELECT == "mean" else (lambda k: min(per_mouse[k].values()))
+    best = max((k for k in keys if k[0] != "oracle"), key=lambda k: (round(crit(k), 9), -k[3]))
     rep["inner"] = {"base": {f"{m}_v{v}": x for (m, v), x in base.items()},
                     "gains": {kstr(k): g for k, g in gains.items()},
                     "per_mouse": {kstr(k): g for k, g in per_mouse.items()},
@@ -172,6 +182,20 @@ def main():
     elif INNER_ONLY:
         rep["verdict"] = "INNER_ADVANCE_OUTER_NOT_RUN"
     else:
+        return outer(rep, best, C, U, counts, feats, kernel, H, ids, pix, memo, t0)
+    finish(rep, t0)
+
+
+def finish(rep, t0):
+    OUT.mkdir(parents=True, exist_ok=True)
+    rep["wall_s"] = time.time() - t0
+    (OUT / "REPORT.json").write_text(json.dumps(rep, indent=2, default=float))
+    log(f"verdict {rep['verdict']} ({rep['wall_s'] / 60:.1f} min)")
+
+
+def outer(rep, best, C, U, counts, feats, kernel, H, ids, pix, memo, t0):
+    G1, G2 = e168.G1, e168.G2
+    if True:
         from siclink.paired_gate import paired_sample_bootstrap_z  # noqa: E402
         per, gm, ca, ba = {}, [], [], []
         for m in MICE:
@@ -199,9 +223,7 @@ def main():
         rep["verdict"] = "PASS" if (np.mean(gm) >= PASS_MEAN and min(gm) >= PASS_FLOOR) else (
             "NONNEG" if min(gm) >= 0 else "KILL_OUTER")
         log(f"outer mean {np.mean(gm):+.4f} z {z.get('z')}")
-    rep["wall_s"] = time.time() - t0
-    (OUT / "REPORT.json").write_text(json.dumps(rep, indent=2, default=float))
-    log(f"verdict {rep['verdict']} ({rep['wall_s'] / 60:.1f} min)")
+    finish(rep, t0)
 
 
 if __name__ == "__main__":
