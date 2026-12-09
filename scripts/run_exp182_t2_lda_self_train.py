@@ -48,7 +48,7 @@ N_WORKERS = int(os.environ.get("N_WORKERS", "3"))
 INNER_ONLY = os.environ.get("INNER_ONLY", "0") == "1"
 SELECT = os.environ.get("SELECT", "mean")       # mean | maxmin (max over settings of the worse mouse's inner gain)
 CONFIRM = os.environ.get("CONFIRM")             # fixed setting string: skip inner, outer read only
-OUT = RUNS / "exp182_t2_lda_self_train" / f"f{FOLD}" / (f"confirm_{CONFIRM}" if CONFIRM else SELECT)
+OUT = RUNS / "exp182_t2_lda_self_train" / f"f{FOLD}" / ((f"confirm_{CONFIRM}" if CONFIRM else SELECT) + ("_em" if os.environ.get("EM") == "1" else ""))
 
 
 def log(msg):
@@ -89,7 +89,10 @@ class LdaDay:
         return zrow(L).astype(np.float32)
 
 
-def candidates(lday, L_live, L_base, U):
+EM = os.environ.get("EM", "0") == "1"   # add round-2 arms: st2 (LDA refit from round-1 pseudo-labels) and joint
+
+
+def candidates(lday, L_live, L_base, U, day=None, L_ship=None):
     for a in ALPHAS:
         yield ("ctrl", 0, 0, a), L_live + a * add_evidence(L_base, lday.z_ship.astype(np.float32), None)
     P0, pred0 = e168.mbr(L_live, U)
@@ -98,7 +101,15 @@ def candidates(lday, L_live, L_base, U):
             rows, labels = e168.pseudo(P0, pred0, rho, truth=arm == "oracle")
             Z = lday.z_st(rows, labels, kappa)
             for a in ALPHAS:
-                yield (arm, rho, kappa, a), L_live + a * add_evidence(L_base, Z, None)
+                L1 = L_live + a * add_evidence(L_base, Z, None)
+                yield (arm, rho, kappa, a), L1
+                if EM and arm == "st" and day is not None:
+                    P1, pred1 = e168.mbr(L1, U)
+                    rows1, labels1 = e168.pseudo(P1, pred1, rho)
+                    Z2 = add_evidence(L_base, lday.z_st(rows1, labels1, kappa), None)
+                    yield ("st2", rho, kappa, a), L_live + a * Z2
+                    R2 = add_evidence(L_base, day.r_term(*e168.pseudo(P1, pred1, LIVE[1]), LIVE[2]), None)
+                    yield ("joint", rho, kappa, a), L_ship + LIVE[4] * R2 + a * Z2
 
 
 def kstr(k):
@@ -140,7 +151,7 @@ def main():
     if CONFIRM:
         arm, rho, kap, a = CONFIRM.split("_")
         best = (arm, float(rho[3:]), float(kap[3:]), float(a[1:]))
-        assert arm == "st"
+        assert arm in ("st", "st2", "joint")
         rep["confirm"] = CONFIRM
         return outer(rep, best, C, U, counts, feats, kernel, H, ids, pix, memo, t0)
 
@@ -154,12 +165,13 @@ def main():
             np.testing.assert_allclose(np_(cfg.lz()), np_(C["ZLIN"][m][v]), atol=1e-4)
             L_ship = fuse_t(C["LIN"][m][v], C["ZIN"][m][v], C["ZLIN"][m][v], G1, G2).detach().cpu().numpy().astype(np.float32)
             L_base = C["LIN"][m][v].detach().cpu().numpy().astype(np.float32)
-            L_live = e168.selftrain_L(e168.Day(counts[m], src, v, kernel), L_ship, L_base, U, *LIVE[1:])
+            day = e168.Day(counts[m], src, v, kernel)
+            L_live = e168.selftrain_L(day, L_ship, L_base, U, *LIVE[1:])
             lday = LdaDay(cfg, kernel)
             np.testing.assert_allclose(lday.z_ship, np_(C["ZLIN"][m][v]), atol=5e-3)  # fp32 cache vs fp64 recompute: max |d| 0.002 seen
             _, p0 = e168.mbr(L_live, U)
             base[(m, v)] = float(exact_png(ids[p0], ids, pix, memo, n_workers=N_WORKERS).mean())
-            for k, L in candidates(lday, L_live, L_base, U):
+            for k, L in candidates(lday, L_live, L_base, U, day, L_ship):
                 _, p = e168.mbr(L, U)
                 cell[(k, m, v)] = float(exact_png(ids[p], ids, pix, memo, n_workers=N_WORKERS).mean())
             best = max((x - base[(m, v)], kk) for (kk, mm, vv), x in cell.items() if (mm, vv) == (m, v) and kk[0] != "oracle")
@@ -177,7 +189,7 @@ def main():
                     "selected": kstr(best), "selected_gain": gains[best]}
     log(f"inner selected {kstr(best)} gain {gains[best]:+.4f} per mouse {per_mouse[best]}; "
         f"ctrl {rep['inner']['best_ctrl']}; oracle {rep['inner']['best_oracle']}")
-    if best[0] != "st" or gains[best] < ADVANCE:
+    if best[0] not in ("st", "st2", "joint") or gains[best] < ADVANCE:
         rep["verdict"] = "KILL_INNER_NO_ADVANCE"
     elif INNER_ONLY:
         rep["verdict"] = "INNER_ADVANCE_OUTER_NOT_RUN"
@@ -206,8 +218,9 @@ def outer(rep, best, C, U, counts, feats, kernel, H, ids, pix, memo, t0):
             _, ps = e168.mbr(L_ship, U)
             assert int((ps != np.load(CACHE_B / f"pred_T2_1_boosted_lda_{m}.npy")).sum()) == 0, f"preflight {m}"
             L_base = C["LB"][m].astype(np.float32)
-            L_live = e168.selftrain_L(e168.Day(counts[m], [0, 1, 2], 3, kernel), L_ship, L_base, U, *LIVE[1:])
-            L = dict(candidates(LdaDay(cfg, kernel), L_live, L_base, U))[best]
+            day = e168.Day(counts[m], [0, 1, 2], 3, kernel)
+            L_live = e168.selftrain_L(day, L_ship, L_base, U, *LIVE[1:])
+            L = dict(candidates(LdaDay(cfg, kernel), L_live, L_base, U, day, L_ship))[best]
             _, pl = e168.mbr(L_live, U)
             _, pc = e168.mbr(L, U)
             s0 = exact_png(ids[pl], ids, pix, memo, n_workers=N_WORKERS)
