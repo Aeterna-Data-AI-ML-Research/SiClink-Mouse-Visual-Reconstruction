@@ -96,6 +96,13 @@ Shipped package lineage: **EXP121** (`exp100_safe` T1 + T2_1+EXP122B T2 + exp70 
 | exp158 T2 stronger forward twin (fold 1) | ForwardV1Real+unit gain, 100 ep, deterministic syn day, 2-real-day matched IDs | **KILL (inner, fold 1)** | best k1 α0.05 +0.066 < +0.10 advance; k0 α0.05 +0.063; no outer; twin-synth line closed; `runs/exp158_t2_strong_twin/f1/CLOSURE.md` |
 | exp159 T2 explicit IFR exp kernels (8 ms) | causal unit-area exp kernel → 10×25 ms windows; Anscombe; whitened Gauss ID; bin-smear control | **KILL (inner, fold 0)** | α* = 0; exact −0.030/−0.121/−0.390 at α 0.05/0.10/0.20 (ctrl −0.004/−0.073/−0.475); sub-bin timing adds no gain; `runs/exp159_t2_exp_ifr/f0/CLOSURE.md` |
 | exp168 T2 self-training (TRANSDUCTIVE) | confident target-day pseudo-labels refit per-unit gain + KRR residual of view rates (cross-fitted), fused into shipped T2 | **PASS (both folds)** | per-fold selected: f0 +0.574 (z 2.96), f1 +0.436 (z 1.89); fixed no-negative setting st_rho0.4_kap4.0_r2_a0.25: f0 +0.406, f1 +0.254, all mice positive; ctrl ≈ 0; oracle ceiling ≈ +1.7–1.9 inner; `runs/exp168_t2_self_train/`, package `submissions/exp168_t2_selftrain/` |
+| exp173 T3 repeat-block gain self-norm (TRANSDUCTIVE) | per-unit gain of each query repeat block vs training repeats | **KILL** | drift ≈ Poisson noise (ratio 0.987–1.015); Eq f0 +0.041 (z 1.50), f1 −0.002; `reports/exp173_177_t3_closures_2026-12-08.md` |
+| exp174 T3 Retriever v2 (MPS, 5–6M params) | residual MLP, full softmax, glyph embedding; 4 and 8 windows; plus shipped-Retriever blend .30/.50 | **KILL** | V2w4 f0 −0.108, V2w8 −0.271 (overfits; R@100 40.8 → 29–33 %); blend raise f0 −0.09/−0.10, f1 −0.03/−0.08 |
+| exp175 T3 template scaling | k same-session repeats × n gallery sessions (base only) | **DIAGNOSTIC** | k2→k3 +0.6…+1.0; n2→n3 +0.2…+0.4; 4th session +0.1…+0.3 |
+| exp176 T3 cross-session ridge-mapped templates | cross-fitted ridge map of other sessions' templates, Gaussian LL into base | **KILL (inner, both folds)** | α* = 0 both folds; α>0 −0.3…−1.45 inner |
+| exp177 T3 self-training (TRANSDUCTIVE) | confident query rows as pseudo extra repeat | **KILL (f0)** | inner plain; outer ρ .1/.2/.4 −0.50/−0.68/−0.73 (z ≤ −5.4); pseudo acc 6–21 % |
+| exp178 T3 raw/KRR same-session template mix | b = R/(R+κ) raw mean into view templates + rates | **KILL (f0)** | inner κ*=∞; outer κ 12/6/3 −0.73/−1.36/−2.02 (z ≤ −7.3) |
+| exp179 T3 cross-mouse Retriever pretrain | trunk pretrained on other mouse, exp70 retrain | **KILL (neutral)** | f0 +0.036 (z 0.57), f1 −0.046 (z −0.72) |
 | exp149b T1 R20 parity | reproduce packaged `Arm_B_iso` R20 choices from v4 bag + rel_v4 | **PASS (2720/2720)** | `runs/exp149b_t1_r20_parity/REPORT.json`; exp99's earlier 151-row gap came from the refit bag |
 | exp149c T1 utility shrinkage (per-block) | U' = (1-λ)U + λ·100·I, λ ∈ {0, .05, .10, .20} | **KILL (outer)** | inner f0 λ*=0.10 (gain +0.21, exp40 forest, user-approved deviation); outer f4 +0.255, f5 +0.221 vs +0.30 gate; `runs/exp149c_t1_shrink/CLOSURE.md` |
 | exp166 T3 block-bijection decode | Hungarian on E=revised·Uᵀ / on log p; Sinkhorn τ∈{.05,.1,.2,.5}+MBR on exp70 `revised` (control == exp70 exactly) | **KILL (both folds)** | f0 Δ −1.74 (B) / −2.11 (C) / −1.14 (D τ0.5), f1 −1.56 / −2.23 / −1.14, all z ≤ −8.6; exact hits +0.3–1.1 pp but non-exact rows lose ~2 OCF: per-row MBR reuses 500–1,100 hub glyphs per 2,408-row block for partial credit, bijection forbids it; `runs/exp166_t3_hungarian/CLOSURE.md` |
@@ -170,6 +177,8 @@ The shipped T2 (EXP121/EXP122B refit) rebuilds exactly **only in the `siclink-bc
 | `scripts/run_exp149d_t1_shrink_z.py` | exp149c per-sample z vs shipped T1 τ |
 | `scripts/run_exp172_t2_gamma2_grid.py` | EXP122B γ2 grid extension (bci venv) |
 | `scripts/run_exp167_t3_seed_ensemble.py` | T3 5-seed Retriever ensemble |
+| `scripts/run_exp173_t3_repeat_selfnorm.py` … `run_exp179_t3_crossmouse_pretrain.py` | T3 overnight round (all KILL / diagnostic) |
+| `scripts/mac_guard.sh` | one-job Mac runner with memory watchdog |
 | `scripts/run_exp156_package.py` | exp156 T2-decode one-change package (build in `siclink-bci` venv) |
 | `siclink/gevp_sign.py` | sign-canonical GEVP filters for new scripts |
 | `siclink/exp126_convnext_v1/` | ConvNeXt e2e |
