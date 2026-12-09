@@ -8,12 +8,12 @@ Session notes: `reports/research_state_2026-12-07.md` (exp154–157 + literature
 
 | Slot | Value |
 |---|---|
-| Public LB (live) | **47.89296** (#23) |
+| Public LB (live) | **47.97608** (EXP168, 2026-12-09) |
 | #1 Public LB | **59.61625** |
 | Gap | **−11.723** LB ≈ **−35.17** combined OCF |
 | Submit gate | `ALLOW_KAGGLE_SUBMIT=False` |
 
-Shipped package lineage: **EXP121** (`exp100_safe` T1 + T2_1+EXP122B T2 + exp70 T3). Do not mix dead-end arms into the live zip without a dual-fold gate.
+Shipped package lineage: **EXP121** (`exp100_safe` T1 + T2_1+EXP122B T2 + exp70 T3) → **EXP168** T2 self-training (live). Queued: **EXP192** = EXP168 + EXP182 LDA self-training + test-day window-shift TTA, submit slot 2026-12-10 via notebook v9. Do not mix dead-end arms into the live zip without a dual-fold gate.
 
 ## Winning engines (do not casually rewrite)
 
@@ -106,6 +106,18 @@ Shipped package lineage: **EXP121** (`exp100_safe` T1 + T2_1+EXP122B T2 + exp70 
 | exp149b T1 R20 parity | reproduce packaged `Arm_B_iso` R20 choices from v4 bag + rel_v4 | **PASS (2720/2720)** | `runs/exp149b_t1_r20_parity/REPORT.json`; exp99's earlier 151-row gap came from the refit bag |
 | exp149c T1 utility shrinkage (per-block) | U' = (1-λ)U + λ·100·I, λ ∈ {0, .05, .10, .20} | **KILL (outer)** | inner f0 λ*=0.10 (gain +0.21, exp40 forest, user-approved deviation); outer f4 +0.255, f5 +0.221 vs +0.30 gate; `runs/exp149c_t1_shrink/CLOSURE.md` |
 | exp166 T3 block-bijection decode | Hungarian on E=revised·Uᵀ / on log p; Sinkhorn τ∈{.05,.1,.2,.5}+MBR on exp70 `revised` (control == exp70 exactly) | **KILL (both folds)** | f0 Δ −1.74 (B) / −2.11 (C) / −1.14 (D τ0.5), f1 −1.56 / −2.23 / −1.14, all z ≤ −8.6; exact hits +0.3–1.1 pp but non-exact rows lose ~2 OCF: per-row MBR reuses 500–1,100 hub glyphs per 2,408-row block for partial credit, bijection forbids it; `runs/exp166_t3_hungarian/CLOSURE.md` |
+| exp180 T3 beyond-bank crisp outputs | consensus of top-K posterior glyphs; support-pruned MBR glyph | **KILL (both folds)** | −4 to −9; bank glyphs are right; `reports/exp180_t3_beyond_bank_2026-12-09.md` |
+| exp181 T3 soft Sinkhorn | τ∈{.75..3}, iters {1,3,30}, geometric mix | **KILL** | T3 decode/output side closed; `reports/exp181_t3_soft_sinkhorn_2026-12-09.md` |
+| exp182 T2 LDA-template self-training (TRANSDUCTIVE) | EXP168 + pseudo-labelled LDA templates, st_rho0.6_kap1.0_a0.5 | **PASS** | f0 +0.32, f1 +0.41; package `submissions/exp182_t2_lda_selftrain` |
+| exp183 T2 metric-net self-training | fine-tune EXP122 metric net on pseudo pairs | **KILL** | `reports/exp183_t2_metric_self_train_2026-12-09.md` |
+| exp184 T2 EM round 2 | second self-training round on EXP182 | **≈ EXP182** | `reports/exp184_t2_em_round2_2026-12-09.md` |
+| exp185–188 | T1 self-train; T3 fine bins / cross-mouse CCA latent / stroke LL | **KILL / not promotable** | best exp187 +0.06/+0.03; `reports/exp185_188_closures_2026-12-09.md` |
+| exp189 T1 render variants | stroke width, blur, font, shift vs shipped render | **KILL (at ceiling 98.8)** | `reports/exp189_190_render_and_loss_diag_2026-12-09.md` |
+| exp190 loss diagnostic | OCF by truth rank, exact-hit share | **DIAGNOSTIC** | T3 exact 4.2% rows → 18% score; T2 exact 20.9% → 56%; rank-1 70.8 vs rank 2–5 31.0 |
+| exp191 T2 pseudo-label selection rules | margin / view agreement / mutual-best / calibrated weight | **KILL** | all + f0, − f1; cleaner labels don't move score; `reports/exp191_t2_pl_precision_2026-12-09.md` |
+| exp192 T2 window-shift TTA (TRANSDUCTIVE) | average EXP182 log-posteriors over test-day window shifts −2..+2 bins | **PASS** | 5-shift f0 +0.64 (z 3.03), f1 +0.12; pooled +0.375; inner-selected pooled +0.378, z 2.74; package `submissions/exp192_t2_window_tta` (852 T2 images changed) |
+| exp193 T2 blend EXP182/EXP184 | log-posterior blend w∈{.25,.5,.75}; PL union | **NEAR MISS** | w .5 pooled +0.16, z 1.49; top-1 agreement 81–86%; union −0.12 |
+| exp194 blend50 + window TTA | stacking test | **≈ EXP192** | +0.39 (z 2.54) vs EXP192 +0.375 (z 2.52); EXP192 stays the candidate |
 | exp167 T3 5-seed Retriever ensemble | mean of 5 seeds' `other` posteriors → unchanged exp70 rescore → per-row MBR | **KILL (both folds)** | f0 +0.050 (z 0.96), f1 −0.096 (z −1.68); seed-0 == exp70 asserted; `runs/exp167_t3_seed_ensemble/CLOSURE.md` |
 | exp170 T2 day-shift tax (diagnostic, fold 0) | single-trial query; same-day vs cross-day templates; one fixed diag-Gauss identifier | **DIAGNOSTIC** | mice1 no tax at matched 3 trials (top-20 5.9 vs 5.9–7.1 %); mice2 large ranking tax (3.2 → 1.0–1.4 %), per-day centring recovers it (→ 6.7 %); exact-OCF gaps small at this weak operating point (pooled −0.04/−0.22 n.s.); `runs/exp170_t2_dayshift_tax/CLOSURE.md` |
 | exp170b T2 day-shift tax, multi-rep queries (f0+f1) | 2-rep same vs cross; 4-rep (test format) cross raw vs per-day centred | **DIAGNOSTIC** | no same-day advantage at matched trials (+0.14 f0 / −0.28 f1); mice2 tax is session4-specific (f1 none); per-day centring +0.76 (z 3.6) f0 / +0.35 (z 2.2) f1 at Q4 — but T2_1+EXP122B already centre/scale every term per day, so EXP171 has nothing to add (not run); `runs/exp170b_t2_dayshift_tax_multirep/CLOSURE.md` |
