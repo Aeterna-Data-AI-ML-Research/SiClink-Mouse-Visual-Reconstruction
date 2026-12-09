@@ -1,6 +1,6 @@
 # SiClink live-stack notebook (submit vehicle)
 
-Kaggle: `moranzavdi/siclink-live-stack-submit` (private) with private dataset `moranzavdi/siclink-live-stack`.
+Kaggle: `moranzavdi/siclink-identify-self-train-lb-47-976`, title "SiClink | Identify + Self-Train | LB 47.976" (private; was `siclink-live-stack-submit` up to v7) with private dataset `moranzavdi/siclink-live-stack`.
 
 Rebuilds the live submission on Kaggle CPU (~3 min, no GPU, no internet) and writes `/kaggle/working/submission.csv`
 (30,200 rows, `sample_id`,`prediction`), so a submit can be made from the notebook output instead of a file upload.
@@ -8,8 +8,8 @@ Rebuilds the live submission on Kaggle CPU (~3 min, no GPU, no internet) and wri
 | `STACK` | What it rebuilds | LB |
 |---|---|---|
 | `exp121` | EXP121 package (T1/T3 + T2 LDA fusion) | 47.89296 |
-| `exp168` | + EXP168 T2 Poisson self-training on session5 | 47.97608 (live) |
-| `exp182` (default) | + EXP182 T2 LDA-template self-training | pending |
+| `exp168` (default from v8) | + EXP168 T2 Poisson self-training on session5 | 47.97608 (live) |
+| `exp182` (default in v6-v7) | + EXP182 T2 LDA-template self-training | pending |
 
 ## What runs where
 

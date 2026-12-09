@@ -1,5 +1,7 @@
 # %% [markdown]
-# # SiClink | Live stack rebuild: EXP121 -> EXP168 -> EXP182
+# # SiClink | Identify + Self-Train | LB 47.976
+#
+# Public LB **47.97608** with the default `STACK = "exp168"` (all 30,200 rows are on the public LB, no private split).
 #
 # This notebook rebuilds our team's current submission for the
 # [SiClink Mouse Visual Reconstruction BCI Challenge](https://www.kaggle.com/competitions/siclink-mouse-visual-reconstruction-bci-challenge)
@@ -27,7 +29,7 @@
 # | Output | `/kaggle/working/submission.csv`: `sample_id`, `prediction` (base64 64x64 mode-L PNG, white on black), 30,200 rows; `stack_report.json` |
 # | Runtime | about 3 minutes on CPU; no GPU, no internet |
 # | Inputs | competition data + private dataset `moranzavdi/siclink-live-stack` |
-# | Default | `STACK = "exp182"` |
+# | Default | `STACK = "exp168"` (the scored stack; `exp182` is the next candidate) |
 #
 # | `STACK` | What is rebuilt | Public LB |
 # |---|---|---|
@@ -61,7 +63,7 @@
 # %%
 import os
 
-STACK = os.environ.get("SICLINK_STACK", "exp182")      # exp121 | exp168 | exp182 (see the table above)
+STACK = os.environ.get("SICLINK_STACK", "exp168")      # exp121 | exp168 | exp182 (see the table above)
 STRICT = os.environ.get("SICLINK_STRICT", "1") == "1"  # stop if any raster differs from the Mac package
 OUT_DIR = os.environ.get("SICLINK_OUT", "/kaggle/working")
 INPUT_ROOTS = os.environ.get("SICLINK_INPUT", "/kaggle/input").split(":")
