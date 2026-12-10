@@ -1,8 +1,7 @@
 # %% [markdown]
-# # SiClink | Identify + Self-Train | LB 47.976
+# # SiClink | Identify + Self-Train | LB 48.144
 #
-# Best confirmed public LB **47.97608** (`STACK = "exp168"`; all 30,200 rows are on the public LB, no private split).
-# The default `STACK = "exp192"` is the next candidate (LB pending).
+# Best confirmed public LB **48.14393** (`STACK = "exp192"`, the default; all 30,200 rows are on the public LB, no private split).
 #
 # This notebook rebuilds our team's current submission for the
 # [SiClink Mouse Visual Reconstruction BCI Challenge](https://www.kaggle.com/competitions/siclink-mouse-visual-reconstruction-bci-challenge)
@@ -29,15 +28,15 @@
 # |---|---|
 # | Output | `/kaggle/working/submission.csv`: `sample_id`, `prediction` (base64 64x64 mode-L PNG, white on black), 30,200 rows; `stack_report.json` |
 # | Runtime | about 3 minutes on CPU (`exp192`: a few minutes more); no GPU, no internet |
-# | Inputs | competition data + private dataset `moranzavdi/siclink-live-stack` |
-# | Default | `STACK = "exp192"` (candidate; `exp168` is the best confirmed LB) |
+# | Inputs | competition data (also supplies the official `convert_to_kaggle.py` adapter) + public dataset [`moranzavdi/siclink-identify-self-train-data`](https://www.kaggle.com/datasets/moranzavdi/siclink-identify-self-train-data) |
+# | Default | `STACK = "exp192"` (best confirmed LB, 48.14393) |
 #
 # | `STACK` | What is rebuilt | Public LB |
 # |---|---|---|
 # | `exp121` | EXP121 package (T1/T3 + T2 LDA fusion) | 47.89296 |
 # | `exp168` | + EXP168 T2 Poisson self-training on session5 | 47.97608 |
-# | `exp182` | + EXP182 T2 LDA-template self-training on session5 | pending |
-# | `exp192` | + EXP192 T2 test-time averaging over 5 response-window shifts | pending |
+# | `exp182` | + EXP182 T2 LDA-template self-training on session5 | not submitted alone |
+# | `exp192` | + EXP192 T2 test-time averaging over 5 response-window shifts | **48.14393** |
 #
 # ## Method in brief
 # * **Tasks 1 and 3**: rasters come from the EXP121 package unchanged (EXP168 and EXP182 change Task 2 only).
@@ -117,7 +116,7 @@ def find_bundle():
     if man is not None:
         return man.parent
     tar = find_one("siclink_live_stack*.tar*")
-    assert tar is not None, "dataset siclink-live-stack not attached"
+    assert tar is not None, "dataset siclink-identify-self-train-data not attached"
     dst = Path("/tmp/siclink_bundle")
     if not (dst / "MANIFEST.json").exists():
         with tarfile.open(tar) as t:
@@ -166,6 +165,12 @@ from scripts.exp32_gaussian import add_evidence  # noqa: E402
 from scripts.exp32_promoted import prepare_stimuli  # noqa: E402
 from siclink.exp121_core.common import MICE, SESSIONS, _block_counts, _catalog, load_train  # noqa: E402
 
+# The official adapter ships with the competition files (Data tab), not with our dataset: copy it from there.
+ADAPTER = find_one("convert_to_kaggle.py", lambda p: "kaggle_submission_adapter" in str(p) and BUNDLE not in p.parents)
+assert ADAPTER is not None, "convert_to_kaggle.py not found in the competition input"
+(repo / "sources/kaggle_submission_adapter").mkdir(parents=True, exist_ok=True)
+shutil.copy(ADAPTER, repo / "sources/kaggle_submission_adapter/convert_to_kaggle.py")
+log(f"adapter: {ADAPTER}")
 sys.path.insert(0, str(repo / "sources/kaggle_submission_adapter"))
 from convert_to_kaggle import convert  # noqa: E402
 
@@ -325,7 +330,8 @@ def raster(b):
 
 
 work = Path("/tmp/siclink_pkg")
-work.mkdir(parents=True, exist_ok=True)
+shutil.rmtree(work, ignore_errors=True)  # the adapter refuses to overwrite an old CSV zip
+work.mkdir(parents=True)
 n_rep = 0
 with zipfile.ZipFile(BUNDLE / "base/exp121_png.zip.bin") as old, \
         zipfile.ZipFile(work / "submission.zip", "w", zipfile.ZIP_DEFLATED) as zz:

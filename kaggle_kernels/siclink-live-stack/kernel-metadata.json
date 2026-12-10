@@ -1,16 +1,16 @@
 {
-  "id": "moranzavdi/siclink-identify-self-train-lb-47-976",
-  "title": "SiClink | Identify + Self-Train | LB 47.976",
+  "id": "moranzavdi/siclink-identify-self-train-lb-48-144",
+  "title": "SiClink | Identify + Self-Train | LB 48.144",
   "code_file": "siclink-live-stack.ipynb",
   "language": "python",
   "kernel_type": "notebook",
-  "is_private": "true",
+  "is_private": false,
   "enable_gpu": "false",
   "enable_tpu": "false",
   "enable_internet": "false",
   "keywords": [],
   "dataset_sources": [
-    "moranzavdi/siclink-live-stack"
+    "moranzavdi/siclink-identify-self-train-data"
   ],
   "kernel_sources": [],
   "competition_sources": [
