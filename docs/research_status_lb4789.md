@@ -8,12 +8,12 @@ Session notes: `reports/research_state_2026-12-07.md` (exp154–157 + literature
 
 | Slot | Value |
 |---|---|
-| Public LB (live) | **47.97608** (EXP168, 2026-12-09) |
+| Public LB (live) | **48.14393** (EXP192, 2026-12-10, ref 59626124) |
 | #1 Public LB | **59.61625** |
 | Gap | **−11.723** LB ≈ **−35.17** combined OCF |
 | Submit gate | `ALLOW_KAGGLE_SUBMIT=False` |
 
-Shipped package lineage: **EXP121** (`exp100_safe` T1 + T2_1+EXP122B T2 + exp70 T3) → **EXP168** T2 self-training (live). Queued: **EXP192** = EXP168 + EXP182 LDA self-training + test-day window-shift TTA, submit slot 2026-12-10 via notebook v9. Do not mix dead-end arms into the live zip without a dual-fold gate.
+Shipped package lineage: **EXP121** (`exp100_safe` T1 + T2_1+EXP122B T2 + exp70 T3) → EXP168 T2 self-training → **EXP192** = EXP168 + EXP182 LDA self-training + test-day window-shift TTA (live, notebook v9). Do not mix dead-end arms into the live zip without a dual-fold gate.
 
 ## Winning engines (do not casually rewrite)
 
