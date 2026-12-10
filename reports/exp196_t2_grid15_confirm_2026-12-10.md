@@ -1,6 +1,6 @@
 # EXP196: pre-registered confirm of T2 `tta_grid15` (2026-12-10)
 
-**Status: PRE-REGISTERED.** This section was written and committed before any EXP196 run. Results are appended
+**Status: COMPLETE: FAIL** (pre-registered in 0b0291b). This section was written and committed before any EXP196 run. Results are appended
 below the line without changing the registration.
 
 ## Hypothesis
@@ -54,4 +54,35 @@ approval. **FAIL** → grid15 is dropped and EXP192 stays live.
 
 ## Results
 
-*(appended after the run)*
+Run 2026-12-10 11:00–11:12 local, under `runs/_guard/guard.sh` (about 11 min). Script:
+`scripts/run_exp196_t2_grid15_confirm.py`. Artifacts: `runs/exp196_t2_grid15_confirm/{f2,f3,REPORT}.json` and the
+per-sample npz files. The k=0 metric and LDA views matched the cached fold features (asserted).
+
+| Fold (held out) | Mouse | EXP182 k0 | ctrl (EXP192) | cand (grid15) | Δ cand − ctrl | Hit ctrl → cand |
+|---|---|---:|---:|---:|---:|---|
+| f2 (session2) | mice1 | 44.527 | 45.558 | 45.779 | +0.221 | 30.11 → 30.40% |
+| f2 (session2) | mice2 | 27.017 | 27.280 | 27.077 | −0.203 | 10.42 → 10.09% |
+| f2 | both | | | | **+0.009** (z 0.07) | |
+| f3 (session1) | mice1 | 32.902 | 32.912 | 33.015 | +0.102 | 16.40 → 16.53% |
+| f3 (session1) | mice2 | 30.529 | 30.437 | 30.501 | +0.064 | 12.96 → 12.96% |
+| f3 | both | | | | **+0.083** (z 0.78) | |
+
+Pooled over folds 2 and 3 (4 × 2,408 rows): **Δ +0.046, z 0.58**.
+
+| Check | Value | Result |
+|---|---|---|
+| 1. Pooled Δ > 0 | +0.046 | ✓ |
+| 2. Pooled z ≥ 1.5 | 0.58 | ✗ |
+| 3. Worst mouse ≥ −0.5 | −0.203 (f2 mice2) | ✓ |
+| 4. No negative fold | f2 +0.009, f3 +0.083 | ✓ |
+
+**Verdict: FAIL** (z). grid15 is dropped and EXP192 stays live. The +0.18 seen on folds 0 and 1 was mostly a
+selection effect. The true gain, if any, is under about +0.05 on Task 2, which is ≤ +0.02 on the LB.
+
+**Side read (not registered, not gated):** the live EXP192 (ctrl) vs EXP182 k0 on these two fresh days:
+* f2: mice1 +1.031, mice2 +0.263;
+* f3: mice1 +0.010, mice2 −0.092;
+* mean +0.30.
+
+This is consistent with the confirmed LB gain of EXP192 (Task 2 +0.50) and gives independent support for the
+live stack.
