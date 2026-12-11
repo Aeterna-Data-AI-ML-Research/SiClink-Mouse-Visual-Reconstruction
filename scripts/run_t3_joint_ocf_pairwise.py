@@ -72,7 +72,7 @@ class Ranker(nn.Module):
 
     def forward(self, x):
         normalized = ((x - self.mean) / self.scale).clamp(-8, 8)
-        return self.layers(normalized).squeeze(1)
+        return self.layers(normalized).squeeze(-1)
 
     @torch.no_grad()
     def predict(self, x):
@@ -120,7 +120,7 @@ def fit(parts):
             epoch_loss += float(loss.detach()) * len(batch)
         history.append(epoch_loss / len(better))
     model.history = history
-    model.pair_count = len(better)
+    model.training_counts = dict(pair_count=len(better))
     return model.eval()
 
 
@@ -132,53 +132,48 @@ def demo():
     np.testing.assert_array_equal(Ranker(x).predict(x.numpy()), np.zeros(4))
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--fold", type=int, choices=(0, 1))
-    args = parser.parse_args()
+def run(fold_number, out, cache, pack_training, fit_model, metadata, memo_seed):
+    """Run checkpointed calibration and full-fold scoring for an OCF objective."""
     assert ALLOW_KAGGLE_SUBMIT is False
     torch.set_num_threads(4)
-    demo()
-    OUT.mkdir(exist_ok=True, parents=True)
+    out.mkdir(exist_ok=True, parents=True)
     start = time.monotonic()
-    folds = (0, 1) if args.fold is None else (args.fold,)
-    dest = OUT / ("REPORT.json" if args.fold is None else f"REPORT_f{args.fold}.json")
-    report = dict(ALLOW_KAGGLE_SUBMIT=False, exp192_locked=True, folds={}, seed=SEED,
-                  epochs=EPOCHS, grid=gain.GRID, pair_temperature=PAIR_SCALE,
-                  protocol="Reuse identical inner query samples and exact PNG OCF labels from the pointwise experiment. Form all non-tied preferences within a query, including the exp70 pick at zero gain. Train a small residual scorer with gain-gap-weighted logistic loss and squared residual regularization. Calibrate the same mix and threshold as pointwise on every held-out inner row with models fitted on the other rotations. Refit on all inner rotations. Preserve the same decoding, shortlist tilt, and full-fold scoring as the pointwise experiment.")
+    folds = (0, 1) if fold_number is None else (fold_number,)
+    dest = out / ("REPORT.json" if fold_number is None else f"REPORT_f{fold_number}.json")
+    report = dict(ALLOW_KAGGLE_SUBMIT=False, exp192_locked=True, folds={}, grid=gain.GRID, **metadata)
     for f in folds:
         ctx = stroke.fold_context(f)
         pixels = ctx["pix"][ctx["ids"]]
         maps = stroke.components(pixels).astype(np.float32)
         design = rf.image_design(pixels)
-        memo_path = OUT / f"pairs_f{f}.npz"
-        memo = ExactPairOCFMemo(memo_path if memo_path.exists() else gain.OUT / memo_path.name)
+        memo_path = out / f"pairs_f{f}.npz"
+        memo = ExactPairOCFMemo(memo_path if memo_path.exists() else memo_seed / memo_path.name)
         memo.path = memo_path
         fold = report["folds"][str(f)] = {}
         cells = []
         for mouse in stroke.MICE:
-            path = OUT / f"f{f}_{mouse}.npz"
+            path = out / f"f{f}_{mouse}.npz"
             if path.exists():
                 with np.load(path) as z:
                     data = dict(z)
                 settings = json.loads(str(data.pop("settings")))
             else:
-                folder = CACHE / path.stem
+                folder = cache / path.stem
                 folder.mkdir(exist_ok=True, parents=True)
-                rotations = pack(f, mouse, folder)
-                settings = gain.calibrate(ctx, mouse, rotations, folder, memo, fit_model=fit)
-                model = fit([item for rotation in rotations for item in rotation])
-                settings.update(pair_count=model.pair_count, training_loss=model.history)
+                rotations = pack_training(f, mouse, folder)
+                settings = gain.calibrate(ctx, mouse, rotations, folder, memo, fit_model=fit_model)
+                model = fit_model([item for rotation in rotations for item in rotation])
+                settings.update(training_loss=model.history, **model.training_counts)
                 print(f, mouse, "frozen", settings["mix"], settings["threshold"],
                       "training loss", model.history[0], model.history[-1], flush=True)
                 raw, train = stroke.mouse_raw(ctx, mouse)
                 data = gain.outer(ctx, mouse, raw, train, maps, design, model, settings, memo)
                 joint.gate.checkpoint(path, dict(**data, settings=np.asarray(json.dumps(settings))))
             cells.append(data)
-            fold[mouse] = dict(settings=settings, **gain.summary([data], SEED + f))
+            fold[mouse] = dict(settings=settings, **gain.summary([data], metadata["seed"] + f))
             print(f, mouse, "outer", fold[mouse]["vs_exp70"]["exact_ocf"], flush=True)
             stroke.save_json(dest, report)
-        fold["pooled"] = gain.summary(cells, SEED + f)
+        fold["pooled"] = gain.summary(cells, metadata["seed"] + f)
         stroke.save_json(dest, report)
     report["promotion_gate_pass"] = len(report["folds"]) == 2 and all(
         a["pooled"]["vs_exp70"]["exact_ocf"]["delta_mean"] >= .30
@@ -186,6 +181,17 @@ def main():
     )
     report["wall_s"] = time.monotonic() - start
     stroke.save_json(dest, report)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--fold", type=int, choices=(0, 1))
+    args = parser.parse_args()
+    torch.set_num_threads(4)
+    demo()
+    metadata = dict(seed=SEED, epochs=EPOCHS, pair_temperature=PAIR_SCALE,
+                    protocol="Reuse identical inner query samples and exact PNG OCF labels from the pointwise experiment. Form all non-tied preferences within a query, including the exp70 pick at zero gain. Train a small residual scorer with gain-gap-weighted logistic loss and squared residual regularization. Calibrate the same mix and threshold as pointwise on every held-out inner row with models fitted on the other rotations. Refit on all inner rotations. Preserve the same decoding, shortlist tilt, and full-fold scoring as the pointwise experiment.")
+    run(args.fold, OUT, CACHE, pack, fit, metadata, gain.OUT)
 
 
 if __name__ == "__main__":
