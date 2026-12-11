@@ -47,7 +47,7 @@ def episodes(train,queries,kernel,features_fn=neural_features):
         yield torch.from_numpy(obs),torch.from_numpy(.5*templates[j]+.5*shared),base
 
 
-def train_model(train,kernel,ink,seed,features_fn=neural_features):
+def train_model(train,kernel,ink,seed,features_fn=neural_features,*,epochs=6,on_epoch=None):
     rng = np.random.default_rng(seed)
     torch.manual_seed(seed)
     bank = []
@@ -60,16 +60,16 @@ def train_model(train,kernel,ink,seed,features_fn=neural_features):
             missed = ~(shortlist==ids[:,None]).any(1)
             hard = top(base,12)
             bank.append((q,g,missed,hard))
-    return fit_bank(bank,ink,rng)
+    return fit_bank(bank,ink,rng,epochs=epochs,on_epoch=on_epoch)
 
 
-def fit_bank(bank,ink,rng):
+def fit_bank(bank,ink,rng,*,epochs=6,on_epoch=None):
     net = Retriever(bank[0][0].shape[1])
     params = sum(p.numel() for p in net.parameters())
     assert params>=300000
     opt = torch.optim.AdamW(net.parameters(),lr=.00045,weight_decay=.02)
     losses = []
-    for epoch in range(6):
+    for epoch in range(epochs):
         total = count = 0
         for e in rng.permutation(len(bank)):
             q,g,missed,hard = bank[e]
@@ -86,6 +86,8 @@ def fit_bank(bank,ink,rng):
                 total += loss.item()*len(batch)
                 count += len(batch)
         losses.append(total/count)
+        if on_epoch is not None:
+            on_epoch(epoch+1,net,losses[-1])
     print('parameters',params,'epoch losses',losses,flush=True)
     return net.eval(),losses
 
