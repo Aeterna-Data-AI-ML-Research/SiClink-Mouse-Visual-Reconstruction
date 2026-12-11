@@ -1,0 +1,556 @@
+{
+  "ALLOW_KAGGLE_SUBMIT": false,
+  "folds": {
+    "0": {
+      "mice1": {
+        "uncertain_max_p": 0.047618746757507324,
+        "threshold": "inf",
+        "budget_probe_cutoff": -0.6460838913917542,
+        "inner": {
+          "inf": {
+            "rows": 0,
+            "mean_utility_delta": 0.0
+          },
+          "3.0": {
+            "rows": 0,
+            "mean_utility_delta": 0.0
+          },
+          "2.0": {
+            "rows": 0,
+            "mean_utility_delta": 0.0
+          },
+          "1.0": {
+            "rows": 5,
+            "mean_utility_delta": 0.0
+          },
+          "0.5": {
+            "rows": 16,
+            "mean_utility_delta": -0.0028778400737792253
+          },
+          "0.0": {
+            "rows": 63,
+            "mean_utility_delta": -8.093577343970537e-05
+          }
+        },
+        "heldout": {
+          "rows": 7224,
+          "uncertain_rows": 3782,
+          "exp70_misses": 2843,
+          "stroke_recovers": 413,
+          "arms": {
+            "learned": {
+              "promoted": 0,
+              "gained_hits": 0,
+              "lost_hits": 0,
+              "recall100_pct": {
+                "control": 60.64507198228129,
+                "candidate": 60.64507198228129,
+                "delta_mean": 0.0,
+                "z": 0.0,
+                "se_boot": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ],
+                "n": 2408,
+                "n_boot": 2000
+              },
+              "exact_ocf": {
+                "control": 24.37999725341797,
+                "candidate": 24.37999725341797,
+                "delta_mean": 0.0,
+                "z": 0.0,
+                "se_boot": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ],
+                "n": 2408,
+                "n_boot": 2000
+              }
+            },
+            "budget_probe": {
+              "promoted": 73,
+              "gained_hits": 0,
+              "lost_hits": 0,
+              "recall100_pct": {
+                "control": 60.64507198228129,
+                "candidate": 60.64507198228129,
+                "delta_mean": 0.0,
+                "z": 0.0,
+                "se_boot": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ],
+                "n": 2408,
+                "n_boot": 2000
+              },
+              "exact_ocf": {
+                "control": 24.37999725341797,
+                "candidate": 24.38503646850586,
+                "delta_mean": 0.005040430943435213,
+                "z": 0.4930148790167586,
+                "se_boot": 0.010223689300184139,
+                "ci95": [
+                  -0.013009826576590933,
+                  0.02628954727190277
+                ],
+                "n": 2408,
+                "n_boot": 2000
+              }
+            }
+          }
+        }
+      },
+      "mice2": {
+        "uncertain_max_p": 0.027281876653432846,
+        "threshold": "1.0",
+        "budget_probe_cutoff": -0.38730213046073914,
+        "inner": {
+          "inf": {
+            "rows": 0,
+            "mean_utility_delta": 0.0
+          },
+          "3.0": {
+            "rows": 0,
+            "mean_utility_delta": 0.0
+          },
+          "2.0": {
+            "rows": 0,
+            "mean_utility_delta": 0.0
+          },
+          "1.0": {
+            "rows": 6,
+            "mean_utility_delta": 3.0059511118452065e-05
+          },
+          "0.5": {
+            "rows": 33,
+            "mean_utility_delta": -0.0001515892072347924
+          },
+          "0.0": {
+            "rows": 108,
+            "mean_utility_delta": -0.010238162241876125
+          }
+        },
+        "heldout": {
+          "rows": 7224,
+          "uncertain_rows": 4073,
+          "exp70_misses": 3820,
+          "stroke_recovers": 479,
+          "arms": {
+            "learned": {
+              "promoted": 1,
+              "gained_hits": 0,
+              "lost_hits": 0,
+              "recall100_pct": {
+                "control": 47.120708748615726,
+                "candidate": 47.120708748615726,
+                "delta_mean": 0.0,
+                "z": 0.0,
+                "se_boot": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ],
+                "n": 2408,
+                "n_boot": 2000
+              },
+              "exact_ocf": {
+                "control": 20.659271240234375,
+                "candidate": 20.659700393676758,
+                "delta_mean": 0.00042880175517643015,
+                "z": 1.0160985493528716,
+                "se_boot": 0.0004220080379501807,
+                "ci95": [
+                  0.0,
+                  0.0012864052655292904
+                ],
+                "n": 2408,
+                "n_boot": 2000
+              }
+            },
+            "budget_probe": {
+              "promoted": 59,
+              "gained_hits": 0,
+              "lost_hits": 0,
+              "recall100_pct": {
+                "control": 47.120708748615726,
+                "candidate": 47.120708748615726,
+                "delta_mean": 0.0,
+                "z": 0.0,
+                "se_boot": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ],
+                "n": 2408,
+                "n_boot": 2000
+              },
+              "exact_ocf": {
+                "control": 20.659271240234375,
+                "candidate": 20.665681838989258,
+                "delta_mean": 0.00641212392090959,
+                "z": 1.0474398821953272,
+                "se_boot": 0.006121710687080611,
+                "ci95": [
+                  -0.005398001385685613,
+                  0.018771953093649138
+                ],
+                "n": 2408,
+                "n_boot": 2000
+              }
+            }
+          }
+        }
+      },
+      "pooled": {
+        "rows": 14448,
+        "uncertain_rows": 7855,
+        "exp70_misses": 6663,
+        "stroke_recovers": 892,
+        "arms": {
+          "learned": {
+            "promoted": 1,
+            "gained_hits": 0,
+            "lost_hits": 0,
+            "recall100_pct": {
+              "control": 53.8828903654485,
+              "candidate": 53.8828903654485,
+              "delta_mean": 0.0,
+              "z": 0.0,
+              "se_boot": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "n": 2408,
+              "n_boot": 2000
+            },
+            "exact_ocf": {
+              "control": 22.519634246826172,
+              "candidate": 22.519847869873047,
+              "delta_mean": 0.00021440087758821508,
+              "z": 1.0160985493528716,
+              "se_boot": 0.00021100401897509034,
+              "ci95": [
+                0.0,
+                0.0006432026327646452
+              ],
+              "n": 2408,
+              "n_boot": 2000
+            }
+          },
+          "budget_probe": {
+            "promoted": 132,
+            "gained_hits": 0,
+            "lost_hits": 0,
+            "recall100_pct": {
+              "control": 53.8828903654485,
+              "candidate": 53.8828903654485,
+              "delta_mean": 0.0,
+              "z": 0.0,
+              "se_boot": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "n": 2408,
+              "n_boot": 2000
+            },
+            "exact_ocf": {
+              "control": 22.519634246826172,
+              "candidate": 22.525358200073242,
+              "delta_mean": 0.005726282382724293,
+              "z": 0.943979856081833,
+              "se_boot": 0.00606610654436241,
+              "ci95": [
+                -0.00600389382767915,
+                0.018024211042743182
+              ],
+              "n": 2408,
+              "n_boot": 2000
+            }
+          }
+        }
+      }
+    },
+    "1": {
+      "mice1": {
+        "uncertain_max_p": 0.048184484243392944,
+        "threshold": "0.5",
+        "budget_probe_cutoff": -0.33961227536201477,
+        "inner": {
+          "inf": {
+            "rows": 0,
+            "mean_utility_delta": 0.0
+          },
+          "3.0": {
+            "rows": 0,
+            "mean_utility_delta": 0.0
+          },
+          "2.0": {
+            "rows": 0,
+            "mean_utility_delta": 0.0
+          },
+          "1.0": {
+            "rows": 33,
+            "mean_utility_delta": 0.0023672194220125675
+          },
+          "0.5": {
+            "rows": 66,
+            "mean_utility_delta": 0.0026770997792482376
+          },
+          "0.0": {
+            "rows": 136,
+            "mean_utility_delta": -0.0003899523871950805
+          }
+        },
+        "heldout": {
+          "rows": 7224,
+          "uncertain_rows": 3767,
+          "exp70_misses": 2718,
+          "stroke_recovers": 413,
+          "arms": {
+            "learned": {
+              "promoted": 25,
+              "gained_hits": 0,
+              "lost_hits": 0,
+              "recall100_pct": {
+                "control": 62.37541528239203,
+                "candidate": 62.37541528239203,
+                "delta_mean": 0.0,
+                "z": 0.0,
+                "se_boot": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ],
+                "n": 2408,
+                "n_boot": 2000
+              },
+              "exact_ocf": {
+                "control": 24.953611373901367,
+                "candidate": 24.960220336914062,
+                "delta_mean": 0.006608915883441304,
+                "z": 1.4908084347809845,
+                "se_boot": 0.004433108727622825,
+                "ci95": [
+                  -0.00039325567376970053,
+                  0.016283198834653678
+                ],
+                "n": 2408,
+                "n_boot": 2000
+              }
+            },
+            "budget_probe": {
+              "promoted": 83,
+              "gained_hits": 0,
+              "lost_hits": 0,
+              "recall100_pct": {
+                "control": 62.37541528239203,
+                "candidate": 62.37541528239203,
+                "delta_mean": 0.0,
+                "z": 0.0,
+                "se_boot": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ],
+                "n": 2408,
+                "n_boot": 2000
+              },
+              "exact_ocf": {
+                "control": 24.953611373901367,
+                "candidate": 24.957191467285156,
+                "delta_mean": 0.003576808593597919,
+                "z": 0.44193075494163725,
+                "se_boot": 0.008093595101952756,
+                "ci95": [
+                  -0.01248536011903389,
+                  0.019632624758042366
+                ],
+                "n": 2408,
+                "n_boot": 2000
+              }
+            }
+          }
+        }
+      },
+      "mice2": {
+        "uncertain_max_p": 0.026990335434675217,
+        "threshold": "0.5",
+        "budget_probe_cutoff": -0.003322005271911621,
+        "inner": {
+          "inf": {
+            "rows": 0,
+            "mean_utility_delta": 0.0
+          },
+          "3.0": {
+            "rows": 0,
+            "mean_utility_delta": 0.0
+          },
+          "2.0": {
+            "rows": 6,
+            "mean_utility_delta": 0.0
+          },
+          "1.0": {
+            "rows": 37,
+            "mean_utility_delta": -5.895555659662932e-05
+          },
+          "0.5": {
+            "rows": 99,
+            "mean_utility_delta": 0.0034843541216105223
+          },
+          "0.0": {
+            "rows": 217,
+            "mean_utility_delta": -0.013343348167836666
+          }
+        },
+        "heldout": {
+          "rows": 7224,
+          "uncertain_rows": 4076,
+          "exp70_misses": 4032,
+          "stroke_recovers": 509,
+          "arms": {
+            "learned": {
+              "promoted": 28,
+              "gained_hits": 0,
+              "lost_hits": 0,
+              "recall100_pct": {
+                "control": 44.18604651162791,
+                "candidate": 44.18604651162791,
+                "delta_mean": 0.0,
+                "z": 0.0,
+                "se_boot": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ],
+                "n": 2408,
+                "n_boot": 2000
+              },
+              "exact_ocf": {
+                "control": 20.30817413330078,
+                "candidate": 20.311790466308594,
+                "delta_mean": 0.003618717985691818,
+                "z": 1.0976281569338124,
+                "se_boot": 0.0032968523655593765,
+                "ci95": [
+                  -0.0018577173896802224,
+                  0.010875613299319116
+                ],
+                "n": 2408,
+                "n_boot": 2000
+              }
+            },
+            "budget_probe": {
+              "promoted": 77,
+              "gained_hits": 1,
+              "lost_hits": 0,
+              "recall100_pct": {
+                "control": 44.18604651162791,
+                "candidate": 44.19988925802879,
+                "delta_mean": 0.013842746400885937,
+                "z": 0.9794111459273561,
+                "se_boot": 0.014133743993467547,
+                "ci95": [
+                  0.0,
+                  0.04152823920265781
+                ],
+                "n": 2408,
+                "n_boot": 2000
+              },
+              "exact_ocf": {
+                "control": 20.30817413330078,
+                "candidate": 20.323453903198242,
+                "delta_mean": 0.015278826520292466,
+                "z": 1.4684053943490925,
+                "se_boot": 0.010405046575755184,
+                "ci95": [
+                  -0.003000158853705143,
+                  0.03671985629983118
+                ],
+                "n": 2408,
+                "n_boot": 2000
+              }
+            }
+          }
+        }
+      },
+      "pooled": {
+        "rows": 14448,
+        "uncertain_rows": 7843,
+        "exp70_misses": 6750,
+        "stroke_recovers": 922,
+        "arms": {
+          "learned": {
+            "promoted": 53,
+            "gained_hits": 0,
+            "lost_hits": 0,
+            "recall100_pct": {
+              "control": 53.28073089700997,
+              "candidate": 53.28073089700997,
+              "delta_mean": 0.0,
+              "z": 0.0,
+              "se_boot": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "n": 2408,
+              "n_boot": 2000
+            },
+            "exact_ocf": {
+              "control": 22.630891799926758,
+              "candidate": 22.636005401611328,
+              "delta_mean": 0.005113816736544485,
+              "z": 1.8610547107601352,
+              "se_boot": 0.0027478056969404093,
+              "ci95": [
+                0.00012926314756323728,
+                0.011075415712258342
+              ],
+              "n": 2408,
+              "n_boot": 2000
+            }
+          },
+          "budget_probe": {
+            "promoted": 160,
+            "gained_hits": 1,
+            "lost_hits": 0,
+            "recall100_pct": {
+              "control": 53.28073089700997,
+              "candidate": 53.28765227021041,
+              "delta_mean": 0.00692137320044297,
+              "z": 0.9794111459273562,
+              "se_boot": 0.007066871996733774,
+              "ci95": [
+                0.0,
+                0.020764119601328908
+              ],
+              "n": 2408,
+              "n_boot": 2000
+            },
+            "exact_ocf": {
+              "control": 22.630891799926758,
+              "candidate": 22.640321731567383,
+              "delta_mean": 0.009427813200459528,
+              "z": 1.419017822171904,
+              "se_boot": 0.006643900487472112,
+              "ci95": [
+                -0.002843704750371534,
+                0.023048335492016864
+              ],
+              "n": 2408,
+              "n_boot": 2000
+            }
+          }
+        }
+      }
+    }
+  },
+  "seed": 20703,
+  "protocol": "Use only repeats 1\u20133 to fit the gate. Inner exp70 uses the held-repeat retrievers and its original nine-feature ranker cross-fitted by query glyph within each held repeat. One proposal per query, in the uniform stroke-map top 100 and outside exp70 top 100, ranked by stroke probability times exp70 probability to the .25 power. Ridge predicts paired glyph-pair utility change. Uncertainty cap is the training median of exp70's max posterior. Select promotion cutoff on rotating inner estimated OCF, with abstention eligible. The budget probe uses the upper 2% inner uncertainty-eligible margin quantile and is diagnostic. Held-out repeat 4 uses frozen shipped exp70 and the uniform stroke model. Accepted candidates replace the final exp70 glyph and enter rank 1, displacing its 100th glyph. Exact OCF uses the official PNG metric.",
+  "promotion_gate_pass": false
+}

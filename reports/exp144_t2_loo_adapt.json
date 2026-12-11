@@ -1,0 +1,320 @@
+{
+  "ALLOW_KAGGLE_SUBMIT": false,
+  "tag": "TRANSDUCTIVE",
+  "fold": 0,
+  "outer_loaded": false,
+  "tests": {
+    "weighted_ridge_loo": {
+      "max_coefficient_error": 1.27675647831893e-15,
+      "leverage_max": 0.7942508523287555
+    },
+    "row_permutation_max_abs": {
+      "mice1": 0.0,
+      "mice2": 0.0
+    },
+    "eta0_feature_identity": true,
+    "shuffled_init": {
+      "mice1": [
+        {
+          "pre_top1": 0.005813953488372093,
+          "pre_r20": 0.044850498338870434,
+          "pre_r100": 0.15240863787375417,
+          "post_top1": 0.003737541528239203,
+          "unique": 1786,
+          "med_row_std": 52.95055389404297,
+          "utility_f0": 13.486862182617188,
+          "utility_exp43": 13.575430870056152,
+          "pass": false
+        },
+        {
+          "pre_top1": 0.008305647840531562,
+          "pre_r20": 0.05855481727574751,
+          "pre_r100": 0.16985049833887042,
+          "post_top1": 0.0033222591362126247,
+          "unique": 1765,
+          "med_row_std": 59.71643829345703,
+          "utility_f0": 14.010869026184082,
+          "utility_exp43": 14.059382438659668,
+          "pass": false
+        }
+      ],
+      "mice2": [
+        {
+          "pre_top1": 0.01910299003322259,
+          "pre_r20": 0.14867109634551495,
+          "pre_r100": 0.3646179401993355,
+          "post_top1": 0.017857142857142856,
+          "unique": 1702,
+          "med_row_std": 41.46094512939453,
+          "utility_f0": 17.00761604309082,
+          "utility_exp43": 17.08259391784668,
+          "pass": false
+        },
+        {
+          "pre_top1": 0.026578073089700997,
+          "pre_r20": 0.20888704318936877,
+          "pre_r100": 0.4684385382059801,
+          "post_top1": 0.0340531561461794,
+          "unique": 1627,
+          "med_row_std": 51.27119827270508,
+          "utility_f0": 19.488079071044922,
+          "utility_exp43": 19.79991912841797,
+          "pass": false
+        }
+      ]
+    },
+    "shuffled_init_pass": false,
+    "full_T2_1_eta0_output_parity": "not reached after the mandatory inner negative control failed; eta=0 feature-level identity verified"
+  },
+  "anchor_precision": {
+    "mice1": {
+      "0.05": {
+        "n": 120,
+        "precision": 0.16666666666666666,
+        "utility": 30.414220809936523,
+        "minimum_p": 0.4539412260055542
+      },
+      "0.1": {
+        "n": 241,
+        "precision": 0.12863070539419086,
+        "utility": 27.442760467529297,
+        "minimum_p": 0.355941504240036
+      },
+      "0.15": {
+        "n": 361,
+        "precision": 0.09418282548476455,
+        "utility": 24.53917121887207,
+        "minimum_p": 0.2755654752254486
+      },
+      "0.25": {
+        "n": 602,
+        "precision": 0.08803986710963455,
+        "utility": 24.189851760864258,
+        "minimum_p": 0.19381947815418243
+      },
+      "0.4": {
+        "n": 963,
+        "precision": 0.07476635514018691,
+        "utility": 22.840150833129883,
+        "minimum_p": 0.12852105498313904
+      },
+      "1.0": {
+        "n": 2408,
+        "precision": 0.04941860465116279,
+        "utility": 20.38288116455078,
+        "minimum_p": 0.017653824761509895
+      }
+    },
+    "mice2": {
+      "0.05": {
+        "n": 120,
+        "precision": 0.5416666666666666,
+        "utility": 63.3786735534668,
+        "minimum_p": 0.2679775059223175
+      },
+      "0.1": {
+        "n": 241,
+        "precision": 0.44398340248962653,
+        "utility": 55.70106506347656,
+        "minimum_p": 0.171527698636055
+      },
+      "0.15": {
+        "n": 361,
+        "precision": 0.3878116343490305,
+        "utility": 51.18977355957031,
+        "minimum_p": 0.12826964259147644
+      },
+      "0.25": {
+        "n": 602,
+        "precision": 0.3289036544850498,
+        "utility": 46.463748931884766,
+        "minimum_p": 0.09321533143520355
+      },
+      "0.4": {
+        "n": 963,
+        "precision": 0.2731048805815161,
+        "utility": 41.791934967041016,
+        "minimum_p": 0.05544561147689819
+      },
+      "1.0": {
+        "n": 2408,
+        "precision": 0.16611295681063123,
+        "utility": 32.207340240478516,
+        "minimum_p": 0.013122525997459888
+      }
+    }
+  },
+  "status": "KILL_SHUFFLED_INIT",
+  "tune": [
+    {
+      "config": {
+        "fraction": 0.05,
+        "p_min": 0.1,
+        "ridge": 16,
+        "rank": 12,
+        "damping": 0.75,
+        "tau": 0.17
+      },
+      "iterations": 1,
+      "mice": {
+        "mice1": 18.055252075195312,
+        "mice2": 25.79932403564453
+      },
+      "mean": 21.927288055419922
+    },
+    {
+      "config": {
+        "fraction": 0.05,
+        "p_min": 0.1,
+        "ridge": 16,
+        "rank": 12,
+        "damping": 0.75,
+        "tau": 0.17
+      },
+      "iterations": 2,
+      "mice": {
+        "mice1": 17.48668670654297,
+        "mice2": 24.959163665771484
+      },
+      "mean": 21.222925186157227
+    },
+    {
+      "config": {
+        "fraction": 0.1,
+        "p_min": 0.1,
+        "ridge": 32,
+        "rank": 24,
+        "damping": 0.75,
+        "tau": 0.17
+      },
+      "iterations": 1,
+      "mice": {
+        "mice1": 18.304332733154297,
+        "mice2": 27.004302978515625
+      },
+      "mean": 22.65431785583496
+    },
+    {
+      "config": {
+        "fraction": 0.1,
+        "p_min": 0.1,
+        "ridge": 32,
+        "rank": 24,
+        "damping": 0.75,
+        "tau": 0.17
+      },
+      "iterations": 2,
+      "mice": {
+        "mice1": 17.786296844482422,
+        "mice2": 26.612424850463867
+      },
+      "mean": 22.199360847473145
+    },
+    {
+      "config": {
+        "fraction": 0.15,
+        "p_min": 0.1,
+        "ridge": 32,
+        "rank": 12,
+        "damping": 1.0,
+        "tau": 0.22
+      },
+      "iterations": 1,
+      "mice": {
+        "mice1": 16.757816314697266,
+        "mice2": 22.57589340209961
+      },
+      "mean": 19.666854858398438
+    },
+    {
+      "config": {
+        "fraction": 0.15,
+        "p_min": 0.1,
+        "ridge": 32,
+        "rank": 12,
+        "damping": 1.0,
+        "tau": 0.22
+      },
+      "iterations": 2,
+      "mice": {
+        "mice1": 14.516617774963379,
+        "mice2": 19.44951057434082
+      },
+      "mean": 16.9830641746521
+    },
+    {
+      "config": {
+        "fraction": 0.1,
+        "p_min": 0.15,
+        "ridge": 64,
+        "rank": 12,
+        "damping": 1.0,
+        "tau": 0.17
+      },
+      "iterations": 1,
+      "mice": {
+        "mice1": 17.16839027404785,
+        "mice2": 24.510845184326172
+      },
+      "mean": 20.83961772918701
+    },
+    {
+      "config": {
+        "fraction": 0.1,
+        "p_min": 0.15,
+        "ridge": 64,
+        "rank": 12,
+        "damping": 1.0,
+        "tau": 0.17
+      },
+      "iterations": 2,
+      "mice": {
+        "mice1": 15.48318099975586,
+        "mice2": 22.366249084472656
+      },
+      "mean": 18.924715042114258
+    }
+  ],
+  "protocol": "Frozen inner T2_1 initializer (EXP121 cache v2); no EXP122B term included in the candidate. Standalone hooked_view + score_time_gamma. Diagonal weighted ridge with exact LOO anchor statistics; rank-limited regularized cross-unit residual in a source-only basis with Sherman-Morrison deletion. Reliability from per-unit weighted anchor correlation, with each anchor's statistics excluded for its query. Corrections use the actual latency-aligned counts and temporal basis.",
+  "anchor_gate_pass": true,
+  "wall_s": 56.881892709000006,
+  "inner_lock": {
+    "config": {
+      "fraction": 0.1,
+      "p_min": 0.1,
+      "ridge": 32,
+      "rank": 24,
+      "damping": 0.75,
+      "tau": 0.17
+    },
+    "iterations": 1,
+    "mice": {
+      "mice1": 18.304332733154297,
+      "mice2": 27.004302978515625
+    },
+    "mean": 22.65431785583496
+  },
+  "inner_base": {
+    "mice1": {
+      "pre_top1": 0.03446843853820598,
+      "pre_r20": 0.2217607973421927,
+      "pre_r100": 0.510797342192691,
+      "post_top1": 0.04941860465116279,
+      "unique": 1719,
+      "med_row_std": 57.800537109375,
+      "utility_f0": 20.831130981445312,
+      "utility_exp43": 20.963970184326172
+    },
+    "mice2": {
+      "pre_top1": 0.05024916943521595,
+      "pre_r20": 0.36212624584717606,
+      "pre_r100": 0.71843853820598,
+      "post_top1": 0.16611295681063123,
+      "unique": 1505,
+      "med_row_std": 53.90068054199219,
+      "utility_f0": 32.849674224853516,
+      "utility_exp43": 32.90966796875
+    }
+  },
+  "exact_png_gate": "not reached"
+}

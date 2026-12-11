@@ -1,0 +1,189 @@
+{
+  "ALLOW_KAGGLE_SUBMIT": false,
+  "outer_read": false,
+  "status": "complete",
+  "mouse": "mice2",
+  "anchors": 482,
+  "protocol": "Same pseudo-anchor affine count candidate and original effective timing as the ungated run. Gate operates on the decoded image: choose the predecoded count blend only for eligible queries and the original T2_1 image for every other query. Cutoffs from one s3 glyph half are frozen on the other. Quantile grid, blend weights and abstain were prespecified. Nearby anchor quality combines earlier Sinkhorn confidence with the worse of the two repeat-half source-template ranks. Exclude any anchor's own quality from its neighborhood. No target labels are used to compute anchor support. Confidence-only and shuffled-reliability are diagnostics.",
+  "ungated": {
+    "0.0": {
+      "base": 32.99030723563857,
+      "exact_ocf": 32.99030723563857,
+      "delta_mean": 0.0,
+      "z": 0.0,
+      "se_boot": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "n": 2408,
+      "n_boot": 2000
+    },
+    "0.05": {
+      "base": 32.99030723563857,
+      "exact_ocf": 33.00107049288544,
+      "delta_mean": 0.010763257246872911,
+      "z": 0.10929160006150267,
+      "se_boot": 0.0984820172896728,
+      "ci95": [
+        -0.18438695130554147,
+        0.2072129059323044
+      ],
+      "n": 2408,
+      "n_boot": 2000
+    },
+    "0.1": {
+      "base": 32.99030723563857,
+      "exact_ocf": 32.93461105811635,
+      "delta_mean": -0.05569617752220939,
+      "z": -0.45378854446882805,
+      "se_boot": 0.122735970753522,
+      "ci95": [
+        -0.3038949300383412,
+        0.18548595281534377
+      ],
+      "n": 2408,
+      "n_boot": 2000
+    },
+    "0.2": {
+      "base": 32.99030723563857,
+      "exact_ocf": 33.042615302377364,
+      "delta_mean": 0.052308066738800355,
+      "z": 0.31559033504047634,
+      "se_boot": 0.165746732174455,
+      "ci95": [
+        -0.2713273829944506,
+        0.37264445970125654
+      ],
+      "n": 2408,
+      "n_boot": 2000
+    }
+  },
+  "gate": {
+    "confidence_and_reliability": {
+      "base": 32.99030723563857,
+      "exact_ocf": 32.95095629470293,
+      "delta_mean": -0.03935094093563549,
+      "z": -1.1038038714240264,
+      "se_boot": 0.035650301610981414,
+      "ci95": [
+        -0.1263003880003362,
+        0.005833099846824063
+      ],
+      "n": 2408,
+      "n_boot": 2000,
+      "settings": [
+        {
+          "weight": 0.05,
+          "held_half": 0,
+          "uncertainty_quantile": 0.5,
+          "support_quantile": 0.75,
+          "max_p_cutoff": 0.09173399209976196,
+          "min_support_cutoff": 0.42885104516989786,
+          "tune_delta": 0.003856135365178815,
+          "routed_rows": 63,
+          "heldout_delta": 0.0068372690004367765
+        },
+        {
+          "weight": 0.1,
+          "held_half": 1,
+          "uncertainty_quantile": 0.25,
+          "support_quantile": 0.5,
+          "max_p_cutoff": 0.05239047855138779,
+          "min_support_cutoff": 0.3841631328711577,
+          "tune_delta": 0.00896593027336653,
+          "routed_rows": 63,
+          "heldout_delta": -0.08553915245588435
+        }
+      ],
+      "n_routed": 126,
+      "changed": 4
+    },
+    "confidence_only": {
+      "base": 32.99030723563857,
+      "exact_ocf": 32.99030723563857,
+      "delta_mean": 0.0,
+      "z": 0.0,
+      "se_boot": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "n": 2408,
+      "n_boot": 2000,
+      "settings": [
+        {
+          "weight": 0.0,
+          "held_half": 0,
+          "uncertainty_quantile": 0.0,
+          "support_quantile": 0.0,
+          "max_p_cutoff": 0.013122525997459888,
+          "min_support_cutoff": null,
+          "tune_delta": 0.0,
+          "routed_rows": 0,
+          "heldout_delta": 0.0
+        },
+        {
+          "weight": 0.0,
+          "held_half": 1,
+          "uncertainty_quantile": 0.0,
+          "support_quantile": 0.0,
+          "max_p_cutoff": 0.01617386005818844,
+          "min_support_cutoff": null,
+          "tune_delta": 0.0,
+          "routed_rows": 0,
+          "heldout_delta": 0.0
+        }
+      ],
+      "n_routed": 0,
+      "changed": 0
+    },
+    "shuffled_reliability": {
+      "base": 32.99030723563857,
+      "exact_ocf": 32.95055372136772,
+      "delta_mean": -0.039753514270845836,
+      "z": -1.1418040432902399,
+      "se_boot": 0.03481640698721954,
+      "ci95": [
+        -0.11507121554244792,
+        0.001625053906361526
+      ],
+      "n": 2408,
+      "n_boot": 2000,
+      "settings": [
+        {
+          "weight": 0.0,
+          "held_half": 0,
+          "uncertainty_quantile": 0.0,
+          "support_quantile": 0.0,
+          "max_p_cutoff": 0.013122525997459888,
+          "min_support_cutoff": 0.2719946855511746,
+          "tune_delta": 0.0,
+          "routed_rows": 0,
+          "heldout_delta": 0.0
+        },
+        {
+          "weight": 0.1,
+          "held_half": 1,
+          "uncertainty_quantile": 0.5,
+          "support_quantile": 0.75,
+          "max_p_cutoff": 0.08283164352178574,
+          "min_support_cutoff": 0.4228371267189297,
+          "tune_delta": 0.017345500546832416,
+          "routed_rows": 151,
+          "heldout_delta": -0.07950703012586828
+        }
+      ],
+      "n_routed": 151,
+      "changed": 6
+    }
+  },
+  "anchor_quality_diagnostic": {
+    "all_precision": 0.35269709543568467,
+    "top_quality_quartile_precision": 0.5206611570247934,
+    "top_quality_n": 121,
+    "median_worst_half_rank_pct": 86.37307852098047
+  },
+  "rows": 2408,
+  "wall_s": 28.132074125
+}
