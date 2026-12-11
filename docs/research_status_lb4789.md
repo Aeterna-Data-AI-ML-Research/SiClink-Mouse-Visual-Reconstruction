@@ -118,6 +118,17 @@ Shipped package lineage: **EXP121** (`exp100_safe` T1 + T2_1+EXP122B T2 + exp70 
 | exp192 T2 window-shift TTA (TRANSDUCTIVE) | average EXP182 log-posteriors over test-day window shifts −2..+2 bins | **PASS** | 5-shift f0 +0.64 (z 3.03), f1 +0.12; pooled +0.375; inner-selected pooled +0.378, z 2.74; package `submissions/exp192_t2_window_tta` (852 T2 images changed) |
 | exp193 T2 blend EXP182/EXP184 | log-posterior blend w∈{.25,.5,.75}; PL union | **NEAR MISS** | w .5 pooled +0.16, z 1.49; top-1 agreement 81–86%; union −0.12 |
 | exp194 blend50 + window TTA | stacking test | **≈ EXP192** | +0.39 (z 2.54) vs EXP192 +0.375 (z 2.52); EXP192 stays the candidate |
+| exp195 window TTA on T1/T2/T3 | T3 shifts/width through exp69+70; T2 wider grid on EXP192; T1 shifts on JointTwinV4 | **KILL / post-hoc lead** | T3 all |Δ|<0.07; T1 outer −0.11; T2 grid15 +0.18 z 1.91 (post hoc) |
+| exp196 T2 grid15 pre-registered confirm | f2 (session2) / f3 (session1) held out, no selection | **FAIL** | +0.009 / +0.083, pooled z 0.58; EXP192 vs EXP182 on f2/f3 +0.30 (independent support) |
+| exp197 T2 learned top-K identity reranker | LightGBM over 26 view/shift/agreement features, top-50 | **KILL** | pooled −0.06 to −0.33; raises exact hits, loses MBR partial credit |
+| exp199 T3 reranker v2 | EXP186–188 terms as ranker features | **KILL** | −0.40 / −0.56 (z ≤ −3.3) |
+| exp200 T3 stroke gate (M spec) | learned gate promoting stroke-retriever glyphs outside exp70 top-100 (EXP188 and stroke-map MLP) | **FAIL** | gate ~never fires; ceiling 4–5 % rows |
+| exp201 T2 OCF-target reranker | regress realised OCF, fuse with E | **FAIL** | pooled −0.15 (z −1.50) |
+| exp198 T2 metric-net seed ensemble | 7 / 15 seeds through EXP192 | **FAIL** | s7 +0.13 (z 1.18), s15 −0.13 |
+| exp202 carry-over / next window (host note) | needs presentation order | **NOT BUILDABLE** | per-trial-relative times only; rows shuffled vs presentation |
+| exp203 RF-coverage weighted glyph kernel | per-mouse ridge-R² map, floor .25/.5 | **FAIL** | outer −0.16 / −0.02 |
+| exp204 acuity-matched blurred kernel | σ 1/2/3 | **FAIL** | outer −0.19 / −0.31 / −0.37 |
+| exp205 T2 metric nets retrained on new views | 300 nets, blur / RF / both | **FAIL** | −0.17 / 0.00 / −0.12; ~0.1 OCF per-cell float noise in self-train pipeline |
 | exp167 T3 5-seed Retriever ensemble | mean of 5 seeds' `other` posteriors → unchanged exp70 rescore → per-row MBR | **KILL (both folds)** | f0 +0.050 (z 0.96), f1 −0.096 (z −1.68); seed-0 == exp70 asserted; `runs/exp167_t3_seed_ensemble/CLOSURE.md` |
 | exp170 T2 day-shift tax (diagnostic, fold 0) | single-trial query; same-day vs cross-day templates; one fixed diag-Gauss identifier | **DIAGNOSTIC** | mice1 no tax at matched 3 trials (top-20 5.9 vs 5.9–7.1 %); mice2 large ranking tax (3.2 → 1.0–1.4 %), per-day centring recovers it (→ 6.7 %); exact-OCF gaps small at this weak operating point (pooled −0.04/−0.22 n.s.); `runs/exp170_t2_dayshift_tax/CLOSURE.md` |
 | exp170b T2 day-shift tax, multi-rep queries (f0+f1) | 2-rep same vs cross; 4-rep (test format) cross raw vs per-day centred | **DIAGNOSTIC** | no same-day advantage at matched trials (+0.14 f0 / −0.28 f1); mice2 tax is session4-specific (f1 none); per-day centring +0.76 (z 3.6) f0 / +0.35 (z 2.2) f1 at Q4 — but T2_1+EXP122B already centre/scale every term per day, so EXP171 has nothing to add (not run); `runs/exp170b_t2_dayshift_tax_multirep/CLOSURE.md` |
