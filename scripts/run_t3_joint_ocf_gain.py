@@ -118,7 +118,7 @@ def recall100(ship, data, residual, mix):
     return stroke.hit100(rank)
 
 
-def calibrate(ctx, mouse, rotations, folder, memo):
+def calibrate(ctx, mouse, rotations, folder, memo, fit_model=fit):
     deltas = []
     for hold, tested in enumerate(rotations):
         model = None
@@ -130,7 +130,7 @@ def calibrate(ctx, mouse, rotations, folder, memo):
                     daily.append(z["delta"])
                 continue
             if model is None:
-                model = fit([p for j, rotation in enumerate(rotations) if j != hold for p in rotation])
+                model = fit_model([p for j, rotation in enumerate(rotations) if j != hold for p in rotation])
             with np.load(source) as z:
                 data = {k: z[k] for k in ("baseline", "index", "valid", "features")}
             residual = residual_scores(model, data)
