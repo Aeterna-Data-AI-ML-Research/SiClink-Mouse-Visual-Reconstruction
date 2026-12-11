@@ -68,3 +68,31 @@ inner held-out repeats, compare recall and exact OCF on both full folds".
 
 **Artifacts:** `runs/exp200_t3_stroke_gate/REPORT.json`, `run.log`. Candidate cells are in
 `runs/exp199_t3_reranker_v2/cells/f{0,1}/*_g200.npz`, which is gitignored.
+
+## Rerun with the stroke-map MLP retriever (`scripts/run_t3_stroke_map.py`), top 50 outside exp70's top 100
+
+* **Retriever.** The run uses the spike-to-stroke-map MLP: one network per fold and mouse, trained on all 3 sessions
+  × repeats 1–3, so repeat 4 is held out. Its saved checkpoints are in `runs/t3_stroke_map/`. Its posterior is the
+  cosine retrieval over the 2,408 glyphs.
+* This retriever is the likelier reading of "stroke-map retriever". Its own report: it recovers 13–15% of the truths
+  outside exp70's top 100 (top-100 recall 27–37%), against ~4% for EXP188.
+* **Candidates.** Its top 50 per row that are not in exp70's top 100 (`G_SRC=smap M200=50`, files `*_gmap50.npz`).
+* **Features and protocol.** Same as above; the EXP188 z replaces the EXP187 z in the feature list.
+* **Outputs.** `runs/exp200_t3_stroke_gate/gmap50/REPORT.json` and `runs/exp200_t3_stroke_gate/smap.log`.
+
+| | f0 mice1 | f0 mice2 | f1 mice1 | f1 mice2 |
+|---|---:|---:|---:|---:|
+| Ceiling: truth in stroke-map top 50 outside exp70's top 100 | 4.21% | 5.22% | 4.43% | 5.23% |
+| exp70 top-100 recall → after gate_insert | 60.63 → 60.63% | 47.12 → 47.12% | 62.38 → 62.42% | 44.16 → 44.17% |
+| gate_alone Δ OCF (rows changed) | 0.000 (0) | 0.000 (0) | 0.000 (0) | 0.000 (0) |
+| gate_insert Δ OCF (rows changed) | +0.002 (2) | −0.000 (1) | −0.010 (2) | −0.000 (1) |
+| exact-hit rate (ctrl → gate_insert) | 5.80 → 5.80% | 2.28 → 2.28% | 6.40 → 6.38% | 2.17 → 2.17% |
+
+* **Pooled:** gate_insert +0.001 (z 0.88) on f0 and −0.005 (z −1.10) on f1; gate_alone is 0. **FAIL on both folds.**
+* **The ceiling doubles to ~4–5% of rows, but within the pool the truth is still ~1 in 1,000 candidates.**
+  That is ~5% of rows × 1 hit ÷ 50 candidates. The gate's best probability stays below every inner-chosen
+  threshold of 0.2–0.5.
+* **Even an oracle that inserts all 50 promoted glyphs** would raise top-100 recall by at most 4–5 points and would
+  leave the MBR decode almost unchanged. Those glyphs would enter a 150-candidate pool with low posterior mass.
+* The stroke-map retriever is a better recall source than EXP188, but promoting it needs a signal that ranks the
+  truth near the top among its out-of-shortlist candidates, and neither retriever provides one.

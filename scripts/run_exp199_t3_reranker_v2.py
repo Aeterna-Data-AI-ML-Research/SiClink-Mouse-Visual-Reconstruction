@@ -36,7 +36,9 @@ VIEWS = ["rev", "base", "ret", "t186", "t187", "t188"]
 FEATS = (["e", "e_gap", "e_rank"] + [f"{v}_{s}" for v in VIEWS for s in ("z", "rank")] + ["rev_log", "base_log", "ret_log"]
          + ["agree_top1", "agree_top5", "colmass", "hub", "sim_topk", "ink", "margin_top1"])
 OUT_NAME = "exp199_t3_reranker_v2"
-M200 = 20
+G_SRC = os.environ.get("G_SRC", "t188")          # t188 (EXP188 stroke LL) or smap (run_t3_stroke_map MLP)
+M200 = int(os.environ.get("M200", "20"))
+G_SUF = "_g200" if G_SRC == "t188" else f"_gmap{M200}"
 FEATS200 = ["s_z", "s_rank", "s_gap", "rev_top1p", "rev_entropy", "rev_z", "rev_rank", "base_z", "ret_z", "ret_rank",
             "t186_z", "t187_z", "u_top5_mean", "u_top5_max", "ink", "hub"]
 MICE = ("mice1", "mice2")
@@ -79,6 +81,14 @@ def extract():
         net, _ = train_model(train, ctx["kernel"], ctx["ink"], shipped_seed(FOLD, mouse))
         bl = block_inputs(ctx, raw, train)
         terms = {"t186": t186.term_fn(ctx, mouse), "t187": t187.term_fn(ctx, mouse), "t188": t188.term_fn(ctx, mouse)}
+        if G_SRC == "smap":
+            import scripts.run_t3_stroke_map as sm
+            maps = t188.components(ctx["pix"][ids]).astype(np.float32)
+            smi, smq = sm.spike_inputs(*mouse_raw(ctx, mouse)[::-1])
+            snet = sm.StrokeMap(smi[0].shape[-1])
+            snet.load_state_dict(torch.load(sm.OUT / f"model_f{FOLD}_{mouse}.pt", map_location="cpu", weights_only=True)["model"])
+            snet.eval()
+            terms["smap"] = [np.log(np.maximum(sm.stroke_posterior(snet, smq[j], j, maps), 1e-30)) for j in range(3)]
         log(f"f{FOLD} {mouse}: terms ready ({time.time() - t0:.0f}s)")
         preds = []
         for j, (q, g, base) in enumerate(bl):
@@ -91,7 +101,7 @@ def extract():
             cand = np.argsort(-E, 1)[:, :K_MAX]
             e = np.take_along_axis(E, cand, 1)
             V = {"rev": np.log(np.maximum(R, 1e-30)), "base": np.log(np.maximum(base, 1e-30)),
-                 "ret": np.log(np.maximum(ret, 1e-30)), **{k: terms[k][j] for k in ("t186", "t187", "t188")}}
+                 "ret": np.log(np.maximum(ret, 1e-30)), **{k: terms[k][j] for k in terms}}
             F = [e, e - e[:, :1], np.broadcast_to(np.arange(K_MAX, dtype=np.float32), e.shape)]
             for v in VIEWS:
                 F += [np.take_along_axis(rowz(V[v]), cand, 1), rank_of(V[v], cand)]
@@ -112,32 +122,34 @@ def extract():
             # ---- EXP200 gate candidates: stroke (EXP188) top glyphs outside exp70's top 100 (by revised)
             in100 = np.zeros((n, n), bool)
             in100[np.arange(n)[:, None], np.argsort(-R, 1)[:, :100]] = True
-            sorder = np.argsort(-V["t188"], 1)[:, :200]
+            sorder = np.argsort(-V[G_SRC], 1)[:, :100 + M200]
             keep = ~np.take_along_axis(in100, sorder, 1)
             c200 = np.stack([row[k][:M200] for row, k in zip(sorder, keep)])
             assert c200.shape == (n, M200)
-            sz = rowz(V["t188"])
+            sz = rowz(V[G_SRC])
             s_at = np.take_along_axis(sz, c200, 1)
+            assert s_at.shape == (n, M200)
             top5 = np.argsort(-R, 1)[:, :5]
             U5 = Ut[c200[:, :, None], top5[:, None, :]]                            # (n, M, 5)
             Rp = np.maximum(R, 1e-30)
             ent = -(Rp * np.log(Rp)).sum(1, keepdims=True)
-            G2 = [s_at, rank_of(V["t188"], c200), sz.max(1, keepdims=True) - s_at,
+            G2 = [s_at, rank_of(V[G_SRC], c200), sz.max(1, keepdims=True) - s_at,
                   np.broadcast_to(R.max(1, keepdims=True), s_at.shape), np.broadcast_to(ent, s_at.shape),
                   np.take_along_axis(rowz(V["rev"]), c200, 1), rank_of(V["rev"], c200),
                   np.take_along_axis(rowz(V["base"]), c200, 1), np.take_along_axis(rowz(V["ret"]), c200, 1),
                   rank_of(V["ret"], c200), np.take_along_axis(rowz(V["t186"]), c200, 1),
-                  np.take_along_axis(rowz(V["t187"]), c200, 1), U5.mean(-1), U5.max(-1), ink[c200],
+                  np.take_along_axis(rowz(V["t187"]), c200, 1) if G_SRC == "t188" else np.take_along_axis(rowz(V["t188"]), c200, 1), U5.mean(-1), U5.max(-1), ink[c200],
                   np.bincount(c200.ravel(), minlength=n)[c200].astype(np.float32)]
             X200 = np.stack([np.asarray(x, np.float32) for x in G2], -1)
             assert X200.shape == (n, M200, len(FEATS200))
             ceil = float((c200 == truth[:, None]).any(1).mean())
             out100 = float((~in100[truth, truth]).mean())
-            np.savez_compressed(out / f"{mouse}_b{j}_g200.npz", cand=c200.astype(np.int16), X=X200.astype(np.float16),
+            np.savez_compressed(out / f"{mouse}_b{j}{G_SUF}.npz", cand=c200.astype(np.int16), X=X200.astype(np.float16),
                                 feats=np.array(FEATS200))
             log(f"f{FOLD} {mouse} block {j}: EXP200 truth outside exp70 top100 {100 * out100:.1f}%, "
                 f"of all rows caught by stroke top-{M200} outside top100 {100 * ceil:.2f}%")
-            np.savez_compressed(out / f"{mouse}_b{j}.npz", cand=cand.astype(np.int16), X=X.astype(np.float16),
+            if G_SRC == "t188":
+              np.savez_compressed(out / f"{mouse}_b{j}.npz", cand=cand.astype(np.int16), X=X.astype(np.float16),
                                 pred=pred.astype(np.int16), R=R.astype(np.float16), feats=np.array(FEATS))
             log(f"f{FOLD} {mouse} block {j}: hit {100 * rec[1]:.2f}% recall@5 {100 * rec[5]:.1f} @20 {100 * rec[20]:.1f} "
                 f"@50 {100 * rec[50]:.1f}")

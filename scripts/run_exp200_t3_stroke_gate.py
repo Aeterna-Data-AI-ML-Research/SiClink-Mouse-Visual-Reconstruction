@@ -36,7 +36,7 @@ from sklearn.ensemble import HistGradientBoostingClassifier
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from scripts.run_exp199_t3_reranker_v2 import FEATS200, MICE, OUT_NAME, M200  # noqa: E402
+from scripts.run_exp199_t3_reranker_v2 import FEATS200, G_SRC, G_SUF, MICE, OUT_NAME, M200  # noqa: E402
 from scripts.run_exp166_t3_hungarian import EXP70, decode_mbr, fold_context, open_memo, stats  # noqa: E402
 from scripts.exp70_union_reranker import RUNS, eval_ocf_closed_bank  # noqa: E402
 
@@ -44,7 +44,7 @@ THRS = (0.02, 0.05, 0.1, 0.2, 0.3, 0.5)
 WS = (0.25, 0.5, 1.0, 2.0, 4.0)
 HGB = dict(max_iter=200, learning_rate=0.05, max_leaf_nodes=15, min_samples_leaf=40, l2_regularization=1.0,
            early_stopping=False, random_state=200)
-OUT = RUNS / "exp200_t3_stroke_gate"
+OUT = RUNS / "exp200_t3_stroke_gate" / G_SUF.lstrip("_")
 N_WORKERS = int(os.environ.get("N_WORKERS", "4"))
 
 
@@ -54,7 +54,7 @@ def log(msg):
 
 def load(f, m, j):
     d = RUNS / OUT_NAME / "cells" / f"f{f}"
-    with np.load(d / f"{m}_b{j}_g200.npz") as z:
+    with np.load(d / f"{m}_b{j}{G_SUF}.npz") as z:
         assert list(z["feats"]) == FEATS200
         cand, X = z["cand"].astype(np.int64), z["X"].astype(np.float32)
     with np.load(d / f"{m}_b{j}.npz") as z:
@@ -88,6 +88,7 @@ def decodes(model, cell, U, n, params):
             R[rows[:, None], cell["cand"]] = np.maximum(cur, v * p * R.max(1, keepdims=True))
             R /= R.sum(1, keepdims=True)
             pred = decode_mbr(R, U)
+            out[("rec100", arm, v)] = (np.argpartition(-R, 100, 1)[:, :100] == rows[:, None]).any(1)
         out[(arm, v)] = pred
     return out
 
@@ -105,6 +106,7 @@ def run_fold(f):
     ctrl_sc = {k: score(c["pred"]) for k, c in cells.items()}
     final = {arm: {} for arm in ("gate_alone", "gate_insert")}
     chosen = {}
+    rec_new = {}
     for j in range(3):
         tr = [i for i in range(3) if i != j]
         gain = {g: {m: 0.0 for m in MICE} for g in GRID}
@@ -112,6 +114,8 @@ def run_fold(f):
             model = fit([cells[(m, k)] for m in MICE for k in tr if k != i], n)
             for m in MICE:
                 for g, pred in decodes(model, cells[(m, i)], U, n, GRID).items():
+                    if g[0] == "rec100":
+                        continue
                     gain[g][m] += float((score(pred) - ctrl_sc[(m, i)]).mean())
         model = fit([cells[(m, k)] for m in MICE for k in tr], n)
         for arm in final:
@@ -119,7 +123,9 @@ def run_fold(f):
             g = max(opts, key=lambda g: (min(gain[g].values()), sum(gain[g].values())))
             chosen[f"b{j}|{arm}"] = dict(value=g[1], inner_gain=gain[g])
             for m in MICE:
-                final[arm][(m, j)] = decodes(model, cells[(m, j)], U, n, [g])[g]
+                d = decodes(model, cells[(m, j)], U, n, [g])
+                final[arm][(m, j)] = d[g]
+                rec_new[(arm, m, j)] = d.get(("rec100", *g))
         log(f"f{f} session block {j}: chosen " + ", ".join(f"{a} {chosen[f'b{j}|{a}']['value']} (inner "
                                                        f"{ {m: round(v, 3) for m, v in chosen[f'b{j}|{a}']['inner_gain'].items()} })" for a in final))
     res = dict(chosen=chosen, arms={}, ctrl={})
@@ -142,6 +148,8 @@ def run_fold(f):
         res["arms"][arm] = {k: dict(delta=v["candidate"] - v["control"], z=v.get("z"), ocf=v["candidate"]) for k, v in e.items()}
         res["arms"][arm]["hit"] = hit
         res["arms"][arm]["changed"] = changed
+        if arm == "gate_insert":
+            res["arms"][arm]["top100_recall"] = {m: float(np.mean([rec_new[(arm, m, j)].mean() for j in range(3)])) for m in MICE}
         log(f"f{f} {arm}: both {e['both']['candidate'] - e['both']['control']:+.3f} z {e['both'].get('z', 0):.2f} | "
             f"m1 {res['arms'][arm]['mice1']['delta']:+.3f} m2 {res['arms'][arm]['mice2']['delta']:+.3f} | hit {hit} "
             f"(ctrl {[res['ctrl'][m]['top1_recall'] for m in MICE]}) | changed {changed}")
@@ -152,7 +160,7 @@ def run_fold(f):
 def main():
     t0 = time.time()
     OUT.mkdir(parents=True, exist_ok=True)
-    rep = dict(experiment="EXP200_T3_STROKE_GATE", retriever="EXP188 stroke component likelihood", grid=GRID, hgb=HGB,
+    rep = dict(experiment="EXP200_T3_STROKE_GATE", retriever=G_SRC, m_candidates=M200, grid=GRID, hgb=HGB,
                feats=FEATS200, ALLOW_KAGGLE_SUBMIT=False)
     rep["folds"] = {f: run_fold(f) for f in (0, 1)}
     rep["verdict"] = {}
