@@ -134,12 +134,15 @@ def fit_ranker(ctx,mouse,train,maps,folder):
         train_counts.append(dict(sampled_candidates=len(y),positives=int(y.sum())))
         features.append(x)
         labels.append(y)
+    return fit_classifier(np.concatenate(features),np.concatenate(labels)),train_counts
+
+
+def fit_classifier(x, y):
     model=HistGradientBoostingClassifier(
         max_iter=70, max_leaf_nodes=15, learning_rate=.08, min_samples_leaf=120,
         l2_regularization=4, early_stopping=False, random_state=SEED,
     )
-    model.fit(np.concatenate(features),np.concatenate(labels))
-    return model,train_counts
+    return model.fit(x,y)
 
 
 def evaluate_outer(ctx,mouse,raw,train,maps,model,memo):
