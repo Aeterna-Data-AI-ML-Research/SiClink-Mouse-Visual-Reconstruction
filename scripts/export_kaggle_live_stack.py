@@ -11,7 +11,7 @@ Everything after that (self-training, decode, packaging, adapter CSV) runs in th
 
 Output: .cache_tmp/kaggle_live_stack/bundle/  (gitignored; contains competition-derived data, Kaggle-private only)
   MANIFEST.json   settings, tau, expected sha256 of submission.csv per stack, file hashes
-  code/           repo-relative import closure of the EXP168/EXP182 scripts + adapter + lock JSONs
+  code/           repo-relative import closure of the EXP168/EXP182 scripts + lock JSONs (the official adapter is read from the competition input)
   frozen/         t2_frozen_{mouse}.npz, pseudo_{mouse}.npz, utility_ffull.npy
   base/           exp121_png.zip.bin (EXP121 PNG package; .bin so Kaggle does not auto-extract it)
 
@@ -104,7 +104,6 @@ siclink/ocf_bank.py
 siclink/paired_gate.py
 siclink/paths.py
 siclink/validation.py
-sources/kaggle_submission_adapter/convert_to_kaggle.py
 """.split()
 
 
@@ -320,7 +319,7 @@ def write_manifest():
             exp182=dict(lb=None, expected_pixel_sha256=pixel_sha(PACKAGES["exp182"]),
                         mac_csv_sha256=csv_sha(PACKAGES["exp182"]),
                         package_zip_sha256=sha(PACKAGES["exp182"] / "kaggle_submission.zip")),
-            exp192=dict(lb=None, shifts=list(SHIFTS192), expected_pixel_sha256=pixel_sha(PACKAGES["exp192"]),
+            exp192=dict(lb=48.14393, kaggle_ref=59626124, shifts=list(SHIFTS192), expected_pixel_sha256=pixel_sha(PACKAGES["exp192"]),
                         mac_csv_sha256=csv_sha(PACKAGES["exp192"]),
                         package_zip_sha256=sha(PACKAGES["exp192"] / "kaggle_submission.zip"))),
         files=files)
