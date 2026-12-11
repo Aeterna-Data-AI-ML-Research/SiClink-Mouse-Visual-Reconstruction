@@ -20,7 +20,7 @@ def normalized(x):
     return x / np.maximum(np.linalg.norm(x,axis=-1,keepdims=True),1e-8)
 
 
-def inner_net(train,ink,seed,features_fn=neural_features):
+def inner_net(train,ink,seed,features_fn=neural_features,*,epochs=6,on_epoch=None):
     # Two source repeats remain. Mine negatives by neural-template similarity
     # because the decoder covariance estimator requires at least two gallery repeats.
     rng = np.random.default_rng(seed)
@@ -40,7 +40,7 @@ def inner_net(train,ink,seed,features_fn=neural_features):
             similarity = normalized(q) @ normalized(g).T
             missed = ~(top(similarity,200)==np.arange(len(q))[:,None]).any(1)
             bank.append((torch.from_numpy(q),torch.from_numpy(g),missed,top(similarity,12)))
-    return fit_bank(bank,ink,rng)[0]
+    return fit_bank(bank,ink,rng,epochs=epochs,on_epoch=on_epoch)[0]
 
 
 def design(base,other,q,g):

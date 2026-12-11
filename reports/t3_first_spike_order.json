@@ -1,0 +1,141 @@
+{
+  "alpha": 0.2,
+  "pairs": 512,
+  "prior_count": 4,
+  "seed": 19603,
+  "window_ms": [
+    30,
+    160
+  ],
+  "protocol": "Fixed settings across folds. First three repeats fit session-specific pairs and conditional ordering probabilities. Held-out fourth repeat. Same exp70 posterior and corrected utility for all arms. Control permutes gallery labels. Bootstrap clusters rows by glyph over both mice and all three sessions.",
+  "demo_smoke": "Real demo spike times; numerical and row-order checks only.",
+  "folds": {
+    "0": {
+      "shipped": {
+        "ocf": 22.519633488463505,
+        "per_mouse": [
+          24.379996531099444,
+          20.659270445827563
+        ],
+        "exact_id": 0.040420819490586936,
+        "changed": 0,
+        "paired": {
+          "delta_mean": 0.0,
+          "z": 0.0,
+          "se_boot": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        }
+      },
+      "first_spike_order": {
+        "ocf": 22.43214911358495,
+        "per_mouse": [
+          24.284209116715793,
+          20.580089110454104
+        ],
+        "exact_id": 0.04007475083056478,
+        "changed": 2277,
+        "paired": {
+          "delta_mean": -0.08748437487855476,
+          "z": -1.175085160187121,
+          "se_boot": 0.07444939128039342,
+          "ci95": [
+            -0.2368447332365793,
+            0.05328561164266479
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        }
+      },
+      "shuffled_gallery": {
+        "ocf": 22.434947469223246,
+        "per_mouse": [
+          24.219320501426722,
+          20.650574437019767
+        ],
+        "exact_id": 0.04062846068660022,
+        "changed": 2162,
+        "paired": {
+          "delta_mean": -0.08468601924025866,
+          "z": -1.221466172194479,
+          "se_boot": 0.06933144868687788,
+          "ci95": [
+            -0.21988039005357995,
+            0.05533915055113306
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        }
+      },
+      "n": 14448
+    },
+    "1": {
+      "shipped": {
+        "ocf": 22.630893101542362,
+        "per_mouse": [
+          24.953612717712176,
+          20.30817348537255
+        ],
+        "exact_id": 0.04284330011074197,
+        "changed": 0,
+        "paired": {
+          "delta_mean": 0.0,
+          "z": 0.0,
+          "se_boot": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        }
+      },
+      "first_spike_order": {
+        "ocf": 22.489338807967943,
+        "per_mouse": [
+          24.669302077157422,
+          20.309375538778465
+        ],
+        "exact_id": 0.04132059800664452,
+        "changed": 2260,
+        "paired": {
+          "delta_mean": -0.14155429357442081,
+          "z": -2.120508831640188,
+          "se_boot": 0.06675487103014341,
+          "ci95": [
+            -0.27093420791401546,
+            -0.011107919872599195
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        }
+      },
+      "shuffled_gallery": {
+        "ocf": 22.528632759255824,
+        "per_mouse": [
+          24.69023319326366,
+          20.36703232524799
+        ],
+        "exact_id": 0.04180509413067553,
+        "changed": 2227,
+        "paired": {
+          "delta_mean": -0.10226034228653869,
+          "z": -1.4466749667763996,
+          "se_boot": 0.07068646699154794,
+          "ci95": [
+            -0.24148405584963584,
+            0.03371620705538921
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        }
+      },
+      "n": 14448
+    }
+  },
+  "promotion_gate_pass": false
+}

@@ -1,0 +1,170 @@
+{
+  "folds": {
+    "0": {
+      "shipped": {
+        "ocf": 22.519633488463505,
+        "per_mouse": [
+          24.379996531099444,
+          20.659270445827563
+        ],
+        "exact_id": 0.040420819490586936,
+        "changed": 0,
+        "paired": {
+          "delta_mean": 0.0,
+          "z": 0.0,
+          "se_boot": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        }
+      },
+      "conditional_isi": {
+        "ocf": 22.519448310326567,
+        "per_mouse": [
+          24.327325460976475,
+          20.71157115967666
+        ],
+        "exact_id": 0.04028239202657807,
+        "changed": 1175,
+        "paired": {
+          "delta_mean": -0.00018517813693780748,
+          "z": -0.003981015355362691,
+          "se_boot": 0.04651530336057616,
+          "ci95": [
+            -0.09240843956879576,
+            0.08932537762984497
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        }
+      },
+      "shuffled_gallery": {
+        "ocf": 22.57105661587478,
+        "per_mouse": [
+          24.387009858028964,
+          20.755103373720598
+        ],
+        "exact_id": 0.04145902547065338,
+        "changed": 1152,
+        "paired": {
+          "delta_mean": 0.051423127411277844,
+          "z": 1.0533155264998277,
+          "se_boot": 0.048820250074692366,
+          "ci95": [
+            -0.04220209775341967,
+            0.15059261563505277
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        }
+      },
+      "rows": 14448,
+      "mean_eligible_gaps": [
+        [
+          140.74958471760797,
+          157.99875415282392,
+          141.12458471760797
+        ],
+        [
+          173.52782392026577,
+          173.97383720930233,
+          186.94767441860466
+        ]
+      ]
+    },
+    "1": {
+      "shipped": {
+        "ocf": 22.630893101542362,
+        "per_mouse": [
+          24.953612717712176,
+          20.30817348537255
+        ],
+        "exact_id": 0.04284330011074197,
+        "changed": 0,
+        "paired": {
+          "delta_mean": 0.0,
+          "z": 0.0,
+          "se_boot": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        }
+      },
+      "conditional_isi": {
+        "ocf": 22.574528147347873,
+        "per_mouse": [
+          24.867888388971686,
+          20.28116790572406
+        ],
+        "exact_id": 0.0422203765227021,
+        "changed": 1167,
+        "paired": {
+          "delta_mean": -0.056364954194489225,
+          "z": -1.1577827431410785,
+          "se_boot": 0.048683532837577474,
+          "ci95": [
+            -0.15314857475583338,
+            0.03847370154470823
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        }
+      },
+      "shuffled_gallery": {
+        "ocf": 22.58472131261992,
+        "per_mouse": [
+          24.840672322252924,
+          20.328770302986914
+        ],
+        "exact_id": 0.04263565891472868,
+        "changed": 1155,
+        "paired": {
+          "delta_mean": -0.046171788922444,
+          "z": -0.9566302541639266,
+          "se_boot": 0.04826503105193669,
+          "ci95": [
+            -0.13984773294259678,
+            0.046826039859457776
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        }
+      },
+      "rows": 14448,
+      "mean_eligible_gaps": [
+        [
+          138.95348837209303,
+          155.65905315614617,
+          158.88621262458472
+        ],
+        [
+          173.86378737541528,
+          172.63164451827242,
+          227.42400332225913
+        ]
+      ]
+    }
+  },
+  "alpha": 0.1,
+  "short_gap_ms": 4,
+  "edges_ms": [
+    30.0,
+    70.0,
+    110.0,
+    160.0,
+    230.0
+  ],
+  "count_cap": 8,
+  "glyph_prior_gaps": 8,
+  "nuisance_prior_gaps": 24,
+  "shuffle_seed": 19703,
+  "ALLOW_KAGGLE_SUBMIT": false,
+  "protocol": "Full exp70 CV. Repeats 1\u20133 train count-conditional gap frequencies by neuron and coarse window. Same-day glyph evidence is weighted twice per repeat and all training days are within each frozen fold. Repeat 4 is held out on three days per mouse. Same fixed alpha both folds. Negative control permutes the new evidence's candidate columns.",
+  "promotion_gate_pass": false
+}
