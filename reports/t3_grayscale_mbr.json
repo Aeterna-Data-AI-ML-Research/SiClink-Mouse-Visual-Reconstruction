@@ -1,0 +1,373 @@
+{
+  "ALLOW_KAGGLE_SUBMIT": false,
+  "exp192_locked": true,
+  "seeds": [
+    23603
+  ],
+  "top_hypotheses": 3,
+  "grayscale_blends": [
+    0.18,
+    0.35
+  ],
+  "gate_grid": [
+    [
+      0.9,
+      0.0
+    ],
+    [
+      0.9,
+      0.25
+    ],
+    [
+      0.95,
+      0.0
+    ],
+    [
+      0.95,
+      0.25
+    ]
+  ],
+  "protocol": "For queries with concentrated exp70 shortlist mass, normalize the top three probabilities. Use exact PNG OCF against those hypotheses to select the best crisp glyph among the shipped MBR and three hypotheses. Score two grayscale interpolations between that crisp anchor and the posterior-weighted average, and emit the best grayscale only when it beats every crisp action on expected OCF by the chosen margin. Keep shipped exp70 otherwise. Cross-fit the top-three mass quantile across inner repeat rotations, and tune its cutoff and margin by exact held-out OCF on all inner queries. If two full inner rotations produce no switches at any setting, stop calibration for that cell and freeze the broadest search gate with zero margin for the outer diagnostic. Evaluate the frozen policy on both full folds.",
+  "exp192_kaggle_zip_sha256": "3ff0dd10fa446aea86c8013c5f34e0181dc2342cea14d8cc20a8a6144e824083",
+  "folds": {
+    "0": {
+      "mice1": {
+        "settings": {
+          "mass_quantile": 0.9,
+          "margin": 0.0,
+          "mass_cutoff": 0.27737730741500854,
+          "inner_abstain_preferred": true,
+          "inner_rotations": 2,
+          "inner_exact_deltas": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "inner_changes": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "rows": 7224,
+        "searched": 654,
+        "changed": 0,
+        "exact_ocf": {
+          "control": 24.37999725341797,
+          "candidate": 24.37999725341797,
+          "delta_mean": 0.0,
+          "z": 0.0,
+          "se_boot": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        },
+        "changed_only_delta": null,
+        "changed_expected_gain_over_crisp": null,
+        "changed_expected_gain_over_shipped": null,
+        "gray_search_expected_delta": {
+          "best_crisp": {
+            "finite": 653,
+            "positive": 0,
+            "mean": -6.966416835784912,
+            "median": -7.029548645019531,
+            "max": -1.4562301635742188
+          },
+          "shipped": {
+            "finite": 653,
+            "positive": 12,
+            "mean": -6.505794525146484,
+            "median": -6.829158782958984,
+            "max": 26.868276596069336
+          }
+        }
+      },
+      "mice2": {
+        "settings": {
+          "mass_quantile": 0.9,
+          "margin": 0.0,
+          "mass_cutoff": 0.16055507957935333,
+          "inner_abstain_preferred": true,
+          "inner_rotations": 2,
+          "inner_exact_deltas": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "inner_changes": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "rows": 7224,
+        "searched": 593,
+        "changed": 0,
+        "exact_ocf": {
+          "control": 20.659271240234375,
+          "candidate": 20.659271240234375,
+          "delta_mean": 0.0,
+          "z": 0.0,
+          "se_boot": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        },
+        "changed_only_delta": null,
+        "changed_expected_gain_over_crisp": null,
+        "changed_expected_gain_over_shipped": null,
+        "gray_search_expected_delta": {
+          "best_crisp": {
+            "finite": 593,
+            "positive": 0,
+            "mean": -7.4054412841796875,
+            "median": -7.570030212402344,
+            "max": -1.5459213256835938
+          },
+          "shipped": {
+            "finite": 593,
+            "positive": 88,
+            "mean": -3.9983160495758057,
+            "median": -6.599231719970703,
+            "max": 35.46562194824219
+          }
+        }
+      },
+      "pooled": {
+        "rows": 14448,
+        "searched": 1247,
+        "changed": 0,
+        "exact_ocf": {
+          "control": 22.519634246826172,
+          "candidate": 22.519634246826172,
+          "delta_mean": 0.0,
+          "z": 0.0,
+          "se_boot": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        },
+        "changed_only_delta": null,
+        "changed_expected_gain_over_crisp": null,
+        "changed_expected_gain_over_shipped": null
+      }
+    },
+    "1": {
+      "mice1": {
+        "settings": {
+          "mass_quantile": 0.9,
+          "margin": 0.0,
+          "mass_cutoff": 0.2828003764152527,
+          "inner_abstain_preferred": true,
+          "inner_rotations": 2,
+          "inner_exact_deltas": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "inner_changes": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "rows": 7224,
+        "searched": 682,
+        "changed": 0,
+        "exact_ocf": {
+          "control": 24.953611373901367,
+          "candidate": 24.953611373901367,
+          "delta_mean": 0.0,
+          "z": 0.0,
+          "se_boot": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        },
+        "changed_only_delta": null,
+        "changed_expected_gain_over_crisp": null,
+        "changed_expected_gain_over_shipped": null,
+        "gray_search_expected_delta": {
+          "best_crisp": {
+            "finite": 682,
+            "positive": 0,
+            "mean": -6.913028717041016,
+            "median": -7.071535110473633,
+            "max": -1.5147323608398438
+          },
+          "shipped": {
+            "finite": 682,
+            "positive": 13,
+            "mean": -6.478086948394775,
+            "median": -6.893014907836914,
+            "max": 17.27817726135254
+          }
+        }
+      },
+      "mice2": {
+        "settings": {
+          "mass_quantile": 0.9,
+          "margin": 0.0,
+          "mass_cutoff": 0.15766343474388123,
+          "inner_abstain_preferred": true,
+          "inner_rotations": 2,
+          "inner_exact_deltas": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "inner_changes": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "rows": 7224,
+        "searched": 556,
+        "changed": 0,
+        "exact_ocf": {
+          "control": 20.30817413330078,
+          "candidate": 20.30817413330078,
+          "delta_mean": 0.0,
+          "z": 0.0,
+          "se_boot": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        },
+        "changed_only_delta": null,
+        "changed_expected_gain_over_crisp": null,
+        "changed_expected_gain_over_shipped": null,
+        "gray_search_expected_delta": {
+          "best_crisp": {
+            "finite": 556,
+            "positive": 0,
+            "mean": -7.583438873291016,
+            "median": -7.624240875244141,
+            "max": -1.6808700561523438
+          },
+          "shipped": {
+            "finite": 556,
+            "positive": 60,
+            "mean": -5.138275623321533,
+            "median": -7.226417541503906,
+            "max": 32.68120193481445
+          }
+        }
+      },
+      "pooled": {
+        "rows": 14448,
+        "searched": 1238,
+        "changed": 0,
+        "exact_ocf": {
+          "control": 22.630891799926758,
+          "candidate": 22.630891799926758,
+          "delta_mean": 0.0,
+          "z": 0.0,
+          "se_boot": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        },
+        "changed_only_delta": null,
+        "changed_expected_gain_over_crisp": null,
+        "changed_expected_gain_over_shipped": null
+      }
+    }
+  },
+  "wall_s_by_fold_after_resume": {
+    "0": 2287.8142798749977,
+    "1": 2311.0620634589977
+  },
+  "promotion_gate_pass": false
+}
