@@ -1,0 +1,270 @@
+{
+  "ALLOW_KAGGLE_SUBMIT": false,
+  "epochs": 8,
+  "fusion_weight": 0.1,
+  "stroke_logit_scale": 1.5,
+  "folds": {
+    "0": {
+      "mice1": {
+        "queries": 7224,
+        "outside_exp70_top100": 2843,
+        "stroke_recovered": 413,
+        "stroke_recovered_pct": 14.526908195568062,
+        "stroke_recall_pct": 33.79014396456257,
+        "optimistic_union_recall_pct": 66.36212624584718,
+        "fused_new_hits": 56,
+        "fused_lost_hits": 42,
+        "recall_pct": {
+          "control": 60.64507198228129,
+          "candidate": 60.83887043189369,
+          "delta_mean": 0.1937984496124031,
+          "z": 1.426894055492734,
+          "se_boot": 0.1358183874033176,
+          "ci95": [
+            -0.06921373200442969,
+            0.4706533776301217
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        },
+        "exact_ocf": {
+          "control": 24.37999725341797,
+          "candidate": 24.373905181884766,
+          "delta_mean": -0.0060894202156320364,
+          "z": -0.08727414664847327,
+          "se_boot": 0.06977347186400203,
+          "ci95": [
+            -0.1434163856248919,
+            0.13452460185138884
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        },
+        "losses": [
+          0.595500179770997,
+          0.5337559176452841,
+          0.5142130649543064,
+          0.5018677685675189,
+          0.49202460649874696,
+          0.48492407944395827,
+          0.47771867771965415,
+          0.470794210550793
+        ]
+      },
+      "mice2": {
+        "queries": 7224,
+        "outside_exp70_top100": 3820,
+        "stroke_recovered": 479,
+        "stroke_recovered_pct": 12.539267015706807,
+        "stroke_recall_pct": 28.405315614617937,
+        "optimistic_union_recall_pct": 53.75138427464009,
+        "fused_new_hits": 69,
+        "fused_lost_hits": 59,
+        "recall_pct": {
+          "control": 47.120708748615726,
+          "candidate": 47.25913621262458,
+          "delta_mean": 0.13842746400885939,
+          "z": 0.8692217996324773,
+          "se_boot": 0.1592544780485131,
+          "ci95": [
+            -0.1664590254706534,
+            0.44296788482835
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        },
+        "exact_ocf": {
+          "control": 20.659271240234375,
+          "candidate": 20.644405364990234,
+          "delta_mean": -0.014864783746459555,
+          "z": -0.26319946882515,
+          "se_boot": 0.05647725587293872,
+          "ci95": [
+            -0.12746363637653302,
+            0.09383197058474892
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        },
+        "losses": [
+          0.594170896051092,
+          0.5417020899199304,
+          0.5261422931850946,
+          0.5169280116003173,
+          0.5102178120731912,
+          0.5046879956784086,
+          0.49985342811904476,
+          0.49553299630758685
+        ]
+      },
+      "pooled": {
+        "queries": 14448,
+        "outside_exp70_top100": 6663,
+        "stroke_recovered": 892,
+        "stroke_recovered_pct": 13.387363049677322,
+        "stroke_recall_pct": 31.097729789590257,
+        "optimistic_union_recall_pct": 60.056755260243634,
+        "fused_new_hits": 125,
+        "fused_lost_hits": 101,
+        "recall_pct": {
+          "control": 53.8828903654485,
+          "candidate": 54.04900332225914,
+          "delta_mean": 0.16611295681063118,
+          "z": 1.5786906006917034,
+          "se_boot": 0.10522198379964305,
+          "ci95": [
+            -0.034606866002214916,
+            0.3670058139534874
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        },
+        "exact_ocf": {
+          "control": 22.519634246826172,
+          "candidate": 22.5091552734375,
+          "delta_mean": -0.01047708306993757,
+          "z": -0.237304771297488,
+          "se_boot": 0.04415032623513236,
+          "ci95": [
+            -0.09749017257825085,
+            0.0779054124588982
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        }
+      }
+    },
+    "1": {
+      "mice1": {
+        "queries": 7224,
+        "outside_exp70_top100": 2718,
+        "stroke_recovered": 413,
+        "stroke_recovered_pct": 15.194996320824135,
+        "stroke_recall_pct": 36.531007751937985,
+        "optimistic_union_recall_pct": 68.09246954595793,
+        "fused_new_hits": 64,
+        "fused_lost_hits": 38,
+        "recall_pct": {
+          "control": 62.37541528239203,
+          "candidate": 62.735326688815064,
+          "delta_mean": 0.3599114064230343,
+          "z": 2.556949590525013,
+          "se_boot": 0.14075811574726216,
+          "ci95": [
+            0.0692137320044297,
+            0.6229235880398671
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        },
+        "exact_ocf": {
+          "control": 24.953611373901367,
+          "candidate": 24.837650299072266,
+          "delta_mean": -0.11596297584102795,
+          "z": -1.6598296114266597,
+          "se_boot": 0.06986438550241024,
+          "ci95": [
+            -0.2610598740288585,
+            0.015588668008579325
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        },
+        "losses": [
+          0.5931316378009676,
+          0.5305674824658775,
+          0.5105680307382343,
+          0.49849227388743855,
+          0.4904626910607394,
+          0.48259994177640736,
+          0.47557490097476396,
+          0.46925722767491324
+        ]
+      },
+      "mice2": {
+        "queries": 7224,
+        "outside_exp70_top100": 4032,
+        "stroke_recovered": 509,
+        "stroke_recovered_pct": 12.624007936507937,
+        "stroke_recall_pct": 26.647286821705425,
+        "optimistic_union_recall_pct": 51.232004429678845,
+        "fused_new_hits": 69,
+        "fused_lost_hits": 65,
+        "recall_pct": {
+          "control": 44.18604651162791,
+          "candidate": 44.24141749723145,
+          "delta_mean": 0.05537098560354375,
+          "z": 0.35276376027150436,
+          "se_boot": 0.15696336143181916,
+          "ci95": [
+            -0.24916943521594684,
+            0.3599114064230344
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        },
+        "exact_ocf": {
+          "control": 20.30817413330078,
+          "candidate": 20.3874454498291,
+          "delta_mean": 0.07927240050116251,
+          "z": 1.388240629129403,
+          "se_boot": 0.05710278091405236,
+          "ci95": [
+            -0.034133182604645575,
+            0.18944002567632645
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        },
+        "losses": [
+          0.5963783095181319,
+          0.5452937345777151,
+          0.5298856707979455,
+          0.5208239630332245,
+          0.5144589426207032,
+          0.5087470219224064,
+          0.504223535243723,
+          0.49969801638686556
+        ]
+      },
+      "pooled": {
+        "queries": 14448,
+        "outside_exp70_top100": 6750,
+        "stroke_recovered": 922,
+        "stroke_recovered_pct": 13.65925925925926,
+        "stroke_recall_pct": 31.589147286821706,
+        "optimistic_union_recall_pct": 59.66223698781838,
+        "fused_new_hits": 133,
+        "fused_lost_hits": 103,
+        "recall_pct": {
+          "control": 53.28073089700997,
+          "candidate": 53.48837209302326,
+          "delta_mean": 0.20764119601328898,
+          "z": 1.9335358444374646,
+          "se_boot": 0.10738936990004408,
+          "ci95": [
+            -1.7852091160085565e-17,
+            0.4152823920265782
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        },
+        "exact_ocf": {
+          "control": 22.630891799926758,
+          "candidate": 22.612548828125,
+          "delta_mean": -0.018345266679592704,
+          "z": -0.4015387720501488,
+          "se_boot": 0.04568741042347346,
+          "ci95": [
+            -0.11117520731845963,
+            0.06765382560186603
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        }
+      }
+    }
+  },
+  "protocol": "One direct spike-to-map MLP per mouse per fold, three labeled sessions and repeats 1\u20133. Four exp69 spike windows, training-only per-session scaling, and learned conditioning on session. Regress training glyph's 8\u00d78 ink and four oriented contour maps (EXP188 image descriptor). Retrieve across all 2,408 gallery glyphs by cosine. Fixed 10% arithmetic fusion with frozen exp70 probabilities before shipped expected-OCF decoding. Repeat 4 completely held out. Two full folds.",
+  "promotion_gate_pass": false
+}

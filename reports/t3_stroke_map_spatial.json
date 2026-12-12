@@ -1,0 +1,948 @@
+{
+  "ALLOW_KAGGLE_SUBMIT": false,
+  "fusion_weight": 0.1,
+  "epochs": 8,
+  "seed": 20603,
+  "folds": {
+    "0": {
+      "upper_edge_exclusive_end_px": 20,
+      "mice1": {
+        "rows": 7224,
+        "exp70_misses": 2843,
+        "arms": {
+          "uniform": {
+            "outside_recovered": 413,
+            "outside_recovered_pct": 14.526908195568062,
+            "raw_recall100_pct": 33.79014396456257,
+            "exp70_recall100_pct": 60.64507198228129,
+            "fused_recall100_pct": 60.83887043189369,
+            "fused_new_hits": 56,
+            "fused_lost_hits": 42,
+            "exact_ocf_vs_exp70": {
+              "control": 24.379996531099444,
+              "candidate": 24.373907115933374,
+              "delta_mean": -0.006089415001050711,
+              "z": -0.08902470560396526,
+              "ci95": [
+                -0.14600901175971046,
+                0.12706201982128526
+              ]
+            },
+            "exact_ocf_vs_uniform": {
+              "control": 24.373907115933374,
+              "candidate": 24.373907115933374,
+              "delta_mean": 0.0,
+              "z": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "learned": {
+            "outside_recovered": 412,
+            "outside_recovered_pct": 14.491734083714386,
+            "raw_recall100_pct": 35.243632336655594,
+            "exp70_recall100_pct": 60.64507198228129,
+            "fused_recall100_pct": 60.93576965669989,
+            "fused_new_hits": 58,
+            "fused_lost_hits": 37,
+            "exact_ocf_vs_exp70": {
+              "control": 24.379996531099444,
+              "candidate": 24.367288984102533,
+              "delta_mean": -0.01270754630383463,
+              "z": -0.19202867273670826,
+              "ci95": [
+                -0.14809251111475205,
+                0.1145080124949036
+              ]
+            },
+            "exact_ocf_vs_uniform": {
+              "control": 24.373907115933374,
+              "candidate": 24.367288984102533,
+              "delta_mean": -0.00661813130278392,
+              "z": -0.332196471139852,
+              "ci95": [
+                -0.04586177268297569,
+                0.03306112516494024
+              ]
+            }
+          },
+          "shuffled": {
+            "outside_recovered": 409,
+            "outside_recovered_pct": 14.38621174815336,
+            "raw_recall100_pct": 33.762458471760795,
+            "exp70_recall100_pct": 60.64507198228129,
+            "fused_recall100_pct": 60.83887043189369,
+            "fused_new_hits": 58,
+            "fused_lost_hits": 44,
+            "exact_ocf_vs_exp70": {
+              "control": 24.379996531099444,
+              "candidate": 24.371023023181316,
+              "delta_mean": -0.008973507819117633,
+              "z": -0.1308419681568771,
+              "ci95": [
+                -0.14734903126459978,
+                0.1221033235721016
+              ]
+            },
+            "exact_ocf_vs_uniform": {
+              "control": 24.373907115933374,
+              "candidate": 24.371023023181316,
+              "delta_mean": -0.0028840928180669232,
+              "z": -0.21402390372556893,
+              "ci95": [
+                -0.032251866341693324,
+                0.021301751120938014
+              ]
+            }
+          }
+        }
+      },
+      "mice2": {
+        "rows": 7224,
+        "exp70_misses": 3820,
+        "arms": {
+          "uniform": {
+            "outside_recovered": 479,
+            "outside_recovered_pct": 12.539267015706807,
+            "raw_recall100_pct": 28.405315614617937,
+            "exp70_recall100_pct": 47.120708748615726,
+            "fused_recall100_pct": 47.25913621262458,
+            "fused_new_hits": 69,
+            "fused_lost_hits": 59,
+            "exact_ocf_vs_exp70": {
+              "control": 20.659270445827563,
+              "candidate": 20.644405672609278,
+              "delta_mean": -0.01486477529751766,
+              "z": -0.2650747888202659,
+              "ci95": [
+                -0.12414772375873552,
+                0.09194284863646243
+              ]
+            },
+            "exact_ocf_vs_uniform": {
+              "control": 20.644405672609278,
+              "candidate": 20.644405672609278,
+              "delta_mean": 0.0,
+              "z": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "learned": {
+            "outside_recovered": 491,
+            "outside_recovered_pct": 12.853403141361257,
+            "raw_recall100_pct": 29.27740863787375,
+            "exp70_recall100_pct": 47.120708748615726,
+            "fused_recall100_pct": 47.35603543743079,
+            "fused_new_hits": 69,
+            "fused_lost_hits": 52,
+            "exact_ocf_vs_exp70": {
+              "control": 20.659270445827563,
+              "candidate": 20.635046687195796,
+              "delta_mean": -0.024223760644990874,
+              "z": -0.4405886952263116,
+              "ci95": [
+                -0.12932188260066813,
+                0.08101885701598782
+              ]
+            },
+            "exact_ocf_vs_uniform": {
+              "control": 20.644405672609278,
+              "candidate": 20.635046687195796,
+              "delta_mean": -0.009358985479487929,
+              "z": -0.5108930936312512,
+              "ci95": [
+                -0.04463759366328006,
+                0.02686769727324594
+              ]
+            }
+          },
+          "shuffled": {
+            "outside_recovered": 480,
+            "outside_recovered_pct": 12.565445026178011,
+            "raw_recall100_pct": 28.529900332225917,
+            "exp70_recall100_pct": 47.120708748615726,
+            "fused_recall100_pct": 47.272978959025465,
+            "fused_new_hits": 69,
+            "fused_lost_hits": 58,
+            "exact_ocf_vs_exp70": {
+              "control": 20.659270445827563,
+              "candidate": 20.64325493649226,
+              "delta_mean": -0.016015511414537397,
+              "z": -0.2789044195322069,
+              "ci95": [
+                -0.12495920174937708,
+                0.09274437377355138
+              ]
+            },
+            "exact_ocf_vs_uniform": {
+              "control": 20.644405672609278,
+              "candidate": 20.64325493649226,
+              "delta_mean": -0.0011507361170197377,
+              "z": -0.06618009663958034,
+              "ci95": [
+                -0.03684130549298832,
+                0.03160730844584282
+              ]
+            }
+          }
+        }
+      },
+      "pooled": {
+        "rows": 14448,
+        "exp70_misses": 6663,
+        "arms": {
+          "uniform": {
+            "outside_recovered": 892,
+            "outside_recovered_pct": 13.387363049677322,
+            "raw_recall100_pct": 31.097729789590257,
+            "exp70_recall100_pct": 53.88289036544851,
+            "fused_recall100_pct": 54.04900332225914,
+            "fused_new_hits": 125,
+            "fused_lost_hits": 101,
+            "exact_ocf_vs_exp70": {
+              "control": 22.519633488463505,
+              "candidate": 22.509156394271326,
+              "delta_mean": -0.010477095149284186,
+              "z": -0.23823235678462185,
+              "ci95": [
+                -0.0996897630913313,
+                0.07572570961311147
+              ]
+            },
+            "exact_ocf_vs_uniform": {
+              "control": 22.509156394271326,
+              "candidate": 22.509156394271326,
+              "delta_mean": 0.0,
+              "z": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "learned": {
+            "outside_recovered": 903,
+            "outside_recovered_pct": 13.55245384961729,
+            "raw_recall100_pct": 32.26052048726467,
+            "exp70_recall100_pct": 53.88289036544851,
+            "fused_recall100_pct": 54.14590254706534,
+            "fused_new_hits": 127,
+            "fused_lost_hits": 89,
+            "exact_ocf_vs_exp70": {
+              "control": 22.519633488463505,
+              "candidate": 22.501167835649166,
+              "delta_mean": -0.01846565347441275,
+              "z": -0.43515328493929895,
+              "ci95": [
+                -0.10225634654098967,
+                0.062461838875366035
+              ]
+            },
+            "exact_ocf_vs_uniform": {
+              "control": 22.509156394271326,
+              "candidate": 22.501167835649166,
+              "delta_mean": -0.007988558391135924,
+              "z": -0.5944000717259498,
+              "ci95": [
+                -0.03450988682929596,
+                0.01818361710076314
+              ]
+            }
+          },
+          "shuffled": {
+            "outside_recovered": 889,
+            "outside_recovered_pct": 13.342338286057332,
+            "raw_recall100_pct": 31.146179401993358,
+            "exp70_recall100_pct": 53.88289036544851,
+            "fused_recall100_pct": 54.05592469545958,
+            "fused_new_hits": 127,
+            "fused_lost_hits": 102,
+            "exact_ocf_vs_exp70": {
+              "control": 22.519633488463505,
+              "candidate": 22.507138979836785,
+              "delta_mean": -0.012494509616827515,
+              "z": -0.28246995034854144,
+              "ci95": [
+                -0.10177716015449262,
+                0.07407166596134894
+              ]
+            },
+            "exact_ocf_vs_uniform": {
+              "control": 22.509156394271326,
+              "candidate": 22.507138979836785,
+              "delta_mean": -0.0020174144675433304,
+              "z": -0.18667249444059225,
+              "ci95": [
+                -0.023666610168592214,
+                0.018842455345398808
+              ]
+            }
+          }
+        }
+      },
+      "mice2_upper_edge": {
+        "rows": 13,
+        "exp70_misses": 2,
+        "arms": {
+          "uniform": {
+            "outside_recovered": 2,
+            "outside_recovered_pct": 100.0,
+            "raw_recall100_pct": 69.23076923076923,
+            "exp70_recall100_pct": 84.61538461538461,
+            "fused_recall100_pct": 84.61538461538461,
+            "fused_new_hits": 0,
+            "fused_lost_hits": 0,
+            "exact_ocf_vs_exp70": {
+              "control": 44.2187279187716,
+              "candidate": 44.2187279187716,
+              "delta_mean": 0.0,
+              "z": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "exact_ocf_vs_uniform": {
+              "control": 44.2187279187716,
+              "candidate": 44.2187279187716,
+              "delta_mean": 0.0,
+              "z": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "learned": {
+            "outside_recovered": 2,
+            "outside_recovered_pct": 100.0,
+            "raw_recall100_pct": 69.23076923076923,
+            "exp70_recall100_pct": 84.61538461538461,
+            "fused_recall100_pct": 84.61538461538461,
+            "fused_new_hits": 0,
+            "fused_lost_hits": 0,
+            "exact_ocf_vs_exp70": {
+              "control": 44.2187279187716,
+              "candidate": 44.2187279187716,
+              "delta_mean": 0.0,
+              "z": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "exact_ocf_vs_uniform": {
+              "control": 44.2187279187716,
+              "candidate": 44.2187279187716,
+              "delta_mean": 0.0,
+              "z": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "shuffled": {
+            "outside_recovered": 2,
+            "outside_recovered_pct": 100.0,
+            "raw_recall100_pct": 69.23076923076923,
+            "exp70_recall100_pct": 84.61538461538461,
+            "fused_recall100_pct": 84.61538461538461,
+            "fused_new_hits": 0,
+            "fused_lost_hits": 0,
+            "exact_ocf_vs_exp70": {
+              "control": 44.2187279187716,
+              "candidate": 44.2187279187716,
+              "delta_mean": 0.0,
+              "z": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "exact_ocf_vs_uniform": {
+              "control": 44.2187279187716,
+              "candidate": 44.2187279187716,
+              "delta_mean": 0.0,
+              "z": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      },
+      "mice2_upper_edge_decile_exploratory": {
+        "rows": 722,
+        "exp70_misses": 315,
+        "arms": {
+          "uniform": {
+            "outside_recovered": 40,
+            "outside_recovered_pct": 12.698412698412698,
+            "raw_recall100_pct": 36.98060941828255,
+            "exp70_recall100_pct": 56.371191135734065,
+            "fused_recall100_pct": 56.371191135734065,
+            "fused_new_hits": 6,
+            "fused_lost_hits": 6,
+            "exact_ocf_vs_exp70": {
+              "control": 24.285493979328557,
+              "candidate": 24.04017895394085,
+              "delta_mean": -0.24531502406682995,
+              "z": -1.1777046867105834,
+              "ci95": [
+                -0.6770603794014397,
+                0.13559448326564164
+              ]
+            },
+            "exact_ocf_vs_uniform": {
+              "control": 24.04017895394085,
+              "candidate": 24.04017895394085,
+              "delta_mean": 0.0,
+              "z": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "learned": {
+            "outside_recovered": 45,
+            "outside_recovered_pct": 14.285714285714286,
+            "raw_recall100_pct": 38.78116343490305,
+            "exp70_recall100_pct": 56.371191135734065,
+            "fused_recall100_pct": 56.78670360110804,
+            "fused_new_hits": 8,
+            "fused_lost_hits": 5,
+            "exact_ocf_vs_exp70": {
+              "control": 24.285493979328557,
+              "candidate": 24.011594147398203,
+              "delta_mean": -0.2738998306094775,
+              "z": -1.2949824723914558,
+              "ci95": [
+                -0.7166971893954962,
+                0.10978915885388253
+              ]
+            },
+            "exact_ocf_vs_uniform": {
+              "control": 24.04017895394085,
+              "candidate": 24.011594147398203,
+              "delta_mean": -0.02858480654264751,
+              "z": -0.6154145910928485,
+              "ci95": [
+                -0.13105135343459923,
+                0.051714285383514726
+              ]
+            }
+          },
+          "shuffled": {
+            "outside_recovered": 41,
+            "outside_recovered_pct": 13.015873015873016,
+            "raw_recall100_pct": 36.84210526315789,
+            "exp70_recall100_pct": 56.371191135734065,
+            "fused_recall100_pct": 56.371191135734065,
+            "fused_new_hits": 7,
+            "fused_lost_hits": 7,
+            "exact_ocf_vs_exp70": {
+              "control": 24.285493979328557,
+              "candidate": 24.121026894887727,
+              "delta_mean": -0.16446708311994981,
+              "z": -0.780546202760703,
+              "ci95": [
+                -0.5935238282116843,
+                0.23563823177498336
+              ]
+            },
+            "exact_ocf_vs_uniform": {
+              "control": 24.04017895394085,
+              "candidate": 24.121026894887727,
+              "delta_mean": 0.08084794094688014,
+              "z": 1.5340936274758306,
+              "ci95": [
+                -0.0076530972738412025,
+                0.19644300256405287
+              ]
+            }
+          }
+        },
+        "minimum_upper_edge_share": 0.2976190476190476
+      }
+    },
+    "1": {
+      "upper_edge_exclusive_end_px": 20,
+      "mice1": {
+        "rows": 7224,
+        "exp70_misses": 2718,
+        "arms": {
+          "uniform": {
+            "outside_recovered": 413,
+            "outside_recovered_pct": 15.194996320824135,
+            "raw_recall100_pct": 36.531007751937985,
+            "exp70_recall100_pct": 62.37541528239202,
+            "fused_recall100_pct": 62.735326688815064,
+            "fused_new_hits": 64,
+            "fused_lost_hits": 38,
+            "exact_ocf_vs_exp70": {
+              "control": 24.953612717712176,
+              "candidate": 24.83764974807584,
+              "delta_mean": -0.11596296745809341,
+              "z": -1.622219195673002,
+              "ci95": [
+                -0.25196064920520467,
+                0.02656506948164789
+              ]
+            },
+            "exact_ocf_vs_uniform": {
+              "control": 24.83764974807584,
+              "candidate": 24.83764974807584,
+              "delta_mean": 0.0,
+              "z": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "learned": {
+            "outside_recovered": 415,
+            "outside_recovered_pct": 15.268579838116262,
+            "raw_recall100_pct": 38.15060908084164,
+            "exp70_recall100_pct": 62.37541528239202,
+            "fused_recall100_pct": 62.72148394241418,
+            "fused_new_hits": 67,
+            "fused_lost_hits": 42,
+            "exact_ocf_vs_exp70": {
+              "control": 24.953612717712176,
+              "candidate": 24.81535279905941,
+              "delta_mean": -0.13825991581444724,
+              "z": -1.956102091132354,
+              "ci95": [
+                -0.27645704410928956,
+                -0.003324276532313655
+              ]
+            },
+            "exact_ocf_vs_uniform": {
+              "control": 24.83764974807584,
+              "candidate": 24.81535279905941,
+              "delta_mean": -0.02229694822433911,
+              "z": -1.1807276769302122,
+              "ci95": [
+                -0.06307549914912396,
+                0.011050232832349932
+              ]
+            }
+          },
+          "shuffled": {
+            "outside_recovered": 403,
+            "outside_recovered_pct": 14.827078734363502,
+            "raw_recall100_pct": 35.27131782945737,
+            "exp70_recall100_pct": 62.37541528239202,
+            "fused_recall100_pct": 62.652270210409746,
+            "fused_new_hits": 66,
+            "fused_lost_hits": 46,
+            "exact_ocf_vs_exp70": {
+              "control": 24.953612717712176,
+              "candidate": 24.82689470643485,
+              "delta_mean": -0.1267180090330764,
+              "z": -1.8118864001777737,
+              "ci95": [
+                -0.26262301617154515,
+                0.010630724596422645
+              ]
+            },
+            "exact_ocf_vs_uniform": {
+              "control": 24.83764974807584,
+              "candidate": 24.82689470643485,
+              "delta_mean": -0.010755041046924105,
+              "z": -0.6729750934441109,
+              "ci95": [
+                -0.042467117943240956,
+                0.019962700868101733
+              ]
+            }
+          }
+        }
+      },
+      "mice2": {
+        "rows": 7224,
+        "exp70_misses": 4032,
+        "arms": {
+          "uniform": {
+            "outside_recovered": 509,
+            "outside_recovered_pct": 12.624007936507937,
+            "raw_recall100_pct": 26.647286821705425,
+            "exp70_recall100_pct": 44.18604651162791,
+            "fused_recall100_pct": 44.24141749723145,
+            "fused_new_hits": 69,
+            "fused_lost_hits": 65,
+            "exact_ocf_vs_exp70": {
+              "control": 20.30817348537255,
+              "candidate": 20.387445877193745,
+              "delta_mean": 0.07927238974196306,
+              "z": 1.4116609245107854,
+              "ci95": [
+                -0.027035893686322015,
+                0.18967210721071892
+              ]
+            },
+            "exact_ocf_vs_uniform": {
+              "control": 20.387445877193745,
+              "candidate": 20.387445877193745,
+              "delta_mean": 0.0,
+              "z": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "learned": {
+            "outside_recovered": 507,
+            "outside_recovered_pct": 12.574404761904763,
+            "raw_recall100_pct": 27.256367663344406,
+            "exp70_recall100_pct": 44.18604651162791,
+            "fused_recall100_pct": 44.33831672203765,
+            "fused_new_hits": 65,
+            "fused_lost_hits": 54,
+            "exact_ocf_vs_exp70": {
+              "control": 20.30817348537255,
+              "candidate": 20.378275650515246,
+              "delta_mean": 0.0701021640535737,
+              "z": 1.2557507869960478,
+              "ci95": [
+                -0.04027315838920449,
+                0.18478174177911186
+              ]
+            },
+            "exact_ocf_vs_uniform": {
+              "control": 20.387445877193745,
+              "candidate": 20.378275650515246,
+              "delta_mean": -0.009170225820404087,
+              "z": -0.3372479152064478,
+              "ci95": [
+                -0.06303469825820669,
+                0.04337677189942082
+              ]
+            }
+          },
+          "shuffled": {
+            "outside_recovered": 493,
+            "outside_recovered_pct": 12.22718253968254,
+            "raw_recall100_pct": 26.06589147286822,
+            "exp70_recall100_pct": 44.18604651162791,
+            "fused_recall100_pct": 44.22757475083057,
+            "fused_new_hits": 65,
+            "fused_lost_hits": 62,
+            "exact_ocf_vs_exp70": {
+              "control": 20.30817348537255,
+              "candidate": 20.37392897275199,
+              "delta_mean": 0.0657554854982319,
+              "z": 1.1780277760819933,
+              "ci95": [
+                -0.04107005994845334,
+                0.1731531331177433
+              ]
+            },
+            "exact_ocf_vs_uniform": {
+              "control": 20.387445877193745,
+              "candidate": 20.37392897275199,
+              "delta_mean": -0.013516903715672287,
+              "z": -0.8562859358613468,
+              "ci95": [
+                -0.0488509748465199,
+                0.013854145264440716
+              ]
+            }
+          }
+        }
+      },
+      "pooled": {
+        "rows": 14448,
+        "exp70_misses": 6750,
+        "arms": {
+          "uniform": {
+            "outside_recovered": 922,
+            "outside_recovered_pct": 13.65925925925926,
+            "raw_recall100_pct": 31.589147286821706,
+            "exp70_recall100_pct": 53.28073089700997,
+            "fused_recall100_pct": 53.48837209302325,
+            "fused_new_hits": 133,
+            "fused_lost_hits": 103,
+            "exact_ocf_vs_exp70": {
+              "control": 22.630893101542362,
+              "candidate": 22.61254781263479,
+              "delta_mean": -0.018345288858065176,
+              "z": -0.39396845309893175,
+              "ci95": [
+                -0.10782280707544134,
+                0.07303404633785002
+              ]
+            },
+            "exact_ocf_vs_uniform": {
+              "control": 22.61254781263479,
+              "candidate": 22.61254781263479,
+              "delta_mean": 0.0,
+              "z": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "learned": {
+            "outside_recovered": 922,
+            "outside_recovered_pct": 13.65925925925926,
+            "raw_recall100_pct": 32.70348837209303,
+            "exp70_recall100_pct": 53.28073089700997,
+            "fused_recall100_pct": 53.52990033222591,
+            "fused_new_hits": 132,
+            "fused_lost_hits": 96,
+            "exact_ocf_vs_exp70": {
+              "control": 22.630893101542362,
+              "candidate": 22.59681422478733,
+              "delta_mean": -0.034078875880436774,
+              "z": -0.7333696930482275,
+              "ci95": [
+                -0.1205040322321726,
+                0.059245341270336926
+              ]
+            },
+            "exact_ocf_vs_uniform": {
+              "control": 22.61254781263479,
+              "candidate": 22.59681422478733,
+              "delta_mean": -0.015733587022371598,
+              "z": -0.945682670270439,
+              "ci95": [
+                -0.04961887171630183,
+                0.01584891311882078
+              ]
+            }
+          },
+          "shuffled": {
+            "outside_recovered": 896,
+            "outside_recovered_pct": 13.274074074074074,
+            "raw_recall100_pct": 30.668604651162788,
+            "exp70_recall100_pct": 53.28073089700997,
+            "fused_recall100_pct": 53.43992248062015,
+            "fused_new_hits": 131,
+            "fused_lost_hits": 108,
+            "exact_ocf_vs_exp70": {
+              "control": 22.630893101542362,
+              "candidate": 22.60041183959342,
+              "delta_mean": -0.030481261767422243,
+              "z": -0.665520867428211,
+              "ci95": [
+                -0.11869249143209701,
+                0.06049332465576305
+              ]
+            },
+            "exact_ocf_vs_uniform": {
+              "control": 22.61254781263479,
+              "candidate": 22.60041183959342,
+              "delta_mean": -0.012135972381298196,
+              "z": -1.1043802700579208,
+              "ci95": [
+                -0.03583320911276512,
+                0.007746689990245353
+              ]
+            }
+          }
+        }
+      },
+      "mice2_upper_edge": {
+        "rows": 16,
+        "exp70_misses": 2,
+        "arms": {
+          "uniform": {
+            "outside_recovered": 0,
+            "outside_recovered_pct": 0.0,
+            "raw_recall100_pct": 75.0,
+            "exp70_recall100_pct": 87.5,
+            "fused_recall100_pct": 87.5,
+            "fused_new_hits": 0,
+            "fused_lost_hits": 0,
+            "exact_ocf_vs_exp70": {
+              "control": 53.45233255624771,
+              "candidate": 53.45233255624771,
+              "delta_mean": 0.0,
+              "z": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "exact_ocf_vs_uniform": {
+              "control": 53.45233255624771,
+              "candidate": 53.45233255624771,
+              "delta_mean": 0.0,
+              "z": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "learned": {
+            "outside_recovered": 0,
+            "outside_recovered_pct": 0.0,
+            "raw_recall100_pct": 75.0,
+            "exp70_recall100_pct": 87.5,
+            "fused_recall100_pct": 87.5,
+            "fused_new_hits": 0,
+            "fused_lost_hits": 0,
+            "exact_ocf_vs_exp70": {
+              "control": 53.45233255624771,
+              "candidate": 53.45233255624771,
+              "delta_mean": 0.0,
+              "z": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "exact_ocf_vs_uniform": {
+              "control": 53.45233255624771,
+              "candidate": 53.45233255624771,
+              "delta_mean": 0.0,
+              "z": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "shuffled": {
+            "outside_recovered": 0,
+            "outside_recovered_pct": 0.0,
+            "raw_recall100_pct": 75.0,
+            "exp70_recall100_pct": 87.5,
+            "fused_recall100_pct": 87.5,
+            "fused_new_hits": 0,
+            "fused_lost_hits": 0,
+            "exact_ocf_vs_exp70": {
+              "control": 53.45233255624771,
+              "candidate": 53.45233255624771,
+              "delta_mean": 0.0,
+              "z": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "exact_ocf_vs_uniform": {
+              "control": 53.45233255624771,
+              "candidate": 53.45233255624771,
+              "delta_mean": 0.0,
+              "z": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      },
+      "mice2_upper_edge_decile_exploratory": {
+        "rows": 722,
+        "exp70_misses": 349,
+        "arms": {
+          "uniform": {
+            "outside_recovered": 46,
+            "outside_recovered_pct": 13.180515759312321,
+            "raw_recall100_pct": 32.825484764542935,
+            "exp70_recall100_pct": 51.66204986149584,
+            "fused_recall100_pct": 51.8005540166205,
+            "fused_new_hits": 5,
+            "fused_lost_hits": 4,
+            "exact_ocf_vs_exp70": {
+              "control": 23.309371531505004,
+              "candidate": 23.363443454546942,
+              "delta_mean": 0.05407191775842387,
+              "z": 0.3036686873356805,
+              "ci95": [
+                -0.3013905879317617,
+                0.39612454781823014
+              ]
+            },
+            "exact_ocf_vs_uniform": {
+              "control": 23.363443454546942,
+              "candidate": 23.363443454546942,
+              "delta_mean": 0.0,
+              "z": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "learned": {
+            "outside_recovered": 45,
+            "outside_recovered_pct": 12.893982808022923,
+            "raw_recall100_pct": 32.825484764542935,
+            "exp70_recall100_pct": 51.66204986149584,
+            "fused_recall100_pct": 51.8005540166205,
+            "fused_new_hits": 6,
+            "fused_lost_hits": 5,
+            "exact_ocf_vs_exp70": {
+              "control": 23.309371531505004,
+              "candidate": 23.33675658075433,
+              "delta_mean": 0.027385043965812535,
+              "z": 0.15589463194439912,
+              "ci95": [
+                -0.32476433842451047,
+                0.35843302065549243
+              ]
+            },
+            "exact_ocf_vs_uniform": {
+              "control": 23.363443454546942,
+              "candidate": 23.33675658075433,
+              "delta_mean": -0.02668687379261133,
+              "z": -0.578151583158948,
+              "ci95": [
+                -0.11767057723798707,
+                0.06651944342192442
+              ]
+            }
+          },
+          "shuffled": {
+            "outside_recovered": 43,
+            "outside_recovered_pct": 12.320916905444125,
+            "raw_recall100_pct": 32.13296398891966,
+            "exp70_recall100_pct": 51.66204986149584,
+            "fused_recall100_pct": 51.8005540166205,
+            "fused_new_hits": 5,
+            "fused_lost_hits": 4,
+            "exact_ocf_vs_exp70": {
+              "control": 23.309371531505004,
+              "candidate": 23.321416562283797,
+              "delta_mean": 0.01204502549528085,
+              "z": 0.0674954288121236,
+              "ci95": [
+                -0.34093113577760503,
+                0.3558907088883752
+              ]
+            },
+            "exact_ocf_vs_uniform": {
+              "control": 23.363443454546942,
+              "candidate": 23.321416562283797,
+              "delta_mean": -0.04202689226314302,
+              "z": -1.659994109073396,
+              "ci95": [
+                -0.09527689991993878,
+                0.0021783468223317056
+              ]
+            }
+          }
+        },
+        "minimum_upper_edge_share": 0.2971887550200803
+      }
+    }
+  },
+  "protocol": "Freeze outer stroke checkpoints, exp70 posteriors, and fusion. Spatial weights learned per mouse and fold with three inner rotations, each fitting on two of the first three repeats. Average squared positive partial correlations over channels and rotations, smooth by one cell, shrink halfway to uniform and clip. Shuffled control permutes 2\u00d72 tiles preserving the histogram. Exact OCF uses original gallery images. Mouse 2 upper edge defined without labels from exp70's two highest-posterior glyph images: at least 16 differing pixels, with half or more inside the top quarter of the gallery's vertical ink span.",
+  "promotion_gate_pass": false
+}

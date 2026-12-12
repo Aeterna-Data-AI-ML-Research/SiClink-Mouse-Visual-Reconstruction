@@ -1,0 +1,361 @@
+{
+  "ALLOW_KAGGLE_SUBMIT": false,
+  "exp192_locked": true,
+  "folds": {
+    "0": {
+      "mice1": {
+        "settings": {
+          "mix": 0.02,
+          "inner_abstain_preferred": true,
+          "inner_exact_deltas": [
+            [
+              0.016277428085225764,
+              -0.0028046230277085755,
+              0.0027315801428269976
+            ],
+            [
+              -0.013874063196108321,
+              -0.00978859582480666,
+              0.007219803755729563
+            ],
+            [
+              -0.0059698484796754285,
+              -0.02487615823481698,
+              -0.034174469090247336
+            ]
+          ]
+        },
+        "rows": 7224,
+        "exp70_misses": 2843,
+        "rf_available": 328,
+        "stroke_available": 413,
+        "both_available": 96,
+        "union_available": 645,
+        "oracle_union_recall_pct": 69.57364341085271,
+        "recovered": 3,
+        "recovered_from_union": 2,
+        "recovered_rf_only": 0,
+        "recovered_stroke_only": 0,
+        "recovered_both": 2,
+        "displaced": 1,
+        "mean_union_size": 227.85589700996678,
+        "changed_predictions": 27,
+        "recall100": {
+          "control": 60.64507198228129,
+          "candidate": 60.67275747508306,
+          "delta_mean": 0.027685492801771867,
+          "z": 1.0311847505276879,
+          "se_boot": 0.02684823722189877,
+          "ci95": [
+            -0.027685492801771874,
+            0.08305647840531562
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        },
+        "exact_ocf": {
+          "control": 24.37999725341797,
+          "candidate": 24.380990982055664,
+          "delta_mean": 0.0009947440948993266,
+          "z": 0.06558530537428658,
+          "se_boot": 0.015167179434820877,
+          "ci95": [
+            -0.029720892848762562,
+            0.03156011747165373
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        }
+      },
+      "mice2": {
+        "settings": {
+          "mix": 0.15,
+          "inner_abstain_preferred": false,
+          "inner_exact_deltas": [
+            [
+              0.018775269834702197,
+              0.025235011860117697,
+              0.046631016736542796
+            ],
+            [
+              -0.0023997524383984263,
+              0.026323484952003585,
+              0.0774953353444603
+            ],
+            [
+              0.013199604758920595,
+              0.01743350690385432,
+              0.022563152601024507
+            ]
+          ]
+        },
+        "rows": 7224,
+        "exp70_misses": 3820,
+        "rf_available": 415,
+        "stroke_available": 479,
+        "both_available": 103,
+        "union_available": 791,
+        "oracle_union_recall_pct": 58.0703211517165,
+        "recovered": 30,
+        "recovered_from_union": 22,
+        "recovered_rf_only": 9,
+        "recovered_stroke_only": 10,
+        "recovered_both": 3,
+        "displaced": 29,
+        "mean_union_size": 224.58693244739757,
+        "changed_predictions": 359,
+        "recall100": {
+          "control": 47.120708748615726,
+          "candidate": 47.13455149501661,
+          "delta_mean": 0.01384274640088595,
+          "z": 0.12827996708507797,
+          "se_boot": 0.10791042994035967,
+          "ci95": [
+            -0.19379844961240308,
+            0.23532668881506089
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        },
+        "exact_ocf": {
+          "control": 20.659271240234375,
+          "candidate": 20.792341232299805,
+          "delta_mean": 0.1330716015888607,
+          "z": 2.7840022226179184,
+          "se_boot": 0.047798669306997776,
+          "ci95": [
+            0.04234216835015636,
+            0.2322684564760753
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        }
+      },
+      "pooled": {
+        "rows": 14448,
+        "exp70_misses": 6663,
+        "rf_available": 743,
+        "stroke_available": 892,
+        "both_available": 199,
+        "union_available": 1436,
+        "oracle_union_recall_pct": 63.821982281284605,
+        "recovered": 33,
+        "recovered_from_union": 24,
+        "recovered_rf_only": 9,
+        "recovered_stroke_only": 10,
+        "recovered_both": 5,
+        "displaced": 30,
+        "mean_union_size": 226.22141472868216,
+        "changed_predictions": 386,
+        "recall100": {
+          "control": 53.8828903654485,
+          "candidate": 53.903654485049834,
+          "delta_mean": 0.02076411960132887,
+          "z": 0.37342801508899115,
+          "se_boot": 0.05560407565131555,
+          "ci95": [
+            -0.08997785160575861,
+            0.13150609080841638
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        },
+        "exact_ocf": {
+          "control": 22.519634246826172,
+          "candidate": 22.586666107177734,
+          "delta_mean": 0.06703317799045398,
+          "z": 2.6537366796113635,
+          "se_boot": 0.02525992066412215,
+          "ci95": [
+            0.018246476070033355,
+            0.11909130508717508
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        }
+      }
+    },
+    "1": {
+      "mice1": {
+        "settings": {
+          "mix": 0.15,
+          "inner_abstain_preferred": false,
+          "inner_exact_deltas": [
+            [
+              -0.037888358069680717,
+              -0.03357437916372306,
+              -0.033369965859557836
+            ],
+            [
+              -0.030087550217131043,
+              0.014605099642659604,
+              0.008625617719039832
+            ],
+            [
+              -0.016645921491177242,
+              0.04823432405657679,
+              0.0716736277076493
+            ]
+          ]
+        },
+        "rows": 7224,
+        "exp70_misses": 2718,
+        "rf_available": 342,
+        "stroke_available": 413,
+        "both_available": 91,
+        "union_available": 664,
+        "oracle_union_recall_pct": 71.56699889258029,
+        "recovered": 31,
+        "recovered_from_union": 26,
+        "recovered_rf_only": 3,
+        "recovered_stroke_only": 14,
+        "recovered_both": 9,
+        "displaced": 28,
+        "mean_union_size": 226.17123477297895,
+        "changed_predictions": 217,
+        "recall100": {
+          "control": 62.37541528239203,
+          "candidate": 62.41694352159468,
+          "delta_mean": 0.0415282392026578,
+          "z": 0.3957156666580722,
+          "se_boot": 0.10494464258485195,
+          "ci95": [
+            -0.1661129568106312,
+            0.24916943521594684
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        },
+        "exact_ocf": {
+          "control": 24.953611373901367,
+          "candidate": 24.955419540405273,
+          "delta_mean": 0.0018055478599776462,
+          "z": 0.04057387889012499,
+          "se_boot": 0.044500252609988605,
+          "ci95": [
+            -0.0855290326565207,
+            0.08945328367508917
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        }
+      },
+      "mice2": {
+        "settings": {
+          "mix": 0.15,
+          "inner_abstain_preferred": false,
+          "inner_exact_deltas": [
+            [
+              0.020926591631846042,
+              0.025900333558734206,
+              0.012611876756513896
+            ],
+            [
+              -0.018490900496971833,
+              -0.019682728240920325,
+              0.0032506605583435912
+            ],
+            [
+              -0.007936916610067206,
+              -0.03082599876198922,
+              -0.006635733551097207
+            ]
+          ]
+        },
+        "rows": 7224,
+        "exp70_misses": 4032,
+        "rf_available": 466,
+        "stroke_available": 509,
+        "both_available": 116,
+        "union_available": 859,
+        "oracle_union_recall_pct": 56.07696566998892,
+        "recovered": 38,
+        "recovered_from_union": 32,
+        "recovered_rf_only": 2,
+        "recovered_stroke_only": 19,
+        "recovered_both": 11,
+        "displaced": 31,
+        "mean_union_size": 228.5094130675526,
+        "changed_predictions": 310,
+        "recall100": {
+          "control": 44.18604651162791,
+          "candidate": 44.28294573643411,
+          "delta_mean": 0.09689922480620154,
+          "z": 0.8395671689156817,
+          "se_boot": 0.11541569083906518,
+          "ci95": [
+            -0.12458471760797342,
+            0.3183831672203766
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        },
+        "exact_ocf": {
+          "control": 20.30817413330078,
+          "candidate": 20.321815490722656,
+          "delta_mean": 0.013642488325949127,
+          "z": 0.410304371316881,
+          "se_boot": 0.03324967823804376,
+          "ci95": [
+            -0.051952169068231926,
+            0.07801199394009033
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        }
+      },
+      "pooled": {
+        "rows": 14448,
+        "exp70_misses": 6750,
+        "rf_available": 808,
+        "stroke_available": 922,
+        "both_available": 207,
+        "union_available": 1523,
+        "oracle_union_recall_pct": 63.821982281284605,
+        "recovered": 69,
+        "recovered_from_union": 58,
+        "recovered_rf_only": 5,
+        "recovered_stroke_only": 33,
+        "recovered_both": 20,
+        "displaced": 59,
+        "mean_union_size": 227.34032392026577,
+        "changed_predictions": 527,
+        "recall100": {
+          "control": 53.28073089700997,
+          "candidate": 53.349944629014395,
+          "delta_mean": 0.06921373200442969,
+          "z": 0.8981675542332638,
+          "se_boot": 0.07706104688174267,
+          "ci95": [
+            -0.08305647840531559,
+            0.21456256921373204
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        },
+        "exact_ocf": {
+          "control": 22.630891799926758,
+          "candidate": 22.63861846923828,
+          "delta_mean": 0.007724025320769148,
+          "z": 0.27340443829377975,
+          "se_boot": 0.028251279931562394,
+          "ci95": [
+            -0.05031318801186013,
+            0.0645050732202308
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        }
+      }
+    }
+  },
+  "seed": 22603,
+  "mix_grid": [
+    0.02,
+    0.06,
+    0.15
+  ],
+  "protocol": "Deduplicate exp70, RF and uniform stroke-map top-100 lists and retain score and rank features from all three. Learn glyph correctness with gradient boosting using all positives and 8% uniformly sampled negatives on inner repeats. Cross-fit each inner calibration rotation using the other two rotations; choose the nonzero probability redistribution fraction with highest exact inner OCF, reporting cells that favor abstention. Refit the ranker on all three inner rotations, then evaluate repeat four with frozen exp70 and unchanged expected-OCF decode. No outer tuning.",
+  "promotion_gate_pass": false,
+  "wall_s": 925.0298381249995
+}
