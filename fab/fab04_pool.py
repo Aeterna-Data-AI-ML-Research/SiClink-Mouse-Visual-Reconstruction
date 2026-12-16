@@ -27,7 +27,7 @@ def similarity(z):
     x = z.mean(2)
     x = x - x.mean(1, keepdims=True)
     noise = ((z - z.mean(2, keepdims=True)) ** 2).mean((1, 2)) / (n - 1)
-    share = np.clip(x.var(1) - noise, 0, None) / x.var(1)
+    share = np.clip(x.var(1) - noise, 0, None) / np.maximum(x.var(1), 1e-12)        # a silent feature carries no weight
     out = [[None] * S for _ in range(S)]
     for s in range(S):
         for t in range(S):
