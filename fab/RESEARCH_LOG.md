@@ -573,10 +573,40 @@ Mean fused logits over four sessions per mouse, then EU decode. Fold-labeled gai
 logit_pool (+28 OCF), but public label-free 10v10 falls to ~26% and split-half to ~39 OCF (94%
 rows change). NPZ not kept in `fab04_t1_chain`; see `runs/fab11_logit_pool/REPORT.json`.
 
+## FAB-13 — margin-gated fusion and R10 consensus (CPU) — rejected
+
+`fab13_decode_variants`: gate CNN term by shipped posterior margin; R10a=R10b else R20.
+Margin gate loses on folds (−0.78 to −1.50 OCF, z ~−2 to −3.5); public 15% rows change, split-half
+worse. Consensus moves 0.26% of rows (halves rarely agree on R20). Report: `fab/runs/fab13_variants/`.
+
+## FAB-14 — asymmetric τ (CPU) — no gate
+
+`(0.12, 0.16)` mice2: best read f5→f4 +0.25 OCF (z 1.43); `(0.08, 0.12)` mice1: +0.04 (z 0.2).
+Keep uniform τ=0.12/0.12 for the default candidate.
+
 ## FAB-12 — shipped EU guard (CPU) — rejected
 
 Per query, take fused EU argmax only when `EU_fused >= EU_shipped` (`fab12_ship_guard`).
 At margin 0, fold means drop 0.93–1.18 OCF (z ~−2.4 to −3.0). Do not use.
+
+## FAB-15 — fused vs shipped miss analysis (CPU)
+
+Outer folds 4+5, R4 per-session decode (τ 0.12/0.12, forest EU): 5,440 query-rows; **1,659**
+ship→fuse pick changes (30.5%). Mean Δ **+3.60** OCF (fused wins 985 / hurts 674); when picks differ,
+avg gain **+43.4** vs hurt **−34.3**. mice2 changes **38.5%** of rows (+4.04 mean Δ) vs mice1 **22.5%**
+(+3.15). Hints: hurts are large but rarer; mice2 drives most churn. Artifacts: `fab/runs/fab15_miss/`.
+
+## FAB-16 — honest decode variants (CPU) — rejected
+
+Fold-honest R4 screen vs FAB-07 baseline (fused logits + τ 0.12/0.12 + EU argmax):
+
+| variant | f4→f5 Δ | z | f5→f4 Δ | z |
+|---|---|---|---|---|
+| posterior argmax (no EU) | +0.02 | 0.10 | −0.16 | −0.72 |
+| EU mix 85% fused / 15% shipped | −0.0003 | −0.002 | +0.22 | 1.04 |
+| per-row logit spread | −1.31 | −4.54 | −0.79 | −2.89 |
+
+No variant clears Δ≥0.30 & z≥2.5. Report: `fab/runs/fab16_decode/REPORT.json`. Default unchanged.
 
 ## Disclosures
 
