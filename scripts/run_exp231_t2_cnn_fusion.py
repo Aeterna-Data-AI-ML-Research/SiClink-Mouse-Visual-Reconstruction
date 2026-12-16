@@ -309,6 +309,24 @@ def predict_shared(states, units, sessions, images):
     return out.astype(np.float64)
 
 
+def predict_session(states, units, sessions, images):
+    """Per-session readout templates — eigenpack calibration matches EXP228, not shared-only."""
+    import torch
+    import scripts.exp228_whitened_v1_cnn as E
+
+    acc = None
+    net, _ = make_encoder(units, sessions)
+    for st in states:
+        net.load_state_dict(st)
+        pred = E.predict(net, images, tta=True, shared=False)
+        acc = pred if acc is None else acc + pred
+    del net
+    torch.mps.empty_cache()
+    out = acc / len(states)
+    assert out.shape == (sessions, len(images), units * BINS) and np.isfinite(out).all()
+    return out.astype(np.float64)
+
+
 def load_states(ckpts, units, sessions, epochs):
     import torch
 
@@ -468,10 +486,14 @@ def cnn_cell(fold, mouse, session_ix, query_ix, tag, seeds_full):
     proxy_states, _ = load_states(proxy_ck, U, S, [PROXY_EPOCHS] * len(proxy_ck))
     full_states, nparam = load_states(full_ck, U, S, [FULL_EPOCHS] * len(full_ck))
     mu = predict_shared(full_states, U, S, images)
-    proxy_mu = np.stack([predict_shared([st], U, S, images) for st in proxy_states], 0)
-    pred = np.concatenate([p[cal] for p in proxy_mu for _ in range(2)])
-    true = np.concatenate([z_proxy[:, cal, r].reshape(-1, D) for _ in proxy_states for r in range(2)])
-    pack = E.fit_eigenpack(E.residual_cov(z_full), mu, pred, true, n=1)
+    mu_sess = predict_session(full_states, U, S, images)
+    proxy_sess = np.stack([predict_session([st], U, S, images) for st in proxy_states], 0)
+    assert proxy_sess.shape == (len(proxy_states), S, N_SEEN, D)
+    pred = np.concatenate([pr[:, cal].reshape(-1, D) for pr in proxy_sess], 0)
+    true = np.concatenate([z_proxy[:, cal, 2].reshape(-1, D) for _ in proxy_states], 0)
+    n_cal = len(proxy_states) * S * len(cal)
+    assert pred.shape == true.shape == (n_cal, D), (pred.shape, true.shape, n_cal, D)
+    pack = E.fit_eigenpack(E.residual_cov(z_full[:, :, :3]), mu_sess.reshape(-1, D), pred, true, n=1)
     pack["n"] = 4
     pack["V"] = np.einsum("dk,de,ek->k", pack["basis"], E.residual_cov(q_day[None].astype(np.float64)), pack["basis"]).clip(0.02)
     pack = E.pick_kappa(pack, z_full[0, cal].mean(1), mu[cal], np.arange(len(cal)))
