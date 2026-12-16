@@ -73,6 +73,17 @@ def stage_run():
     )
     summary["hurt_when_changed"] = float(np.mean([x["delta"] for x in changed if x["delta"] < 0])) if any(x["delta"] < 0 for x in changed) else 0.0
     summary["gain_when_changed"] = float(np.mean([x["delta"] for x in changed if x["delta"] > 0])) if any(x["delta"] > 0 for x in changed) else 0.0
+    hurts = [x for x in changed if x["delta"] < 0]
+    summary["ship_wins_when_changed"] = dict(
+        n=len(hurts),
+        mean_hurt=float(np.mean([x["delta"] for x in hurts])) if hurts else 0.0,
+        by_session={str(s): dict(n=int(sum(1 for x in hurts if x["key"][2] == s)),
+                                  mean=float(np.mean([x["delta"] for x in hurts if x["key"][2] == s])))
+                    for s in range(4)},
+        by_mouse={m: dict(n=int(sum(1 for x in hurts if x["key"][1] == m)),
+                          mean=float(np.mean([x["delta"] for x in hurts if x["key"][1] == m])))
+                  for m in B.MICE},
+    )
     (OUT / "miss_summary.json").write_text(json.dumps(summary, indent=1))
     (OUT / "deltas.json").write_text(json.dumps(deltas[:500], indent=1))  # sample
     print(json.dumps(summary, indent=1), flush=True)

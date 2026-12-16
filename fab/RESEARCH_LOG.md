@@ -608,6 +608,16 @@ Fold-honest R4 screen vs FAB-07 baseline (fused logits + τ 0.12/0.12 + EU argma
 
 No variant clears Δ≥0.30 & z≥2.5. Report: `fab/runs/fab16_decode/REPORT.json`. Default unchanged.
 
+## FAB-17 — decode grid (CPU) — rejected
+
+Follow-up from FAB-16: mice1 shipped-only / mice2 fused **−2.10** (f4→f5, z −5.36); EU mix w=0.95 best read
+f5→f4 **+0.27** (z 2.55) but **Δ<0.30**; w=0.70 negative on f4→f5. Report: `fab/runs/fab17_decode/`.
+
+## FAB-18 — mice2-only EU mix (CPU) — rejected
+
+Blend shipped/fused EU on mice2 only (mice1 full fused): w∈{0.90,0.95,0.98}; best f5→f4 m2_mix_95
+**+0.19** (z 2.23). No gate. Report: `fab/runs/fab18_mice2_mix/`.
+
 ## Disclosures
 
 - The EXP228 standalone script (`scripts/exp228_whitened_v1_cnn.py`) used
