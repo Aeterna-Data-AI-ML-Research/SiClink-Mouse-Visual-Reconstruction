@@ -352,6 +352,40 @@ def stage_render():
     stage_outer(render=True)
 
 
+def stage_r16():
+    """R=16 read: the four session blocks of a mouse pooled (mean of per-block logits), one decode."""
+    from siclink.paired_gate import paired_sample_bootstrap_z
+    assert FOLD in OUTER_FOLDS
+    star = frozen_alpha()
+    c, fd, _ = shipped(FOLD)
+    sc = Scorer(c, fd, FOLD)
+    out = {}
+    try:
+        for tag in ("", "_render"):
+            cnn = [np.load(OUT / f"cnn{tag}_f{FOLD}_{m}.npy") for m in MICE]
+            for tau in (0.22, 0.08):
+                rows = {}
+                for name, alpha in (("SHIPPED", 0.0), ("FUSED", star)):
+                    per = []
+                    for mi in range(2):
+                        pooled = np.mean([fuse(fd["blocks"][mi * 4 + s][1].astype(np.float64), cnn[mi][s], alpha)
+                                          for s in range(4)], 0)
+                        picks = (c.posterior(pooled, tau) @ fd["U"].T).argmax(1)
+                        per.append(np.asarray(c.exact([picks], np.arange(340), fd["pix"], fd["imgs"], sc.memo, sc.pool),
+                                              float).ravel())
+                    rows[name] = np.stack(per)
+                z = paired_sample_bootstrap_z(rows["FUSED"].mean(0), rows["SHIPPED"].mean(0), seed=228)
+                key = f"tau{tau}_cnn_input_{'render' if tag else 'true_image'}"
+                out[key] = dict(shipped=float(rows["SHIPPED"].mean()), fused=float(rows["FUSED"].mean()),
+                                shipped_by_mouse=rows["SHIPPED"].mean(1).tolist(), fused_by_mouse=rows["FUSED"].mean(1).tolist(),
+                                delta=z["delta_mean"], z=z["z"])
+                log(f"f{FOLD} R16 {key}: shipped {out[key]['shipped']:.3f} fused {out[key]['fused']:.3f} "
+                    f"delta {z['delta_mean']:+.3f} z {z['z']:+.2f}")
+    finally:
+        sc.close()
+    (OUT / f"r16_f{FOLD}.json").write_text(json.dumps(dict(fold=FOLD, alpha=star, pooled="4 sessions per mouse", reads=out), indent=2))
+
+
 def stage_verdict():
     inner = json.loads((OUT / "inner.json").read_text())
     outer = {f: json.loads((OUT / f"outer_f{f}.json").read_text()) for f in OUTER_FOLDS} if inner["verdict"] == "GO_OUTER" else {}
@@ -367,4 +401,4 @@ if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     for stage in sys.argv[1:]:
         {"inner": stage_inner, "train": stage_train, "cnn": stage_cnn, "outer": stage_outer,
-         "render": stage_render, "verdict": stage_verdict}[stage]()
+         "render": stage_render, "r16": stage_r16, "verdict": stage_verdict}[stage]()

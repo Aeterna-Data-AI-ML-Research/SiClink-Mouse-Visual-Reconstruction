@@ -197,6 +197,82 @@ with true images.
   both gave +6.32 vs +6.00 over EXP79); Task 2 fusion (correlation with owned evidence 0.68–0.79,
   another agent is working that lane).
 
+## FAB-03 — refit on all 2,748 glyphs and clean-room Task 1 bank (recorded 2026-12-16 03:45, before any run)
+
+User-specified experiment `FAB-03_REFIT2748_CLEANROOM_T1`. No submission, no cloud, no package zip.
+
+- **Refit (gate met by FAB-02 / FAB-02b).** Per mouse: 10 full encoders (seeds 22811..22820, 12
+  epochs) on all 2,748 glyphs x 4 sessions x 4 repeats, plus 2 proxy encoders (seeds 22801/22802,
+  10 epochs) that hold out 340 glyphs (rng 22800) for the likelihood calibration. `Encoder4`,
+  loss, batch, learning rate and TTA exactly as FAB-02. FAB-02 validated a 3-seed ensemble; 10 seeds
+  is the user's choice and only lowers ensemble variance. About 30 min of local MPS.
+- **Hypothesis under test.** Public Task 1 shows 340 glyphs per block. 300 of them are the
+  Level-1 table entries of rank <= 3,048 that are absent from training (EXP227: every training
+  glyph is one of the first 3,048 entries, rendered pixel-exactly by Source Han Sans SC v2.005).
+  The other 40 are unknown. The shipped bank (`CAND_BITS`) fills them with ranks 3,049..3,088.
+  FAB-03 asks whether a better scorer can identify the 40 inside a permissive candidate pool.
+- **Scorer.** Shipped Task 1 evidence + 1.5 x CNN evidence (alpha frozen from FAB-02).
+- **Pool.** CJK Unified Ideographs U+4E00..U+9FFF, not in the 3,500 Level-1 table, Unihan
+  `kTotalStrokes` <= 13 (Unicode licence), pruned by visual half-glyph matching against the 300
+  unseen renders. No read of `ids.txt` or of any EXP227 artifact derived from it.
+- **Discovery.** Slack-row Sinkhorn per block: 300 sure columns with unit column mass, pool
+  columns sharing exactly 40 units of query mass; pooled over the 8 blocks, 300+M -> 300+80 ->
+  300+40, iterated to a fixed point.
+- **Success (user's rule, fixed in advance).** `T1_CLEANROOM_LOCKED` only if the two mice,
+  scored independently, agree on at least 20 of the 40 discovered characters **and** the 10-vs-10
+  repeat split-half identity agreement of the fused scorer is higher with the clean-room bank than
+  with `CAND_BITS` on both mice. Shuffled-query control must stay <= 1 %.
+- **Expected impact.** If the 40 are found: up to 40/340 = 11.8 % of Task 1 queries become
+  answerable, plus pixel-exact renders for the 300. If they are not in the pool (EXP227 found the
+  two mice agreeing on 1 of 40 with a similar pool), the result is a kill of the pool hypothesis;
+  the refit encoders and the Source Han renders of the 300 remain usable.
+- **Cost.** 30 min MPS, CPU for renders and scoring. Assets: font (SIL OFL 1.1), character table
+  (MIT), Unihan 17.0.0 (Unicode licence), all already on disk.
+
+## FAB-03 step 0 — R=16 pooled read on folds 4 and 5 (`stage_r16`)
+
+Public Task 1 queries have 20 trials; the folds have 4 trials per session. Pooling the four
+sessions of a mouse (16 trials per unseen glyph) is the closest validation analogue. Exact PNG OCF,
+340 glyphs x 2 mice, fused = shipped + 1.5 x CNN, paired glyph bootstrap z.
+
+| fold | tau | CNN input | shipped | fused | delta | z |
+|---|---|---|---|---|---|---|
+| 4 | 0.22 | true image | 89.367 | 90.429 | +1.062 | 1.52 |
+| 4 | 0.08 | true image | 93.451 | 95.122 | +1.672 | 2.38 |
+| 4 | 0.22 | binary render | 89.367 | 90.588 | +1.221 | 1.79 |
+| 4 | 0.08 | binary render | 93.451 | 94.607 | +1.156 | 1.64 |
+| 5 | 0.22 | true image | 89.801 | 90.965 | +1.163 | 1.69 |
+| 5 | 0.08 | true image | 92.141 | 94.982 | +2.842 | 4.24 |
+| 5 | 0.22 | binary render | 89.801 | 91.216 | +1.414 | 2.21 |
+| 5 | 0.08 | binary render | 92.141 | 95.305 | +3.164 | 5.02 |
+
+Reading: with 16 trials the shipped decoder is already near 90-93, so the fusion gain shrinks from
+about +4.5 (4 trials) to about +1.2 at tau 0.22. All eight reads are positive; only two clear
+z 2.5. These numbers assume the bank holds the right 340 glyphs. Sharper temperature (0.08) helps
+both arms at 16 trials.
+
+## FAB-03 deviations recorded before the discovery run
+
+- **The n=2,748 twin refit is gone.** `.cache_tmp/exp85_refit2748*` (refit `JointTwinV4`
+  checkpoints, `public_L79_R20.npz`, `rel_2748_power05.npz`) are dangling links. What survives:
+  the fused shipped logits on the shipped bank (`.cache_tmp/exp100_safe/t1_full_logits.npy`,
+  `.cache_tmp/exp99_t1_cal/public_exp85_logits.npz`) and the EXP84-v4 fold bag
+  (`.cache_tmp/exp84_v4/fold*.pt.bak_vol`).
+- **Consequence.** `w_cnn = 0` parity is shown with the surviving shipped logits: they reproduce
+  the exp85 archive 2,720/2,720 and the live exp121 package 2,720/2,720. `L79` is recomputed from
+  scratch for any bank and reproduces the exp79 archive 2,720/2,720. For new candidates the twin
+  term uses the v4 fold bag; on the shipped bank that path agrees with the exp85 archive on
+  2,569/2,720 choices (94.4 %). Both banks in the FAB-03 comparison use this same path, and the
+  exact shipped logits are reported as an extra reference row.
+- **Rectangular bank.** The cross-session self-training step of EXP79 (`refine_unseen`) assumes
+  one query per candidate, so discovery over 300+M candidates uses EXP79 without it. Square
+  340-banks use the full shipped path.
+- **Pool.** 9,336 code points pass the Unihan / table / font filter; the visual half-glyph match
+  with a stroke-sum constraint keeps the best 1,500.
+- **Four-day agreement.** A direct neural match of the same glyph across days is too weak to act
+  as a referee (5 % top-1 on training data with 4-repeat means), so chain agreement is measured
+  with the scorer itself: chains are linked with trials 1-10 and judged with trials 11-20.
+
 ## Disclosures
 
 - The EXP228 standalone script (`scripts/exp228_whitened_v1_cnn.py`) used
