@@ -650,6 +650,12 @@ Frozen `revised_f0_*` ship posteriors + `exp228b` `LL_t3_Cal_*` (CPU repair, fol
 `log(ship)+α·rowz(CNN)` then τ=2.0 sinkhorn **drops** mean OCF **~−6** (mice1) / **~−3** (mice2) vs
 exp69 shipped at every α∈{0.5…2.0}. No f4/f5 T3 logit cache on disk. Report: `fab/runs/fab22_t3_fusion/`.
 
+## FAB-23 — disagree-only EU guard (CPU) — rejected
+
+On rows where shipped vs fused EU argmax differ, revert to shipped when `EU_ship > EU_fuse`
+(FAB-12 style, but only on disagreements). Still loses **−0.76..−1.18** OCF (z ~−2.4..−2.95).
+Report: `fab/runs/fab23_disagree_guard/`.
+
 ## Disclosures
 
 - The EXP228 standalone script (`scripts/exp228_whitened_v1_cnn.py`) used
