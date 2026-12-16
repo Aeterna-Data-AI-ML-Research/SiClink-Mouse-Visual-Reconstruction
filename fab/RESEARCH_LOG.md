@@ -625,6 +625,31 @@ Blend shipped/fused EU on mice2 only (mice1 full fused): w∈{0.90,0.95,0.98}; b
 τ∈{0.10,0.11,0.13,0.14} both mice on fused R4 decode; best f4→f5 τ=0.11 **+0.13** (z 0.83). Keep 0.12/0.12.
 Report: `fab/runs/fab19_tau/REPORT.json`.
 
+## FAB-20 — disagreement / mice2 margin gates (CPU) — rejected
+
+FAB-15-motivated deployable gates on outer folds (R4):
+
+| variant | worst Δ | z (f4→f5) |
+|---|---|---|
+| fuse only when ship≠fuse EU pick | −2.37 | −6.10 |
+| mice1 disagree-only / mice2 full fuse | −1.62 | −5.75 |
+| mice2 disagree-only | −2.85 | −5.99 |
+| mice2 margin-gated α (mice1 full fuse) | −0.46 | −1.56 |
+
+All hurt vs fused baseline; no gate. Report: `fab/runs/fab20_margin_gate/REPORT.json`.
+
+## FAB-21 — EU mix w=0.95 public (CPU) — label-free only
+
+No NPZ write. **1.21%** R20 rows change vs FAB-07 fused decode; split-half OCF **+0.19** mice1 /
+**−0.22** mice2 vs fused baseline (10v10 ~unchanged). Does not clear fold gates; not a default lever.
+`fab/runs/fab21_eumix_public/public.json`.
+
+## FAB-22 — T3 shipped + α×CNN logits (CPU, fold 0) — rejected
+
+Frozen `revised_f0_*` ship posteriors + `exp228b` `LL_t3_Cal_*` (CPU repair, fold 0). T1-style
+`log(ship)+α·rowz(CNN)` then τ=2.0 sinkhorn **drops** mean OCF **~−6** (mice1) / **~−3** (mice2) vs
+exp69 shipped at every α∈{0.5…2.0}. No f4/f5 T3 logit cache on disk. Report: `fab/runs/fab22_t3_fusion/`.
+
 ## Disclosures
 
 - The EXP228 standalone script (`scripts/exp228_whitened_v1_cnn.py`) used
