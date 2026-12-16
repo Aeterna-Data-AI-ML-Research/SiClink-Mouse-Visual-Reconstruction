@@ -553,6 +553,26 @@ Noto bank output vs the saved exact/CleanTail pixels (same column index). Tail r
 mean 93.75 OCF; identified rows: 96.66. All 214 tail rows differ pixel-wise from Noto. This is
 not labeled Task 1 gain; it quantifies render mismatch on tail decisions when identities match.
 
+## FAB-10 — decode levers screened (CPU, folds 4–5)
+
+`fab10_decode_levers all` — exact OCF, fused + render CNN, R4 single-session decode.
+
+| lever | cross-read Δ | z | verdict |
+|---|---|---|---|
+| τ (0.16, 0.12) mice1 asym | −0.63 to −0.73 | ~−3.5 | reject (keep 0.12/0.12) |
+| τ (0.08, 0.12) | +0.04 | ~0.2 | no gate |
+| α 1.25 | +0.03 to +0.24 | 0.17–1.52 | no gate |
+| α 1.75 | −0.56 to −0.68 | ~−3.2 | reject |
+| logit mean over 4 sessions | +28 | ~28 | fold-oracle (4× same glyph); not public regime |
+
+Report: `fab/runs/fab10_levers/REPORT.json`. Default `task1_fused_2720.npz` unchanged.
+
+## FAB-11 — session logit pool on public (CPU) — rejected
+
+Mean fused logits over four sessions per mouse, then EU decode. Fold-labeled gain matches FAB-10
+logit_pool (+28 OCF), but public label-free 10v10 falls to ~26% and split-half to ~39 OCF (94%
+rows change). NPZ not kept in `fab04_t1_chain`; see `runs/fab11_logit_pool/REPORT.json`.
+
 ## Disclosures
 
 - The EXP228 standalone script (`scripts/exp228_whitened_v1_cnn.py`) used
