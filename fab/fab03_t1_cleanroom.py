@@ -18,7 +18,6 @@ from pathlib import Path
 
 import numpy as np
 from scipy.optimize import linear_sum_assignment
-from scipy.special import logsumexp
 
 import fab.cleanroom as guard
 from fab import fab03_render as R
@@ -85,6 +84,8 @@ def stage_cnn():
         ens = Ensemble(m)
         fit[m] = dict(kappa=ens.pack["kappa"], train_fit_r=ens.fit)
         banks = dict(rect=ens.templates(gray), cand=ens.templates(hires), tail=ens.templates(tail_gray))
+        np.savez(OUT / f"templates_{m}.npz", **banks)
+        np.savez(OUT / f"pack_{m}.npz", **{k: v for k, v in ens.pack.items()})
         for k, t in banks.items():
             for n in NAMES:
                 out[k][n].append(ens.ll(t, n))
@@ -107,11 +108,11 @@ def load(kind):
 
 
 # ───────────────────────── solver ─────────────────────────
-def slack_sinkhorn(logits, n_lock, n_orphan, tau, iters=400):
+def slack_sinkhorn(logits, n_lock, n_orphan, tau, tol=1e-5, max_iter=50_000):
     """Known-locked slack-row transport plan for one block.
 
     Rows: the queries (mass 1 each) plus one slack row of mass M - n_orphan that may only feed
-    the M pool columns (-inf on the locked columns, 0 on the pool). Columns: mass 1 everywhere.
+    the M pool columns (zero kernel on the locked columns, one on the pool). Columns: mass 1.
     A pool column therefore keeps query mass only if queries out-bid the slack row for it; the
     locked columns must be explained by queries. Returns the query rows of the plan."""
     Q, N = logits.shape
@@ -119,17 +120,20 @@ def slack_sinkhorn(logits, n_lock, n_orphan, tau, iters=400):
     assert Q == n_lock + n_orphan and M >= n_orphan
     x = logits - logits.mean(1, keepdims=True)
     x = x - x.mean(0)
-    logk = x / max(float(np.median(x.std(1))) * tau, 1e-5)
-    logr = np.zeros(Q)
+    x = x / max(float(np.median(x.std(1))) * tau, 1e-5)
+    kernel = np.exp(np.clip(x - x.max(1, keepdims=True), -60, 0))            # same clipping as the shipped posterior
+    mass = np.ones(Q)
     if M > n_orphan:
-        logk = np.vstack([logk, np.r_[np.full(n_lock, -np.inf), np.zeros(M)]])
-        logr = np.r_[logr, np.log(M - n_orphan)]
-    f, g = np.zeros(len(logk)), np.zeros(N)
-    for _ in range(iters):
-        f = logr - logsumexp(logk + g, axis=1)
-        g = -logsumexp(logk + f[:, None], axis=0)
-    plan = np.exp(logk + f[:, None] + g)
-    assert np.abs(plan.sum(0) - 1).max() < 1e-6 and np.abs(plan.sum(1) - np.exp(logr)).max() < 2e-2, np.abs(plan.sum(1) - np.exp(logr)).max()
+        kernel = np.vstack([kernel, np.r_[np.zeros(n_lock), np.ones(M)]])
+        mass = np.r_[mass, M - n_orphan]
+    v = np.ones(N)
+    for it in range(max_iter):
+        u = mass / (kernel @ v)
+        v = 1.0 / (kernel.T @ u)
+        if it % 50 == 49 and np.abs(u * (kernel @ v) - mass).max() < tol:
+            break
+    plan = kernel * u[:, None] * v
+    assert np.abs(plan.sum(0) - 1).max() < 1e-6 and np.abs(plan.sum(1) - mass).max() < 1e-3, np.abs(plan.sum(1) - mass).max()
     return plan[:Q]
 
 
@@ -206,6 +210,161 @@ def stage_discover():
     (OUT / "discover.json").write_text(json.dumps(report, ensure_ascii=False, indent=1))
 
 
+# ───────────────────────── square banks and label-free verification ─────────────────────────
+def banks340():
+    """Three 340-banks: the shipped bitmaps, the same identities rendered clean-room, and the
+    300 identified glyphs plus the 40 discovered by the fused scorer."""
+    chars, gray, tail, tail_gray = locked300()
+    uni_chars, uni_gray = universe()
+    found = json.loads((OUT / "discover.json").read_text())["Fused_FAB03"]["discovered"]["pooled"]
+    cols = np.r_[np.arange(N_LOCK), [uni_chars.index(c) for c in found]]
+    _, pub, hires = S.cand_bank()
+    cnn_rect, cnn_tail, cnn_cand = load("cnn_rect"), load("cnn_tail"), load("cnn_cand")
+    return dict(
+        CAND_BITS=dict(chars=chars + tail, l79_pix=pub, pix=hires, cnn=cnn_cand),
+        CleanTail340=dict(chars=chars + tail, pix=R.binarize(np.concatenate([gray, tail_gray])),
+                          cnn={n: np.concatenate([cnn_rect[n][:, :, :N_LOCK], cnn_tail[n]], 2) for n in NAMES}),
+        CleanRoom340=dict(chars=[uni_chars[i] for i in cols], pix=R.binarize(uni_gray[cols]),
+                          cnn={n: cnn_rect[n][:, :, cols] for n in NAMES}))
+
+
+def stage_square():
+    for name, bank in banks340().items():
+        kernel = S.kernel_for(bank.get("l79_pix", bank["pix"]))
+        base, twin = S.l79(kernel, NAMES, refine=True), S.l84(bank["pix"], NAMES)
+        ship = {n: S.arm_b_iso(base[n], twin[n]) for n in NAMES}
+        np.savez(OUT / f"square_{name}.npz", chars=np.array(bank["chars"]), pix=bank["pix"],
+                 util=S.forest_utility(bank.get("l79_pix", bank["pix"])),
+                 **{f"ship_{n}": ship[n] for n in NAMES}, **{f"cnn_{n}": bank["cnn"][n] for n in NAMES})
+        log(f"square bank {name} scored")
+
+
+def diagnose(L, shuffle=False):
+    """Label-free agreement of one scorer on one 340-bank. Chains are linked with trials 1-10
+    (one query per candidate and block, Hungarian) and judged with trials 11-20."""
+    rng = np.random.default_rng(SEED + 7)
+    A = np.stack([hungarian(x) for x in L["R10a"]])
+    zb = rowz(L["R10b"])
+    if shuffle:                                                     # second half read in a random query order
+        zb = np.stack([x[rng.permutation(340)] for x in zb])
+    Bh = np.stack([hungarian(x) for x in zb])
+    out, top = {}, []
+    for mi, m in enumerate(("m1", "m2")):
+        sl = slice(4 * mi, 4 * mi + 4)
+        same = A[sl] == Bh[sl]
+        out[f"{m}_10v10_ID%"] = float(same.mean() * 100)
+        out[f"{m}_10v10_ID%_orphan_columns"] = float(np.mean([s[np.argsort(a)[N_LOCK:]].mean() for s, a in zip(same, A[sl])]) * 100)
+        chain = sum(z[np.argsort(a)] for z, a in zip(zb[sl], A[sl]))            # (candidate chain, candidate)
+        top.append(chain.argmax(1))
+        out[f"{m}_4day_agree%"] = float((top[-1] == np.arange(340)).mean() * 100)
+        out[f"{m}_4day_agree%_orphan_columns"] = float((top[-1] == np.arange(340))[N_LOCK:].mean() * 100)
+    out["m1_m2_340_agree%"] = float((top[0] == top[1]).mean() * 100)
+    out["m1_m2_orphan40_chain_agree"] = int((top[0] == top[1])[N_LOCK:].sum())
+    return out
+
+
+def pair_ocf(pred, truth):
+    """Official PNG-parity OCF of image pairs (identical pairs are 100 by definition)."""
+    from multiprocessing import get_context
+    from fab.ocf_pool import _chunk
+    out = np.full(len(pred), 100.0)
+    diff = np.flatnonzero((pred != truth).any((1, 2)))
+    if len(diff):
+        jobs = [(pred[i], truth[i]) for i in np.array_split(diff, max(1, len(diff) // 16))]
+        with get_context("spawn").Pool(6) as pool:
+            out[diff] = np.concatenate(pool.map(_chunk, jobs, chunksize=1))
+    assert np.isfinite(out).all()
+    return out
+
+
+def stage_verify():
+    disc = json.loads((OUT / "discover.json").read_text())
+    gates = json.loads((OUT / "gates.json").read_text())
+    sq = {}
+    for name in ("CAND_BITS", "CleanTail340", "CleanRoom340"):
+        with np.load(OUT / f"square_{name}.npz") as z:
+            sq[name] = dict(chars=[str(c) for c in z["chars"]], pix=z["pix"], util=z["util"],
+                            ship={n: z[f"ship_{n}"].astype(np.float64) for n in NAMES},
+                            cnn={n: z[f"cnn_{n}"].astype(np.float64) for n in NAMES})
+        sq[name]["fused"] = {n: fuse(sq[name]["ship"][n], sq[name]["cnn"][n]) for n in NAMES}
+    exact = np.load(".cache_tmp/exp99_t1_cal/public_exp85_logits.npz")["logits"].astype(np.float64)   # shipped, n=2,748 twin
+    rows = [("CNN_2748_Alone", "CleanRoom340", diagnose(sq["CleanRoom340"]["cnn"]), disc["CNN_2748_Alone"]["orphan40_agree"]),
+            ("Shipped_2748", "CleanRoom340", diagnose(sq["CleanRoom340"]["ship"]), disc["Shipped_2748"]["orphan40_agree"]),
+            ("Fused_FAB03_CAND_BITS", "CAND_BITS", diagnose(sq["CAND_BITS"]["fused"]), None),
+            ("Fused_FAB03_CleanRoom340", "CleanRoom340", diagnose(sq["CleanRoom340"]["fused"]), disc["Fused_FAB03"]["orphan40_agree"]),
+            ("NegCtrl_Shuffled", "CleanRoom340", diagnose(sq["CleanRoom340"]["fused"], shuffle=True), disc["Fused_FAB03"]["negctrl_agree"])]
+    extra = [("Fused_FAB03_CleanTail340", "CleanTail340", diagnose(sq["CleanTail340"]["fused"]), None),
+             ("Shipped_exact_refit_twin", "CAND_BITS", diagnose(dict(R10a=exact[0], R10b=exact[1], R20=exact[2])), None),
+             ("Fused_exact_refit_twin", "CAND_BITS",
+              diagnose({n: fuse(exact[i], sq["CAND_BITS"]["cnn"][n]) for i, n in ((0, "R10a"), (1, "R10b"), (2, "R20"))}), None)]
+
+    # Split-half pairwise OCF of the decoded images, old bank against new bank.
+    ocf = {}
+    for name in ("CAND_BITS", "CleanTail340", "CleanRoom340"):
+        b = sq[name]
+        a_img, b_img = (b["pix"][S.decode(b["fused"][n], b["util"], TAU)].reshape(-1, 64, 64) for n in ("R10a", "R10b"))
+        v = pair_ocf(a_img, b_img).reshape(8, 340)
+        ocf[name] = dict(m1=float(v[:4].mean()), m2=float(v[4:].mean()))
+
+    fused_new, fused_old = rows[3][2], rows[2][2]
+    agree = disc["Fused_FAB03"]["orphan40_agree"]
+    beats = all(fused_new[f"{m}_10v10_ID%"] > fused_old[f"{m}_10v10_ID%"] for m in ("m1", "m2"))
+    control_ok = max(v for k, v in rows[4][2].items() if k.endswith("%")) <= 1.0
+    assert control_ok, rows[4][2]
+    locked = agree >= 20 and beats
+    verdict = "T1_CLEANROOM_LOCKED" if locked else "T1_CLEANROOM_NOT_LOCKED"
+
+    # Task 1 predictions: fused scorer, shipped decode, crisp clean-room renders.
+    final = "CleanRoom340" if locked else "CleanTail340"
+    b, ids = sq[final], S.sample_ids()
+    from scripts.exp32_expected_ocf import posterior
+    post = np.stack([posterior(x, TAU[i // 4]) for i, x in enumerate(b["fused"]["R20"])])
+    choice = np.stack([(p @ b["util"].T).argmax(1) for p in post])
+    pixels = b["pix"][choice].reshape(2720, 64, 64)
+    assert pixels.dtype == np.uint8 and set(np.unique(pixels)) == {0, 255} and len(set(ids.ravel())) == 2720
+    np.savez_compressed(OUT / "task1_cleanroom_2720.npz", sample_id=ids.ravel(), pixels=pixels, choice=choice.ravel(),
+                        posterior=post.reshape(2720, 340).astype(np.float16), bank_chars=np.array(b["chars"]), bank_pixels=b["pix"],
+                        bank=final, verdict=verdict, scorer="Shipped(L79 + EXP84-v4 twin, Arm_B_iso) + 1.5 * CNN_2748",
+                        tau=np.array(TAU), submitted=False)
+
+    r16 = {f: json.loads(Path(f"fab/runs/fab02_t1_shipped/r16_f{f}.json").read_text())["reads"] for f in (4, 5)}
+    wall = (time.time() - float((OUT / "start").read_text())) / 60
+    report = dict(
+        experiment="FAB-03_REFIT2748_CLEANROOM_T1", ALLOW_KAGGLE_SUBMIT=False, NO_SUBMIT=True, submitted=False,
+        f4_R16=r16[4], f5_R16=r16[5], gates=gates, pool=json.loads((OUT / "pool.json").read_text()),
+        cnn=json.loads((OUT / "cnn.json").read_text()), discovery=disc,
+        table=[dict(arm=a, bank=k, **d, m1_m2_orphan40_agree=o) for a, k, d, o in rows],
+        extra_rows=[dict(arm=a, bank=k, **d) for a, k, d, _ in extra],
+        split_half_pairwise_ocf=ocf, discovered_40="".join(disc["Fused_FAB03"]["discovered"]["pooled"]),
+        verdict=verdict, verdict_rule="orphan40_agree >= 20 and fused 10v10 ID% higher than CAND_BITS on both mice",
+        saved_bank=final, wall_minutes=wall,
+        definitions={"10v10_ID%": "queries given the same candidate by one-to-one assignment on trials 1-10 and on trials 11-20",
+                     "4day_agree%": "chains linked on trials 1-10 whose summed 4-day evidence on trials 11-20 has the linking candidate on top",
+                     "m1_m2_340_agree%": "candidates whose mice1 chain and mice2 chain have the same top candidate on trials 11-20",
+                     "m1_m2_orphan40_agree": "characters found by both mice when each discovers its own 40 from the pool",
+                     "NegCtrl_Shuffled": "trials 11-20 read in a random query order; discovery control gives mice2 a shuffled pool"},
+        disclosures=["twin term uses the EXP84-v4 fold bag; the n=2,748 twin refit is no longer on disk",
+                     "discovery over 300+M uses EXP79 without the square-only cross-session refinement",
+                     "optional readout-slot refinement not run"])
+    (OUT / "REPORT_fab03.json").write_text(json.dumps(report, ensure_ascii=False, indent=1))
+
+    def r(f, key):
+        x = r16[f][key]
+        return f"{x['shipped']:.3f}->{x['fused']:.3f} ({x['delta']:+.3f}, z {x['z']:.2f})"
+    print("(1) f4_R16 tau.22 " + r(4, "tau0.22_cnn_input_render") + " | tau.08 " + r(4, "tau0.08_cnn_input_render"))
+    print("    f5_R16 tau.22 " + r(5, "tau0.22_cnn_input_render") + " | tau.08 " + r(5, "tau0.08_cnn_input_render"))
+    print(f"    generator_2748_exact={gates['generator_2748_exact']} w0_exp85_parity={gates['w0_exp85_parity']:.4f} "
+          f"row_perm_err={gates['row_perm_err']:.1e} zero_gpl_verified={gates['zero_gpl_verified']}")
+    print("(2) arm | bank | m1_10v10_ID% | m2_10v10_ID% | m1_4day_agree% | m2_4day_agree% | m1_m2_340_agree% | m1_m2_orphan40_agree (/40)")
+    for a, k, d, o in rows + extra:
+        print(f"    {a} | {k} | {d['m1_10v10_ID%']:.1f} | {d['m2_10v10_ID%']:.1f} | {d['m1_4day_agree%']:.1f} | {d['m2_4day_agree%']:.1f} | "
+              f"{d['m1_m2_340_agree%']:.1f} | {'-' if o is None else o}")
+    print(f"    split-half pairwise OCF (m1, m2): " + ", ".join(f"{k} {v['m1']:.2f}/{v['m2']:.2f}" for k, v in ocf.items()))
+    print(f"(3) discovered 40: {report['discovered_40']}")
+    print(f"    verdict: {verdict} (orphan40 {agree}/40, beats CAND_BITS on both mice: {beats}); saved bank {final}")
+    print(f"wall-time {wall:.1f} min | ALLOW_KAGGLE_SUBMIT=False NO_SUBMIT=True | no submission made")
+
+
 # ───────────────────────── gates ─────────────────────────
 def snippet(fn):
     lines, start = inspect.getsourcelines(fn)
@@ -235,13 +394,19 @@ def stage_gates():
     S._mem["perm"] = perm
     moved = fuse(shipped_r20(), np.stack([cnn[b][perm[b]] for b in range(8)]))
     S._mem.pop("perm")
-    ship_err = max(float(np.abs(moved[b] - plain[b][perm[b]]).max()) for b in range(8))
+    # The EXP79 engine works in float32 on log-likelihoods of magnitude 1e5 (one ulp is 0.008), so the
+    # tolerance is applied in units of a query row's spread: the unit `fuse` and the decoder work in.
+    raw_err = max(float(np.abs(moved[b] - plain[b][perm[b]]).max()) for b in range(8))
+    ship_err = max(float(np.abs(moved[b] - plain[b][perm[b]]).max() / plain[b].std(1).min()) for b in range(8))
+    same_choice = all((moved[b].argmax(1) == plain[b][perm[b]].argmax(1)).all() for b in range(8))
     cnn_err = json.loads((OUT / "cnn.json").read_text())["row_perm_err_cnn"]
     row_perm_err = max(ship_err, cnn_err)
-    assert row_perm_err <= 1e-4, (ship_err, cnn_err)
+    assert row_perm_err <= 1e-4 and same_choice, (ship_err, cnn_err, same_choice)
     assert guard.verified()
     gates = dict(generator_2748_exact=True, w0_exp85_parity=parity["w0_cached_live_logits_vs_exp85_archive"] / 2720,
-                 parity=parity, row_perm_err=row_perm_err, zero_gpl_verified=True)
+                 parity=parity, row_perm_err=row_perm_err, row_perm_err_units="query-row standard deviations",
+                 row_perm_abs_err_float32_logits=raw_err, row_perm_abs_err_cnn_float64=cnn_err, row_perm_same_choices=same_choice,
+                 zero_gpl_verified=True)
     (OUT / "gates.json").write_text(json.dumps(gates, indent=1))
     log(json.dumps(gates))
 

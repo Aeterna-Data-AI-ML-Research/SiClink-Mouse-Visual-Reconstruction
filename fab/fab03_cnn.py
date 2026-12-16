@@ -38,7 +38,7 @@ def test_trials(m):
             assert np.array_equal(np.diff(b.group_ptr), np.full(340, 20)) and b.group_ptr[0] == 0
             assert np.array_equal(np.asarray(b.sample_ids).astype(str), ids[d])        # same row order as the shipped path
             days.append(np.sqrt(raw.astype(np.float32) + 0.375).reshape(340, 20, U * E.BINS))
-        z = ((np.stack(days) - mu[:, 0]) / sd[:, 0]).astype(np.float32)
+        z = ((np.stack(days) - mu) / sd).astype(np.float32)
         assert z.shape == (4, 340, 20, E.UNITS[m] * E.BINS) and np.isfinite(z).all()
         _mem["z", m] = z
     return _mem["z", m]
@@ -80,9 +80,41 @@ class Ensemble:
 
     def ll(self, templates, name="R20", perm=None):
         """(4 sessions, 340, N) log-likelihood of the mean of the trial slice under each template."""
-        z = test_trials(self.m)[:, :, SLICES[name]]
+        z = test_trials(self.m)[:, :, SLICES[name]].astype(np.float64)     # float64: likelihood rows must not depend on row order
         if perm is not None:
             z = np.stack([z[s][perm[s]] for s in range(4)])
         pack = dict(self.pack, n=z.shape[2])
         pack["V"] = np.einsum("dk,de,ek->k", pack["basis"], self.E.residual_cov(z), pack["basis"]).clip(0.02)
         return np.stack([self.E.ll_calibrated_eigen(z[s].mean(1), templates[s], pack) for s in range(4)])
+
+
+def full_nets(m):
+    """The ten full encoders only (the calibration pack is read from disk)."""
+    import torch
+    import scripts.exp228_whitened_v1_cnn as E
+    nets = []
+    for seed in F.FULL_SEEDS:
+        state = torch.load(F.CKPT / f"{m}-full{seed}.pt", map_location="cpu", weights_only=True)
+        assert len(state["losses"]) == E.FULL_EPOCHS
+        net = B.encoder(m)
+        net.load_state_dict(state["model"])
+        nets.append(net)
+    return nets
+
+
+def templates_of(nets, gray):
+    import scripts.exp228_whitened_v1_cnn as E
+    assert gray.dtype == np.uint8 and gray.shape[1:] == (64, 64)
+    x = E.tensor(gray[:, None].astype(np.float32) / 255.0)
+    return np.mean([E.predict(n, x, tta=True, shared=False) for n in nets], 0)
+
+
+def ll_saved(m, templates, name="R20", out=Path("runs/fab03_t1_cleanroom")):
+    """Likelihood from saved templates and the saved calibration pack (no network needed)."""
+    import scripts.exp228_whitened_v1_cnn as E
+    with np.load(out / f"pack_{m}.npz") as z:
+        pack = {k: z[k] for k in z.files}
+    q = test_trials(m)[:, :, SLICES[name]].astype(np.float64)
+    pack["n"] = q.shape[2]
+    pack["V"] = np.einsum("dk,de,ek->k", pack["basis"], E.residual_cov(q), pack["basis"]).clip(0.02)
+    return np.stack([E.ll_calibrated_eigen(q[s].mean(1), templates[s], pack) for s in range(4)])
