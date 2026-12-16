@@ -103,20 +103,21 @@ def stage_fold():
 def stage_fold_fused():
     """Same tail-world emulation as `fold`, with the FAB-07 scorer on fold blocks (font-render CNN)."""
     import fab.fab02_t1_shipped_fusion as B
-    from fab import fab06_openset as O
     from scripts.exp32_expected_ocf import posterior
     assert B.FOLD in B.OUTER_FOLDS
     star = B.frozen_alpha()
     FOLD_OUT.mkdir(parents=True, exist_ok=True)
     _, fd, _ = B.shipped(B.FOLD)
     cnn = [np.load(B.OUT / f"cnn_render_f{B.FOLD}_{m}.npy") for m in B.MICE]
-    table_gray, rank, wide, rest = O.open_set()
-    is_14plus = np.flatnonzero(rest >= 3048)
+    train_rank = np.array(json.loads((SRC / "generator.json").read_text())["train_rank"])
     report, memo = {}, {}
     for mi, m in enumerate(B.MICE):
         _, unseen, *_ = B.fold_data(m)
-        pix = R.binarize(np.concatenate([table_gray[rank[unseen]], wide]))
-        truth = pix[:340]
+        truth = R.binarize(np.load(SRC / "level1_gray.npy")[train_rank[unseen]])
+        assert truth.shape == (340, 64, 64)
+        is_14plus = np.flatnonzero(train_rank[unseen] >= 3048)
+        assert len(is_14plus) >= N_TAIL
+        pix = truth
         logits = [B.fuse(fd["blocks"][mi * 4 + s][1].astype(np.float64), cnn[mi][s], star) for s in range(4)]
         rng = np.random.default_rng(908 + B.FOLD)
         for n_real in N_REAL:
@@ -124,7 +125,7 @@ def stage_fold_fused():
             for _ in range(DRAWS):
                 tagged = rng.permutation(340)[:N_TAIL]
                 known = np.setdiff1d(np.arange(340), tagged)
-                decoys = 340 + rng.choice(is_14plus, N_TAIL - n_real, replace=False)
+                decoys = rng.choice(is_14plus, N_TAIL - n_real, replace=False)
                 cols = np.r_[known, tagged[:n_real], decoys]
                 P = [posterior(x[:, cols], TAU[mi]) for x in logits]
                 pick = np.stack([p.argmax(1) for p in P])
