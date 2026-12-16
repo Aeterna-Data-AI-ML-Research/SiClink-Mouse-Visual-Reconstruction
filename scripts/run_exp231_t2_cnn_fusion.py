@@ -78,6 +78,7 @@ EXP192_OCF = {
     1: {"mice1": 31.04494062818562, "mice2": 37.89872293199019},
 }
 PYTHON = "/Users/mz/.venvs/siclink/bin/python"
+BCI_PYTHON = "/Users/mz/.venvs/siclink-bci/bin/python"  # scipy 1.13; GEVP signs match the cached X10 bank
 T0 = time.time()
 OUT = ROOT / "runs" / "exp231_t2_cnn_fusion"
 paths = load_paths()
@@ -381,21 +382,49 @@ def aligned_x10(mouse, ctx, replay):
     return xb
 
 
+def _engine_tag(z) -> str:
+    if "engine" not in z.files:
+        return ""
+    return str(np.asarray(z["engine"]).reshape(-1)[0])
+
+
 def replay_exp192(fold: int, mouse: str, target: int):
-    """Average 5-shift EXP192 logits and MBR prediction for one (fold, mouse, day)."""
+    """Average 5-shift EXP192 logits and MBR prediction for one (fold, mouse, day).
+
+    CNN training stays on the siclink venv (scipy 1.17). EXP192 logits are rebuilt
+    under siclink-bci (scipy 1.13) so GEVP signs match the cached X10 bank. A
+    channel-sign patch on scipy 1.17 recovered k=0 but outer TTA missed EXP192
+    by 0.087 OCF (48.845 vs 48.932). Fail if bci parity misses the lock.
+    """
     import numpy as np
     import torch
     from scripts import run_t2_shift_stable_pseudo as replay
     from scripts.exp32_gaussian import add_evidence
     from siclink.exp121_core.common import exact_png, fold_ctx, kernel_t2, util_t2
 
-    assert replay.FOLD == fold, (replay.FOLD, fold)
     dest = fold_dir(fold) / f"exp192_{mouse}_d{target}.npz"
     if dest.exists():
         z = np.load(dest)
+        if _engine_tag(z) == "siclink-bci":
+            L, pred = z["L"].astype(np.float64), z["pred"].astype(np.int64)
+            assert L.shape == (G, G) and pred.shape == (G,) and np.isfinite(L).all()
+            return L, pred
+        dest.unlink()
+    if Path(sys.executable).resolve() != Path(BCI_PYTHON).resolve():
+        env = os.environ.copy()
+        env.update(FOLD=str(fold), EXP231_REPLAY_MOUSE=mouse, EXP231_REPLAY_TARGET=str(target),
+                   NO_SUBMIT="True", ALLOW_KAGGLE_SUBMIT="False")
+        log(f"EXP192 replay f{fold} {mouse} d{target} via siclink-bci")
+        subprocess.check_call([BCI_PYTHON, "-B", str(Path(__file__).resolve()), "replay192"], env=env, cwd=str(ROOT))
+        z = np.load(dest)
+        assert _engine_tag(z) == "siclink-bci"
         L, pred = z["L"].astype(np.float64), z["pred"].astype(np.int64)
-        assert L.shape == (G, G) and pred.shape == (G,) and np.isfinite(L).all()
+        assert L.shape == (G, G) and pred.shape == (G,)
         return L, pred
+    import scipy
+
+    assert scipy.__version__.startswith("1.13"), scipy.__version__
+    assert replay.FOLD == fold, (replay.FOLD, fold)
     ctx = fold_ctx(fold)
     ids, pix = ctx["ids"], ctx["pix"]
     kernel = kernel_t2(fold)
@@ -404,7 +433,7 @@ def replay_exp192(fold: int, mouse: str, target: int):
     ink = pix[ids].reshape(G, 16, 4, 16, 4).mean((2, 4)).reshape(G, -1).astype(np.float32)
     ink -= ink.mean(0)
     ink = replay.base.tens(16 * ink / np.maximum(np.linalg.norm(ink, axis=1, keepdims=True), 1e-8))
-    xb = aligned_x10(mouse, ctx, replay)
+    xb = replay.base.X10Builder(mouse, ctx)
     logits, lives, ldas, anchors, native_terms, _ = replay.prepare_cell(xb, mouse, target, kernel, H, ink, util)
     assert len(lives) == len(native_terms) == 5
     final = [live + replay.base.ALPHA * add_evidence(logits, z, None) for live, z in zip(lives, native_terms)]
@@ -419,12 +448,13 @@ def replay_exp192(fold: int, mouse: str, target: int):
         assert abs(float(sc.mean()) - EXP192_OCF[fold][mouse]) < 1e-3, (fold, mouse, float(sc.mean()), EXP192_OCF[fold][mouse])
         log(f"EXP192 parity f{fold} {mouse} outer OCF {float(sc.mean()):.4f}")
     tmp = dest.with_suffix(".partial.npz")
-    np.savez_compressed(tmp, L=L.astype(np.float32), pred=pred, med_row_std=np.median(L.std(1)))
+    np.savez_compressed(tmp, L=L.astype(np.float32), pred=pred, med_row_std=np.median(L.std(1)),
+                        engine=np.asarray(["siclink-bci"]))
     tmp.replace(dest)
     del xb, lives, ldas, native_terms, final
     if torch.backends.mps.is_available():
         torch.mps.empty_cache()
-    log(f"EXP192 logits f{fold} {mouse} d{target} med_row_std={float(np.median(L.std(1))):.3f}")
+    log(f"EXP192 logits f{fold} {mouse} d{target} med_row_std={float(np.median(L.std(1))):.3f} engine=siclink-bci")
     return L, pred
 
 
@@ -763,5 +793,10 @@ if __name__ == "__main__":
         run_all()
     elif cmd == "combine":
         combine()
+    elif cmd == "replay192":
+        mouse = os.environ["EXP231_REPLAY_MOUSE"]
+        target = int(os.environ["EXP231_REPLAY_TARGET"])
+        os.environ["FOLD"] = str(FOLD)
+        replay_exp192(FOLD, mouse, target)
     else:
         raise SystemExit(f"unknown command {cmd}")
