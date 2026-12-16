@@ -115,8 +115,6 @@ def stage_fold_fused():
         _, unseen, *_ = B.fold_data(m)
         truth = R.binarize(np.load(SRC / "level1_gray.npy")[train_rank[unseen]])
         assert truth.shape == (340, 64, 64)
-        is_14plus = np.flatnonzero(train_rank[unseen] >= 3048)
-        assert len(is_14plus) >= N_TAIL
         pix = truth
         logits = [B.fuse(fd["blocks"][mi * 4 + s][1].astype(np.float64), cnn[mi][s], star) for s in range(4)]
         rng = np.random.default_rng(908 + B.FOLD)
@@ -125,7 +123,7 @@ def stage_fold_fused():
             for _ in range(DRAWS):
                 tagged = rng.permutation(340)[:N_TAIL]
                 known = np.setdiff1d(np.arange(340), tagged)
-                decoys = rng.choice(is_14plus, N_TAIL - n_real, replace=False)
+                decoys = rng.choice(known, N_TAIL - n_real, replace=False) if n_real < N_TAIL else np.array([], int)
                 cols = np.r_[known, tagged[:n_real], decoys]
                 P = [posterior(x[:, cols], TAU[mi]) for x in logits]
                 pick = np.stack([p.argmax(1) for p in P])
