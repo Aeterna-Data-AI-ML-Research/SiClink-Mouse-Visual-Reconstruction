@@ -594,7 +594,9 @@ At margin 0, fold means drop 0.93–1.18 OCF (z ~−2.4 to −3.0). Do not use.
 Outer folds 4+5, R4 per-session decode (τ 0.12/0.12, forest EU): 5,440 query-rows; **1,659**
 ship→fuse pick changes (30.5%). Mean Δ **+3.60** OCF (fused wins 985 / hurts 674); when picks differ,
 avg gain **+43.4** vs hurt **−34.3**. mice2 changes **38.5%** of rows (+4.04 mean Δ) vs mice1 **22.5%**
-(+3.15). Hints: hurts are large but rarer; mice2 drives most churn. Artifacts: `fab/runs/fab15_miss/`.
+(+3.15). Hints: hurts are large but rarer; mice2 drives most churn. When fusion changes the pick and loses,
+674 rows at **−34.3** OCF mean (mice1 **−43.8**, mice2 **−29.1**); hurts spread evenly across sessions 0–3.
+Artifacts: `fab/runs/fab15_miss/`.
 
 ## FAB-16 — honest decode variants (CPU) — rejected
 
@@ -617,6 +619,11 @@ f5→f4 **+0.27** (z 2.55) but **Δ<0.30**; w=0.70 negative on f4→f5. Report: 
 
 Blend shipped/fused EU on mice2 only (mice1 full fused): w∈{0.90,0.95,0.98}; best f5→f4 m2_mix_95
 **+0.19** (z 2.23). No gate. Report: `fab/runs/fab18_mice2_mix/`.
+
+## FAB-19 — uniform τ sweep (CPU) — rejected
+
+τ∈{0.10,0.11,0.13,0.14} both mice on fused R4 decode; best f4→f5 τ=0.11 **+0.13** (z 0.83). Keep 0.12/0.12.
+Report: `fab/runs/fab19_tau/REPORT.json`.
 
 ## Disclosures
 
