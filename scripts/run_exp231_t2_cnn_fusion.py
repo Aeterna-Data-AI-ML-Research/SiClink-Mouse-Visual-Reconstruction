@@ -331,6 +331,38 @@ def fold_dir(fold: int) -> Path:
 
 
 # ───────────────────────── EXP192 replay ─────────────────────────
+def aligned_x10(mouse, ctx, replay):
+    """X10Builder whose k=0 features match the cached bank despite scipy GEVP sign flips.
+
+    The siclink venv (scipy 1.17) flips ~40 % of GEVP eigenvector signs vs the
+    siclink-bci cache. Channel-wise sign alignment recovers the cached k=0 view
+    so 5-shift TTA stays in the EXP192 feature frame. Fail if k=0 still mismatches.
+    """
+    xb = object.__new__(replay.base.X10Builder)
+    try:
+        replay.base.X10Builder.__init__(xb, mouse, ctx)
+    except AssertionError:
+        pass
+    rebuilt = replay.base.X10Builder.x10(xb, 3, "shift", 0)
+    cached = xb.X0[3]
+    assert rebuilt.shape == cached.shape
+    a, b = rebuilt.reshape(-1, rebuilt.shape[-1]), cached.reshape(-1, cached.shape[-1])
+    corr = (a * b).sum(0) / (np.linalg.norm(a, axis=0) * np.linalg.norm(b, axis=0) + 1e-12)
+    sign = np.where(corr < -0.5, -1.0, 1.0).astype(np.float32).reshape(1, 1, -1)
+    orig = replay.base.X10Builder.x10.__get__(xb, replay.base.X10Builder)
+
+    def x10(s, kind, k, _orig=orig, _sign=sign):
+        return (_orig(s, kind, k) * _sign).astype(np.float32)
+
+    xb.x10 = x10
+    aligned = xb.x10(3, "shift", 0)
+    np.testing.assert_allclose(aligned, cached, atol=2e-3)
+    nflip = int((sign.ravel() < 0).sum())
+    assert nflip == 0 or float(np.min(np.abs(corr[sign.ravel() < 0]))) > 0.99, (nflip, float(np.min(corr)))
+    log(f"X10 sign-align {mouse} flipped {nflip}/{sign.size} GEVP dims (scipy vs cache)")
+    return xb
+
+
 def replay_exp192(fold: int, mouse: str, target: int):
     """Average 5-shift EXP192 logits and MBR prediction for one (fold, mouse, day)."""
     import numpy as np
@@ -354,7 +386,7 @@ def replay_exp192(fold: int, mouse: str, target: int):
     ink = pix[ids].reshape(G, 16, 4, 16, 4).mean((2, 4)).reshape(G, -1).astype(np.float32)
     ink -= ink.mean(0)
     ink = replay.base.tens(16 * ink / np.maximum(np.linalg.norm(ink, axis=1, keepdims=True), 1e-8))
-    xb = replay.base.X10Builder(mouse, ctx)
+    xb = aligned_x10(mouse, ctx, replay)
     logits, lives, ldas, anchors, native_terms, _ = replay.prepare_cell(xb, mouse, target, kernel, H, ink, util)
     assert len(lives) == len(native_terms) == 5
     final = [live + replay.base.ALPHA * add_evidence(logits, z, None) for live, z in zip(lives, native_terms)]
