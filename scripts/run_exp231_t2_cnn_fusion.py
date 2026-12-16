@@ -41,10 +41,13 @@ import sys
 import time
 from pathlib import Path
 
+# Code lives in this file's repo (possibly a git worktree). Data/runs stay on Untitled
+# so other agents can checkout the shared worktree without deleting the runner.
+CODE_ROOT = Path(__file__).resolve().parents[1]
 ROOT = Path("/Volumes/pics/kaggle/SiClink/Untitled")
 os.chdir(ROOT)
-sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT / "sources/participant_package_en"))
+sys.path.insert(0, str(CODE_ROOT / "sources/participant_package_en"))
+sys.path.insert(0, str(CODE_ROOT))
 
 os.environ["COPYFILE_DISABLE"] = "1"
 os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
