@@ -21,7 +21,9 @@
     { "id": "FAB-20", "lever": "disagree-only / mice2 margin gates" },
     { "id": "FAB-21", "lever": "EU mix 0.95 public (label-free only; fold gate fail)" },
     { "id": "FAB-23", "lever": "disagree-only EU guard" },
-    { "id": "FAB-24", "lever": "CNN evidence temperature t on row-z term (α=1.5); pre-scale invariant" }
+    { "id": "FAB-24", "lever": "CNN evidence temperature t on row-z term (α=1.5); pre-scale invariant" },
+    { "id": "FAB-26", "lever": "convex pixel mix shipped-τ vs fused (gray ink); aborted" },
+    { "id": "FAB-27", "lever": "top-k exact-OCF MBR; fold-oracle at decode (not deployable)" }
   ],
   "rejected_npz": "runs/fab04_t1_chain/REJECTED_ALTERNATES.json",
   "user_banned": [

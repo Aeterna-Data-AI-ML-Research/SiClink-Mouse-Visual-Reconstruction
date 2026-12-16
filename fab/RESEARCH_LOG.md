@@ -650,6 +650,14 @@ Frozen `revised_f0_*` ship posteriors + `exp228b` `LL_t3_Cal_*` (CPU repair, fol
 `log(ship)+α·rowz(CNN)` then τ=2.0 sinkhorn **drops** mean OCF **~−6** (mice1) / **~−3** (mice2) vs
 exp69 shipped at every α∈{0.5…2.0}. No f4/f5 T3 logit cache on disk. Report: `fab/runs/fab22_t3_fusion/`.
 
+## EXP231 fold 1 (read-only) — `KILL_OUTER`
+
+`runs/exp231_t2_cnn_fusion/f1/REPORT.json` (inspect only; job untouched):
+
+- **w_star** = **0.25** (inner gain **+0.552** util vs w=0)
+- **FUSED vs EXP192:** pooled **Δ = −0.043**, **z = −0.214** (gates Δ≥0.30, z≥2.5)
+- **Verdict:** `KILL_OUTER`
+
 ## EXP231 fold 0 (read-only) — `KILL_OUTER`
 
 Inspect-only `runs/exp231_t2_cnn_fusion/f0/REPORT.json` (did not touch `exp231-wt` or the running job):
@@ -666,6 +674,23 @@ temperature `α·t·rowz(CNN)` (effective α=1.5·t): best f5→f4 **t=0.75** **
 (z −2.7..−5.4). No gate. Family closed with manifest. `fab/runs/fab24_cnn_temp/`.
 
 T1 decode **stopped** — full reject list: `fab/T1_DECODE_LEVER_MANIFEST.json` (mirror under `runs/fab04_t1_chain/`).
+
+## FAB-27 — top-k exact-OCF MBR (CPU) — rejected (fold-oracle)
+
+Fused posterior **top-4**, crisp uint8 bank glyphs only (no gray). Nested reads look huge
+(**f4→f5 Δ=+18.90, z≈30.5**; **f5→f4 Δ=+16.82, z≈29.3**) because decode picks
+`argmax_c OCF(render_c, GT_query)` among top-k — **uses fold truth at decode**, not a public
+regime. **Not deployable** (`deployable_pass=false`). Do not ship. `fab/runs/fab27_topk_mbr/`.
+
+## FAB-26 — convex pixel mix (aborted)
+
+Gray ink mix λ∈(0,1) when shipped-τ vs fused picks differ; **aborted** (no `REPORT.json`).
+Aligned with EXP230 gray expected-OCF kill (T3 **22.7→2.1**). Do not spend CPU on mid-λ blends.
+
+## EXP231 fold 2 (read-only) — `KILL_OUTER`
+
+`runs/exp231_t2_cnn_fusion/f2/REPORT.json`: **w_star=0.5**, FUSED vs EXP192 pooled **Δ=+0.192**, **z=0.664**
+(gate Δ≥0.30, z≥2.5). **Verdict:** `KILL_OUTER`.
 
 ## FAB-25 — EXP231 T2 w-grid on cached f0 (CPU)
 
