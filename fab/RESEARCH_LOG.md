@@ -273,6 +273,267 @@ both arms at 16 trials.
   as a referee (5 % top-1 on training data with 4-repeat means), so chain agreement is measured
   with the scorer itself: chains are linked with trials 1-10 and judged with trials 11-20.
 
+## FAB-03 result — `T1_CLEANROOM_NOT_LOCKED` (wall 85.1 min)
+
+Gates, all passed: generator pixel-exact on the 2,748 training images (`generator_2748_exact=True`);
+`w0_exp85_parity=1.0000` (cached live logits reproduce the exp85 archive and the live exp121 package
+2,720/2,720; `L79` recomputed from scratch reproduces the exp79 archive 2,720/2,720);
+`row_perm_err=5.2e-05` in query-row-std units with identical choices (raw 0.0214 on logits of
+magnitude 1e5, float32 rounding); `zero_gpl_verified=True`.
+
+Discovery over 300 identified + 1,500 pool glyphs, public blocks, 20 trials: the two mice agree on
+7/40 orphans with the fused scorer (shipped 4, CNN 4, shuffled-pool control 0-1). Positive control
+(40 identified glyphs hidden in the pool): recall 24/40 on mice1, 9/40 on mice2, 14/40 pooled.
+
+| row | m1 10v10 ID% | m2 10v10 ID% | m1 4-day | m2 4-day | m1/m2 340 | orphan40 |
+|---|---|---|---|---|---|---|
+| CNN_2748_Alone | 56.8 | 37.7 | 72.6 | 50.0 | 41.5 | 4 |
+| Shipped_2748 | 56.5 | 37.1 | 80.9 | 25.6 | 21.5 | 4 |
+| Fused_FAB03_CAND_BITS | 53.8 | 37.9 | 77.4 | 45.0 | 39.1 | - |
+| Fused_FAB03_CleanRoom340 | 61.0 | 42.6 | 79.4 | 48.2 | 41.2 | 7 |
+| NegCtrl_Shuffled | 0.3 | 0.4 | 0.0 | 0.0 | 0.6 | 1 |
+| Fused_CleanTail340 (extra) | 54.0 | 38.8 | 80.6 | 48.8 | 41.8 | - |
+| Shipped, exact refit twin (extra) | 53.8 | 32.9 | 75.0 | 26.8 | 24.4 | - |
+| Fused, exact refit twin (extra) | 56.0 | 37.6 | 80.6 | 45.3 | 38.5 | - |
+
+Verdict rule: locked needs `orphan40 >= 20/40` and a 10v10 win over CAND_BITS on both mice. The
+10v10 win is there (61.0 vs 53.8, 42.6 vs 37.9) but the 40 glyphs of CleanRoom340 were chosen on
+the same queries, so that win is selection-biased, and the orphan agreement is 7/40. Not locked.
+Saved bank: the 300 exact renders plus the shipped tail 40 (`CleanTail340`) in
+`runs/fab03_t1_cleanroom/task1_cleanroom_2720.npz`; report in `REPORT_fab03.json`.
+
+Side findings:
+- The shipped Noto bitmaps score 98.883 OCF against the exact Source Han renders, so exact
+  rendering is worth about +0.8 on Task 1 wherever the identity is right.
+- Wide universe (3,500 table glyphs + 1,500 pool = 5,000 columns). Share of columns that are
+  mutual nearest neighbours of a query in at least 2 of 4 mice1 blocks: identified 300 12.3 %,
+  shipped tail-40 5 % (2 columns), table glyphs with 14+ strokes 1.5 %, training glyphs 1.8 %,
+  pool 1.1 %. The shipped tail-40 and the compound pool sit at the false-match floor.
+- Per-query true-column top-1 among 1,800 candidates is about 33 % (mice1) and 5 % (mice2):
+  single-session evidence cannot name an orphan out of a large pool.
+
+## FAB-04 — cross-session pooling of Task 1 posteriors: rejected
+
+Pre-registration. Hypothesis: a mouse's four sessions show the same 340 glyphs; if queries can be
+linked across sessions without labels, pooling the four posteriors approaches the oracle (fold 4
+top-1 0.71 -> 0.99 mice1, 0.44 -> 0.89 mice2). Expected impact if links are 0.5 accurate: +15 OCF
+or more on Task 1. Cost: CPU minutes. Success: exact OCF gain on fold 5 at settings frozen on
+fold 4, and a truth-based check with real (not injected) links. Assets: fold evidence, fold CNN.
+
+Method (`fab04_pool.py`): soft links from the correlation of query-mean activity, calibrated so the
+mean row maximum equals a stated link accuracy; messages
+`log P_s[q,c] + lam * sum_t log(sum_q' W_st[q,q'] P_t[q',c])`, re-balanced each round.
+
+Emulation (`fab04_fold.py`, real fold evidence, real similarity plus injected truth up to a stated
+pairwise accuracy, settings frozen on fold 4: 3 rounds, lam 1), exact OCF:
+
+| fold | link accuracy | per-session | pooled | delta | z | oracle |
+|---|---|---|---|---|---|---|
+| 5 | 0.50 | 64.584 | 83.040 | +18.456 | 20.97 | 95.305 |
+| 5 | 0.65 | 64.584 | 89.419 | +24.835 | 26.63 | 95.305 |
+| 5 | 0.80 | 64.584 | 93.706 | +29.122 | 28.90 | 95.305 |
+| 4 (tuned on) | 0.50 | 65.092 | 83.374 | +18.282 | 20.70 | 94.607 |
+| 4 (tuned on) | 0.65 | 65.092 | 89.272 | +24.180 | 25.89 | 94.607 |
+| 4 (tuned on) | 0.80 | 65.092 | 93.244 | +28.152 | 27.84 | 94.607 |
+
+Why this does not transfer (`fab04_real_links.py`, truth-based, real links, fold 4):
+
+| world | real link accuracy m1 / m2 | per-session top-1 | best pooled change in top-1 | pooled at lam 1, 3 rounds, stated = true |
+|---|---|---|---|---|
+| 340 glyphs | 0.075 / 0.050 | 0.710 / 0.441 | +0.004 / +0.004 | -0.121 / -0.027 |
+| 80 glyphs | 0.136 / 0.118 | 0.889 / 0.709 | +0.004 / +0.006 | -0.064 / -0.036 |
+| 40 glyphs | 0.198 / 0.170 | 0.940 / 0.848 | +0.004 / +0.003 | -0.038 / -0.042 |
+| 20 glyphs | 0.272 / 0.198 | 0.988 / 0.912 | -0.001 / +0.002 | -0.034 / -0.017 |
+| 10 glyphs | 0.331 / 0.339 | 0.983 / 0.975 | -0.004 / -0.002 | -0.025 / -0.019 |
+
+- Raw-activity links are far weaker than the decoder: with only 10 glyphs they are right 33 % of
+  the time while the decoder is right 97 %.
+- The share of neural links that equal the decoder-implied link matches the true link accuracy
+  within 0.01 in every world (0.066 vs 0.075, 0.133 vs 0.136, 0.192 vs 0.198, 0.272 vs 0.272,
+  0.329 vs 0.331 on mice1). Neural links are right almost only where the decoder is already right
+  in both sessions, so they carry no new information. The emulation injected truth evenly over
+  easy and hard queries; that is where its gain came from.
+- Links from the evidence profile (correlation of log-posterior rows) reach 0.198 / 0.143 and
+  still lower top-1 (0.710 -> 0.628-0.699 mice1, 0.441 -> 0.389-0.436 mice2). By construction a
+  profile link holds nothing the per-session posteriors do not already hold.
+- Sensitivity with injected truth: understating the accuracy is safe (true 0.51 stated 0.15:
+  top-1 0.936 / 0.644), overstating is not (true 0.25 stated 0.70: 0.565 / 0.373).
+
+Public blocks, 20 trials, no labels (`fab04_public.py`):
+- Link accuracy read from the decoder agreement: 0.41 (mice1), 0.30 (mice2); with 10 trials
+  0.25 and 0.13.
+- 10v10 identity agreement at the frozen settings, link accuracy stated at the estimate above,
+  falls from 65.4 to 58.1 (mice1) and 42.9 to 36.0 (mice2); with the inflated 3-cycle estimate
+  it fell to 50.6 and 28.0. This check is biased against pooling (per-session model errors are
+  shared by both halves), so it is not decisive alone.
+- Cross-decoder check: pooling the shipped decoder and comparing with the per-session CNN (and
+  the reverse) changes their agreement by -0.06 to -0.15 at lam 1 and -0.04 to +0.03 at lam 0.3.
+  On the folds, drops of that size go with a top-1 loss; real gains go with -0.03 to +0.07.
+
+Estimators that failed and must not be reused: the 3-cycle consistency root as a link accuracy
+(reads 0.359 where truth is 0.078; chance is about 0.14); split-half link agreement as a lower
+bound (it is an upper bound on accuracy squared); a two-covariance likelihood-ratio linker (worse
+than plain correlation).
+
+Verdict: no pooled Task 1 file is produced. Reopen only with a link source that is right where
+the decoder is wrong.
+
+## FAB-05 — temperature of the fused scorer
+
+Pre-registration. The shipped temperatures (0.16 mice1, 0.12 mice2) were set for the shipped
+evidence alone; the fused evidence is sharper. Expected impact +0.3 to +1.5 on Task 1. Cost: CPU
+minutes (exact OCF, memoised). Success: temperature picked on one outer fold beats the shipped
+temperature on the other with delta >= 0.30 and z >= 2.5.
+
+Exact OCF, fused = shipped + 1.5 x CNN (render input), per mouse (`fab05_tau.py scan`):
+
+| fold, regime | mouse | 0.03 | 0.05 | 0.08 | 0.12 | 0.16 | 0.22 | 0.30 |
+|---|---|---|---|---|---|---|---|---|
+| 4, one session (4 trials) | mice1 | 74.647 | 76.786 | 77.281 | 77.199 | 75.932 | 74.735 | 71.384 |
+| 5, one session (4 trials) | mice1 | 68.213 | 74.455 | 76.932 | 76.844 | 75.377 | 74.046 | 71.343 |
+| 4, four sessions pooled | mice1 | 97.586 | 98.491 | 98.266 | 97.877 | 97.636 | 96.661 | 94.682 |
+| 5, four sessions pooled | mice1 | 95.489 | 97.560 | 98.004 | 97.508 | 97.606 | 97.550 | 95.548 |
+| 4, one session (4 trials) | mice2 | 45.788 | 50.147 | 53.009 | 54.252 | 54.757 | 52.856 | 51.109 |
+| 5, one session (4 trials) | mice2 | 45.377 | 49.681 | 52.593 | 53.791 | 54.013 | 51.726 | 49.743 |
+| 4, four sessions pooled | mice2 | 75.317 | 88.228 | 90.948 | 90.001 | 86.660 | 84.514 | 76.811 |
+| 5, four sessions pooled | mice2 | 81.137 | 88.440 | 92.606 | 90.701 | 89.089 | 84.881 | 77.724 |
+
+Cross-fold read (`fab05_tau.py read`), both mice, against the shipped temperatures:
+
+| regime | arm | picked on | temperatures | read on | shipped tau | picked tau | delta | z |
+|---|---|---|---|---|---|---|---|---|
+| one session | fused | fold 4 | 0.08 / 0.16 | fold 5 | 64.584 | 65.472 | +0.888 | 2.68 |
+| one session | fused | fold 5 | 0.08 / 0.16 | fold 4 | 65.092 | 66.019 | +0.927 | 2.88 |
+| four sessions pooled | fused | fold 4 | 0.05 / 0.08 | fold 5 | 94.154 | 95.083 | +0.929 | 1.55 |
+| four sessions pooled | fused | fold 5 | 0.08 / 0.08 | fold 4 | 93.819 | 94.607 | +0.788 | 1.80 |
+| one session | shipped | fold 4 | 0.08 / 0.12 | fold 5 | 61.199 | 61.249 | +0.051 | 0.20 |
+| one session | shipped | fold 5 | 0.12 / 0.12 | fold 4 | 62.262 | 62.538 | +0.277 | 1.72 |
+
+The best temperature follows decoder accuracy, so it depends on the regime. Fold 0 (three
+sessions, weaker decoder, mice1 top-1 48 %) at alpha 1.5: mice1 65.328 at 0.08, 66.574 at 0.12,
+66.647 at 0.16; mice2 44.049 / 47.523 / 48.241. For mice2 the single-session read prefers 0.16
+and the pooled read 0.08, so 0.12 stays. For mice1, 0.12 is the choice that never loses: +1.27
+(fold 4) and +1.47 (fold 5) on single sessions, -0.07 on fold 0, +0.24 / -0.10 pooled; 0.08 gains
+slightly more on folds 4 and 5 and loses 1.32 on fold 0.
+
+Decision: fused scorer uses 0.12 for both mice. Which regime the public blocks (20 trials, one
+session) sit in is not known from labels.
+
+Joint alpha x temperature read (`fab05_tau.py joint_read`), reference (1.5, 0.12 / 0.12):
+
+| regime | picked on | alpha / tau per mouse | read on | reference | picked | delta | z |
+|---|---|---|---|---|---|---|---|
+| one session | fold 4 | 1.0@0.08, 1.5@0.16 | fold 5 | 65.317 | 65.707 | +0.390 | 1.51 |
+| one session | fold 5 | 1.0@0.08, 1.5@0.16 | fold 4 | 65.725 | 66.241 | +0.516 | 1.81 |
+| four sessions pooled | fold 4 | 1.0@0.08, 1.5@0.08 | fold 5 | 94.105 | 95.305 | +1.200 | 2.22 |
+| four sessions pooled | fold 5 | 2.0@0.08, 1.5@0.08 | fold 4 | 93.939 | 94.607 | +0.668 | 1.51 |
+
+Alpha stays 1.5: the joint scan never clears the gate on single-session reads; pooled reads favour
+lower tau and sometimes lower alpha but are not the public regime.
+
+Fused vs shipped at the decision temperatures (`fab05_tau.py decision`, alpha 1.5, fused tau
+0.12/0.12):
+
+| fold | regime | shipped | fused | delta | z | delta m1 / m2 |
+|---|---|---|---|---|---|---|
+| 4 | one session | 62.262 | 65.725 | +3.464 | 6.52 | +2.671 / +4.256 |
+| 5 | one session | 61.199 | 65.317 | +4.118 | 7.05 | +4.416 / +3.820 |
+| 4 | four pooled | 92.449 | 93.939 | +1.490 | 2.38 | +0.366 / +2.614 |
+| 5 | four pooled | 92.245 | 94.105 | +1.859 | 3.20 | +0.539 / +3.179 |
+
+## FAB-06 — the 40 orphans and open-set column cost
+
+Pre-registration. If the 40 tail columns are wrong, forcing queries onto them should dominate the
+Task 1 loss; a clean-room or table extension might recover them. Expected impact uncertain (+0 to
++5 if identifiable). Success: both mice agree on >= 20/40 replacements with controls passing.
+
+Universe discovery (`fab06_universe.py`, 9,336 out-of-table columns + 300 locked, slack-row
+Sinkhorn, public 20 trials):
+
+| arm | mice1 / mice2 orphan40 agree | pooled agree | shuffled control | hidden-known recall (of 40) |
+|---|---|---|---|---|
+| shipped | 5 | 5 chars | 0 | 6 / 1 |
+| CNN | 2 | 2 | 0 | 14 / 4 |
+| fused | 4 | 4 | 0 | 17 / 6 |
+
+No arm clears 20/40. The 5,000-column run (300 + 1,500 pool) gave 7/40 shipped, 4/40 fused;
+hidden-known recall 24/40 mice1 but 9/40 mice2 on that bank.
+
+Table control: among 452 table glyphs with 14+ strokes, agreement with the 40 shipped tail guesses
+is 10/40 fused and 12/40 shipped vs 8/40 and 6/40 for ink-matched random pools; no 40-rank window
+stands out. With `n_orphan=80`, both mice agree on ~19–20 dense 14+ look-alikes (蹦翻躏赣瓤糊翩躺)
+while hidden-known found jointly is only 5–7.
+
+Corrected tail-40 support in the 340 bank (mutual-NN column hits in mice1 blocks): identified 300
+0.527, densest 40 identified 0.463, shipped tail-40 0.087 (14 of 160 column-blocks); three tail
+glyphs (熬撇蔽) hit in 3–4 of 4 blocks.
+
+Open-set fold check (`fab06_openset.py`, CNN evidence, exact OCF; 40 fold glyphs lose their column,
+40 decoy 14+ columns stand in for tail; 3 draws averaged):
+
+| fold | mouse | regime | oracle | decoy_tail | open_rows | open_slack |
+|---|---|---|---|---|---|---|
+| 4 | mice1 | R4 | 70.980 | 62.409 | 62.613 | 55.360 |
+| 4 | mice1 | R16 | 98.563 | 87.048 | 87.154 | 80.184 |
+| 4 | mice2 | R4 | 47.416 | 41.851 | 41.929 | 36.417 |
+| 4 | mice2 | R16 | 86.258 | 73.157 | 73.035 | 62.093 |
+| 5 | mice1 | R4 | 71.478 | 62.204 | 62.295 | 54.044 |
+| 5 | mice1 | R16 | 97.779 | 86.645 | 86.763 | 77.331 |
+| 5 | mice2 | R4 | 46.925 | 42.384 | 42.282 | 34.820 |
+| 5 | mice2 | R16 | 85.284 | 73.922 | 73.702 | 60.669 |
+
+Orphan-row OCF under decoy_tail is ~20 on R4 and ~23 on R16 (mice1); known-row cost ~5.6–13.1 vs
+oracle on the same draw. Look-alike open-set retrieval does not beat decoy_tail.
+
+Verdict: do not replace the tail-40 from discovery; treat them as shipped guesses until Tasks 2/3
+gates clear.
+
+## FAB-07 — Task 1 candidate file (local only)
+
+Built `fab07_t1_candidate.py`. Scorer: live shipped logits (n=2,748 twin, w=0 parity 2,720/2,720
+with the live package) + 1.5 x CNN on exact renders; bank `CleanTail340` (300 exact + shipped tail
+40); decode at tau 0.12/0.12 with the shipped forest utility. `NO_SUBMIT=True`,
+`submitted=False`.
+
+Artifacts (duplicate paths for assembly bookkeeping):
+
+- `/Volumes/pics/kaggle/SiClink/Untitled/runs/fab07_t1_candidate/task1_fused_2720.npz`
+- `/Volumes/pics/kaggle/SiClink/Untitled/runs/fab04_t1_chain/task1_fused_2720.npz`
+
+Reports: `REPORT_fab07.json` beside each file. NPZ keys: `sample_id`, `pixels` (2720x64x64 uint8
+{0,255}), `choice`, fallback `pixels_shipped_tau` / `choice_shipped_tau`, `posterior`, `bank_*`,
+`tau`, `scorer`.
+
+Label-free public-block stats (not OCF):
+
+| arm | tau | changed vs live % m1/m2 | 10v10 ID % m1/m2 | split-half OCF m1/m2 |
+|---|---|---|---|---|
+| shipped_live | 0.16/0.12 | 0 / 0 | 63.8 / 37.5 | 71.87 / 51.28 |
+| fused_shipped_tau | 0.16/0.12 | 13.6 / 21.4 | 66.8 / 43.9 | 74.19 / 56.58 |
+| fused (saved) | 0.12/0.12 | 14.1 / 21.4 | 65.1 / 43.9 | 72.64 / 56.58 |
+
+Mice1 consistency is slightly lower at 0.12 than at shipped 0.16 on 10v10 and split-half; fold reads
+still favour 0.12. Fold decision reads are in the FAB-05 decision table above.
+
+## FAB-08 — tail-column fallback rule (exploratory, not shipped)
+
+When a query's best column is one of the 40 unsupported tail glyphs, replace it with the best
+identified column unless that tail column is supported in several blocks (column equals its own best
+query's pick).
+
+Fold emulation with truth (`fab08_tail.py fold`, CNN evidence, highest posterior; `n_real` of the 40
+tail columns keep the true glyph, the rest are random 14+ decoys). Gain of `drop_all` over `tail`
+when tail guesses are wrong (`n_real=0`): +3.0 (mice1 f4), +2.8 (mice1 f5), +2.4 (mice2 f4), +1.7
+(mice2 f5). When all 40 tail columns are correct (`n_real=40`), `drop_all` loses 4–5 OCF.
+
+Public label-free (`fab08_tail.py public`, fused tau 0.12/0.12): `drop_all` raises split-half
+pairwise OCF vs tail from 72.64 to 76.20 (mice1) and 56.58 to 59.77 (mice2), and clears all 103/111
+rows_on_tail at the cost of 7.6 % / 8.2 % decision changes. `keep_3` is a compromise (+1.37 / +1.65
+split-half, 29/36 rows still on tail).
+
+Verdict: promising only if most tail guesses are wrong; harmful if the shipped tail is right for a
+query. Not applied to the FAB-07 candidate.
+
 ## Disclosures
 
 - The EXP228 standalone script (`scripts/exp228_whitened_v1_cnn.py`) used
