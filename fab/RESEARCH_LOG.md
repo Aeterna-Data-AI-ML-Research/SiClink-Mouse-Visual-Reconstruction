@@ -573,6 +573,11 @@ Mean fused logits over four sessions per mouse, then EU decode. Fold-labeled gai
 logit_pool (+28 OCF), but public label-free 10v10 falls to ~26% and split-half to ~39 OCF (94%
 rows change). NPZ not kept in `fab04_t1_chain`; see `runs/fab11_logit_pool/REPORT.json`.
 
+## FAB-12 — shipped EU guard (CPU) — rejected
+
+Per query, take fused EU argmax only when `EU_fused >= EU_shipped` (`fab12_ship_guard`).
+At margin 0, fold means drop 0.93–1.18 OCF (z ~−2.4 to −3.0). Do not use.
+
 ## Disclosures
 
 - The EXP228 standalone script (`scripts/exp228_whitened_v1_cnn.py`) used
