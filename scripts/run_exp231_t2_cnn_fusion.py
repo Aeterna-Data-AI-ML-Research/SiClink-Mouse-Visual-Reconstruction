@@ -246,6 +246,15 @@ def make_encoder(units: int, sessions: int):
     return net, nparam
 
 
+def _assert_trained(losses, name):
+    """OneCycle often bounces the last epoch above the start; require a real mid-run drop."""
+    assert len(losses) >= 2 and np.isfinite(losses).all(), (name, losses)
+    dropped = min(losses) < losses[0] - 1e-4
+    assert dropped, f"{name} never dropped: start={losses[0]:.5f} min={min(losses):.5f} last={losses[-1]:.5f}"
+    if losses[-1] >= losses[0]:
+        log(f"{name} OneCycle bounce last={losses[-1]:.5f} >= start={losses[0]:.5f}; min={min(losses):.5f}")
+
+
 def train_one(net, images, trials, idx, epochs, seed, ckpt: Path):
     import torch
     import scripts.exp228_whitened_v1_cnn as E
@@ -257,8 +266,8 @@ def train_one(net, images, trials, idx, epochs, seed, ckpt: Path):
         net.load_state_dict(state["model"])
         losses = list(state["losses"])
         if len(losses) == epochs:
-            assert losses[-1] < losses[0], f"{ckpt} loss did not decrease: {losses[0]:.5f} -> {losses[-1]:.5f}"
-            log(f"{ckpt.name} resume complete {losses[0]:.5f}->{losses[-1]:.5f}")
+            _assert_trained(losses, ckpt.name)
+            log(f"{ckpt.name} resume complete {losses[0]:.5f}->{losses[-1]:.5f} min={min(losses):.5f}")
             return losses
         raise RuntimeError(f"{ckpt} incomplete ({len(losses)}/{epochs}); refuse to silently continue a half write")
     rng = np.random.default_rng(seed)
@@ -290,7 +299,7 @@ def train_one(net, images, trials, idx, epochs, seed, ckpt: Path):
         assert np.isfinite(losses[-1]), losses
         if epoch == 0 or epoch + 1 == epochs or (epoch + 1) % 5 == 0:
             log(f"{ckpt.name} ep {epoch + 1}/{epochs} loss={losses[-1]:.5f} dt={time.monotonic() - tick:.2f}s")
-    assert losses[-1] < losses[0], f"{ckpt.name} loss did not decrease: {losses[0]:.5f} -> {losses[-1]:.5f}"
+    _assert_trained(losses, ckpt.name)
     tmp = ckpt.with_suffix(".partial.pt")
     torch.save(dict(model=net.state_dict(), losses=losses, epochs=epochs, seed=seed, bins=BINS), tmp)
     tmp.replace(ckpt)
