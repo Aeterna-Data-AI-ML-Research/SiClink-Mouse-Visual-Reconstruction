@@ -650,6 +650,29 @@ Frozen `revised_f0_*` ship posteriors + `exp228b` `LL_t3_Cal_*` (CPU repair, fol
 `log(ship)+α·rowz(CNN)` then τ=2.0 sinkhorn **drops** mean OCF **~−6** (mice1) / **~−3** (mice2) vs
 exp69 shipped at every α∈{0.5…2.0}. No f4/f5 T3 logit cache on disk. Report: `fab/runs/fab22_t3_fusion/`.
 
+## EXP231 fold 0 (read-only) — `KILL_OUTER`
+
+Inspect-only `runs/exp231_t2_cnn_fusion/f0/REPORT.json` (did not touch `exp231-wt` or the running job):
+
+- **w_star** = **0.25** (inner LODO utility pick; inner gain **+0.123** vs w=0)
+- **FUSED vs EXP192 (outer session 4):** pooled **Δ = −0.123**, **z = −0.589** (n=4816, gates Δ≥0.30, z≥2.5)
+- Per-mouse outer OCF: EXP192 48.93 / 34.35 → FUSED 48.82 / 34.21 (mice1 / mice2)
+- **Verdict:** `KILL_OUTER` — fusion at selected w does not beat EXP192 on held-out day
+
+## FAB-24 — CNN evidence temperature (CPU) — rejected / closed
+
+At fixed α=1.5, τ=0.12/0.12: multiply CNN **before** row-z is **invariant** (all Δ=0). Post row-z
+temperature `α·t·rowz(CNN)` (effective α=1.5·t): best f5→f4 **t=0.75** **+0.23** (z 1.09); **t≥1.25** hurts
+(z −2.7..−5.4). No gate. Family closed with manifest. `fab/runs/fab24_cnn_temp/`.
+
+T1 decode **stopped** — full reject list: `fab/T1_DECODE_LEVER_MANIFEST.json` (mirror under `runs/fab04_t1_chain/`).
+
+## FAB-25 — EXP231 T2 w-grid on cached f0 (CPU)
+
+Re-scored outer session from `exp192_*_d3.npz` + `cnn_*_outer.npy` with `add_evidence`; matches
+`outer_per_sample.npz` at w=0 and w*=0.25. Pooled OCF monotone **↓** as w↑ (best w=0; w=0.25 **−0.123**).
+`fab/runs/fab25_exp231_f0_w/REPORT.json`.
+
 ## FAB-23 — disagree-only EU guard (CPU) — rejected
 
 On rows where shipped vs fused EU argmax differ, revert to shipped when `EU_ship > EU_fuse`

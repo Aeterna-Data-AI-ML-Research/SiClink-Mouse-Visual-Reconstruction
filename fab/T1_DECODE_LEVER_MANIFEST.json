@@ -1,0 +1,33 @@
+{
+  "default_npz": "runs/fab04_t1_chain/task1_fused_2720.npz",
+  "gate": { "delta": 0.30, "z": 2.5, "path": "nested outer-fold R4 per-session decode (f4↔f5)" },
+  "family_closed": "T1 decode / fusion levers after FAB-07 default (do not farm τ, α, EU-mix, margin, disagree)",
+  "locked_default": {
+    "scorer": "live shipped logits + 1.5× CNN render evidence",
+    "tau": [0.12, 0.12],
+    "alpha": 1.5,
+    "decode": "fused posterior @ forest EU, argmax"
+  },
+  "rejected_levers": [
+    { "id": "FAB-10", "lever": "τ asym, α≠1.5, session logit-pool (fold-oracle)" },
+    { "id": "FAB-11", "lever": "public session logit-pool" },
+    { "id": "FAB-12", "lever": "shipped EU guard (always)" },
+    { "id": "FAB-13", "lever": "margin-gated CNN, R10 consensus" },
+    { "id": "FAB-14", "lever": "τ (0.12, 0.16) asym" },
+    { "id": "FAB-16", "lever": "posterior argmax, EU mix 0.85, per-row logit spread" },
+    { "id": "FAB-17", "lever": "mice2-only fused, EU mix 0.70/0.95" },
+    { "id": "FAB-18", "lever": "mice2-only EU mix" },
+    { "id": "FAB-19", "lever": "uniform τ sweep" },
+    { "id": "FAB-20", "lever": "disagree-only / mice2 margin gates" },
+    { "id": "FAB-21", "lever": "EU mix 0.95 public (label-free only; fold gate fail)" },
+    { "id": "FAB-23", "lever": "disagree-only EU guard" },
+    { "id": "FAB-24", "lever": "CNN evidence temperature t on row-z term (α=1.5); pre-scale invariant" }
+  ],
+  "rejected_npz": "runs/fab04_t1_chain/REJECTED_ALTERNATES.json",
+  "user_banned": [
+    "CNN-alone", "gray expected-OCF", "public logit-pool", "asym τ", "α≠1.5 off-grid",
+    "shipped-EU guard", "drop_all on fold", "FAB-04 pooling", "open-set decoys"
+  ],
+  "t1_decode_status": "STOPPED — no lever cleared Δ≥0.30 & z≥2.5 on deployable path",
+  "submitted": false
+}
