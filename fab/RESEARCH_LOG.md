@@ -539,8 +539,12 @@ argmax on emulated 300+40 banks (exact OCF vs fold truth). Almost no query picks
 column, so `drop_all`/`keep_k` are flat at `n_real=0`; when `n_real=40` (all tail slots correct),
 `drop_all` costs 3–5 OCF (mice1 f4 77.6→72.1, mice2 54.9→51.8). Fold f5 matches f4 qualitatively.
 
-Forest-utility decode on the same worlds (`fold_fused_eu`): see
-`fab/runs/fab08_tail/fold_fused_eu_f{4,5}.json` (runs after 06:57 Asia/Jerusalem).
+Forest-utility decode on the same emulated banks (`fold_fused_eu`, utility indexed by glyph id
+`util[q, cols[k]]`), folds 4–5: `tail_pick_frac=0` at `n_real=0` (no tail-slot picks), so
+`drop_all` is still flat; tail OCF is higher than posterior-argmax (e.g. mice1 f4 82.75 vs 70.85)
+because EU is the real decoder. Files: `fab/runs/fab08_tail/fold_fused_eu_f{4,5}.json`.
+Public EU decode (fixed 340 bank): 214 rows pick tail columns; `drop_all` raises label-free
+split-half OCF (+3.6 mice1) but is not fold-validated on tail worlds.
 
 ## FAB-09 — exact vs shipped bitmap on tail picks (CPU, public)
 

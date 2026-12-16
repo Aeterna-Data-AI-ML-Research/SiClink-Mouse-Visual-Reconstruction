@@ -9,6 +9,7 @@ column is supported in several blocks.
     FAB_FOLD=4 python -B -m fab.fab08_tail fold_fused      # fused scorer, posterior argmax on emulated bank
     FAB_FOLD=4 python -B -m fab.fab08_tail fold_fused_eu   # same, forest-utility decode (FAB-07 path)
     python -B -m fab.fab08_tail public               # label-free statistics of the 8 public blocks
+    python -B -m fab.fab08_tail build_alt            # optional drop_all / keep_3 NPZs (CPU, not default)
     python -B -m fab.fab08_tail build                # candidate file (local only, no submission)
 
 `fold`: 40 of the fold's 340 glyphs are tagged "tail". `n_real` of them keep their true column, the others get a
@@ -209,6 +210,27 @@ def stage_public():
         stats[m] = row
         print(m, json.dumps(row, ensure_ascii=False), flush=True)
     (OUT / "public_stats.json").write_text(json.dumps(dict(tau=TAU, stats=stats, submitted=False), ensure_ascii=False, indent=1))
+    assert guard.verified()
+
+
+def stage_build_alt():
+    """Optional assembly NPZs: drop_all and keep_3 on the FAB-07 fused scorer (not the default candidate)."""
+    chain = Path("runs/fab04_t1_chain")
+    ev, _, ids, _, _, pix = public()
+    support = ev["R20"]["hit"].sum(0)
+    base = ev["R20"]["pick"]
+    alt = ev["R20"]["alt"]
+    chain.mkdir(parents=True, exist_ok=True)
+    meta = []
+    for rule in ("drop_all", "keep_3"):
+        pick = rules(base, alt, support)[rule]
+        pixels = pix[pick].reshape(2720, 64, 64)
+        path = chain / f"task1_fused_{rule}_2720.npz"
+        np.savez_compressed(path, sample_id=ids.ravel(), pixels=pixels, choice=pick.ravel(), tau=np.array(TAU),
+                            rule=rule, base="fab07_fused", submitted=False)
+        meta.append(dict(rule=rule, path=str(path), rows_on_tail=int((pick >= N_KNOWN).sum())))
+        print(rule, meta[-1], flush=True)
+    (chain / "REPORT_fab08_alt.json").write_text(json.dumps(dict(alternates=meta, submitted=False), indent=1))
     assert guard.verified()
 
 
