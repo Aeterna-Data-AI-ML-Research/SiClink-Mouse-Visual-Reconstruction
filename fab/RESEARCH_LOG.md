@@ -534,6 +534,21 @@ split-half, 29/36 rows still on tail).
 Verdict: promising only if most tail guesses are wrong; harmful if the shipped tail is right for a
 query. Not applied to the FAB-07 candidate.
 
+Fused fold read (`fab08_tail fold_fused`), shipped + 1.5× CNN render, τ 0.12/0.12, posterior
+argmax on emulated 300+40 banks (exact OCF vs fold truth). Almost no query picks a tail-slot
+column, so `drop_all`/`keep_k` are flat at `n_real=0`; when `n_real=40` (all tail slots correct),
+`drop_all` costs 3–5 OCF (mice1 f4 77.6→72.1, mice2 54.9→51.8). Fold f5 matches f4 qualitatively.
+
+Forest-utility decode on the same worlds (`fold_fused_eu`): see
+`fab/runs/fab08_tail/fold_fused_eu_f{4,5}.json` (runs after 06:57 Asia/Jerusalem).
+
+## FAB-09 — exact vs shipped bitmap on tail picks (CPU, public)
+
+`fab09_exact_tail public`: for the saved candidate choices, score official OCF of the live shipped
+Noto bank output vs the saved exact/CleanTail pixels (same column index). Tail rows (214/2720):
+mean 93.75 OCF; identified rows: 96.66. All 214 tail rows differ pixel-wise from Noto. This is
+not labeled Task 1 gain; it quantifies render mismatch on tail decisions when identities match.
+
 ## Disclosures
 
 - The EXP228 standalone script (`scripts/exp228_whitened_v1_cnn.py`) used

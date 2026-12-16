@@ -6,7 +6,8 @@ under test: a query whose decision is a tail column outputs its best identified 
 column is supported in several blocks.
 
     FAB_FOLD=4 python -B -m fab.fab08_tail fold        # emulation with truth, CNN evidence, exact OCF
-    FAB_FOLD=4 python -B -m fab.fab08_tail fold_fused  # same worlds, shipped + 1.5 x CNN (render), tau 0.12/0.12
+    FAB_FOLD=4 python -B -m fab.fab08_tail fold_fused      # fused scorer, posterior argmax on emulated bank
+    FAB_FOLD=4 python -B -m fab.fab08_tail fold_fused_eu   # same, forest-utility decode (FAB-07 path)
     python -B -m fab.fab08_tail public               # label-free statistics of the 8 public blocks
     python -B -m fab.fab08_tail build                # candidate file (local only, no submission)
 
@@ -100,21 +101,33 @@ def stage_fold():
         fold=B.FOLD, draws=DRAWS, evidence="CNN only, 4 trials of one session, highest posterior column", report=report), indent=1))
 
 
-def stage_fold_fused():
-    """Same tail-world emulation as `fold`, with the FAB-07 scorer on fold blocks (font-render CNN)."""
+def _fold_fused_worlds(decode):
     import fab.fab02_t1_shipped_fusion as B
     from scripts.exp32_expected_ocf import posterior
     assert B.FOLD in B.OUTER_FOLDS
     star = B.frozen_alpha()
     FOLD_OUT.mkdir(parents=True, exist_ok=True)
     _, fd, _ = B.shipped(B.FOLD)
+    util = fd["U"].astype(np.float64)
     cnn = [np.load(B.OUT / f"cnn_render_f{B.FOLD}_{m}.npy") for m in B.MICE]
     train_rank = np.array(json.loads((SRC / "generator.json").read_text())["train_rank"])
     report, memo = {}, {}
+
+    def choose(P, cols, mi):
+        q = np.arange(340)
+        if decode == "eu":
+            pick, alt = [], []
+            for p in P:
+                eu = p * util[q[:, None], cols[None, :]]
+                pick.append(eu.argmax(1))
+                k = cols[:N_KNOWN]
+                alt.append((p[:, :N_KNOWN] * util[q[:, None], k[None, :]]).argmax(1))
+            return np.stack(pick), np.stack(alt)
+        return np.stack([p.argmax(1) for p in P]), np.stack([p[:, :N_KNOWN].argmax(1) for p in P])
+
     for mi, m in enumerate(B.MICE):
         _, unseen, *_ = B.fold_data(m)
         truth = R.binarize(np.load(SRC / "level1_gray.npy")[train_rank[unseen]])
-        assert truth.shape == (340, 64, 64)
         pix = truth
         logits = [B.fuse(fd["blocks"][mi * 4 + s][1].astype(np.float64), cnn[mi][s], star) for s in range(4)]
         rng = np.random.default_rng(908 + B.FOLD)
@@ -126,8 +139,7 @@ def stage_fold_fused():
                 decoys = rng.choice(known, N_TAIL - n_real, replace=False) if n_real < N_TAIL else np.array([], int)
                 cols = np.r_[known, tagged[:n_real], decoys]
                 P = [posterior(x[:, cols], TAU[mi]) for x in logits]
-                pick = np.stack([p.argmax(1) for p in P])
-                alt = np.stack([p[:, :N_KNOWN].argmax(1) for p in P])
+                pick, alt = choose(P, cols, mi)
                 support = np.sum([supported(p) for p in P], 0)
                 for name, lo, hi in (("known", 0, N_KNOWN), ("real", N_KNOWN, N_KNOWN + n_real), ("fake", N_KNOWN + n_real, 340)):
                     hist[name] += np.bincount(support[lo:hi], minlength=5)
@@ -139,11 +151,21 @@ def stage_fold_fused():
                     rows.setdefault(rule, []).append(np.mean([[memo[int(g), q] for q, g in enumerate(block)] for block in glyph]))
             key = f"{m}/n_real={n_real}"
             report[key] = dict(ocf={r: float(np.mean(v)) for r, v in rows.items()},
-                               supported_blocks_hist={k: (v / max(v.sum(), 1)).round(3).tolist() for k, v in hist.items()})
+                               supported_blocks_hist={k: (v / max(v.sum(), 1)).round(3).tolist() for k, v in hist.items()},
+                               tail_pick_frac=float(np.mean(pick >= N_KNOWN)) if n_real == 0 else None)
             base = report[key]["ocf"]["tail"]
-            B.log(f"f{B.FOLD} fused {key}: tail {base:.3f} | " + " ".join(f"{r} {v - base:+.3f}" for r, v in report[key]["ocf"].items() if r != "tail"))
-    (FOLD_OUT / f"fold_fused_f{B.FOLD}.json").write_text(json.dumps(dict(
-        fold=B.FOLD, draws=DRAWS, alpha=star, tau=TAU, evidence="shipped + alpha x CNN render, tau 0.12/0.12", report=report), indent=1))
+            B.log(f"f{B.FOLD} fused-{decode} {key}: tail {base:.3f} | " + " ".join(f"{r} {v - base:+.3f}" for r, v in report[key]["ocf"].items() if r != "tail"))
+    tag = f"fold_fused_f{B.FOLD}" if decode == "post" else f"fold_fused_{decode}_f{B.FOLD}"
+    (FOLD_OUT / f"{tag}.json").write_text(json.dumps(dict(
+        fold=B.FOLD, draws=DRAWS, alpha=star, tau=TAU, decode=decode, report=report), indent=1))
+
+
+def stage_fold_fused():
+    _fold_fused_worlds("post")
+
+
+def stage_fold_fused_eu():
+    _fold_fused_worlds("eu")
 
 
 def public():
