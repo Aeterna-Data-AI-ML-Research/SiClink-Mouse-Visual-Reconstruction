@@ -5,7 +5,8 @@ the transport (they absorb queries that fit no identified glyph), but the image 
 under test: a query whose decision is a tail column outputs its best identified glyph instead, unless the tail
 column is supported in several blocks.
 
-    FAB_FOLD=4 python -B -m fab.fab08_tail fold      # emulation with truth, CNN evidence, exact OCF
+    FAB_FOLD=4 python -B -m fab.fab08_tail fold        # emulation with truth, CNN evidence, exact OCF
+    FAB_FOLD=4 python -B -m fab.fab08_tail fold_fused  # same worlds, shipped + 1.5 x CNN (render), tau 0.12/0.12
     python -B -m fab.fab08_tail public               # label-free statistics of the 8 public blocks
     python -B -m fab.fab08_tail build                # candidate file (local only, no submission)
 
@@ -97,6 +98,53 @@ def stage_fold():
                   + f" | share of columns supported in >=2 of 4 sessions: " + " ".join(f"{k} {sum(v[2:]):.3f}" for k, v in report[key]["supported_blocks_hist"].items()))
     (FOLD_OUT / f"fold_f{B.FOLD}.json").write_text(json.dumps(dict(
         fold=B.FOLD, draws=DRAWS, evidence="CNN only, 4 trials of one session, highest posterior column", report=report), indent=1))
+
+
+def stage_fold_fused():
+    """Same tail-world emulation as `fold`, with the FAB-07 scorer on fold blocks (font-render CNN)."""
+    import fab.fab02_t1_shipped_fusion as B
+    from fab import fab06_openset as O
+    from scripts.exp32_expected_ocf import posterior
+    assert B.FOLD in B.OUTER_FOLDS
+    star = B.frozen_alpha()
+    FOLD_OUT.mkdir(parents=True, exist_ok=True)
+    _, fd, _ = B.shipped(B.FOLD)
+    cnn = [np.load(B.OUT / f"cnn_render_f{B.FOLD}_{m}.npy") for m in B.MICE]
+    table_gray, rank, wide, rest = O.open_set()
+    is_14plus = np.flatnonzero(rest >= 3048)
+    report, memo = {}, {}
+    for mi, m in enumerate(B.MICE):
+        _, unseen, *_ = B.fold_data(m)
+        pix = R.binarize(np.concatenate([table_gray[rank[unseen]], wide]))
+        truth = pix[:340]
+        logits = [B.fuse(fd["blocks"][mi * 4 + s][1].astype(np.float64), cnn[mi][s], star) for s in range(4)]
+        rng = np.random.default_rng(908 + B.FOLD)
+        for n_real in N_REAL:
+            rows, hist = {}, dict(known=np.zeros(5), real=np.zeros(5), fake=np.zeros(5))
+            for _ in range(DRAWS):
+                tagged = rng.permutation(340)[:N_TAIL]
+                known = np.setdiff1d(np.arange(340), tagged)
+                decoys = 340 + rng.choice(is_14plus, N_TAIL - n_real, replace=False)
+                cols = np.r_[known, tagged[:n_real], decoys]
+                P = [posterior(x[:, cols], TAU[mi]) for x in logits]
+                pick = np.stack([p.argmax(1) for p in P])
+                alt = np.stack([p[:, :N_KNOWN].argmax(1) for p in P])
+                support = np.sum([supported(p) for p in P], 0)
+                for name, lo, hi in (("known", 0, N_KNOWN), ("real", N_KNOWN, N_KNOWN + n_real), ("fake", N_KNOWN + n_real, 340)):
+                    hist[name] += np.bincount(support[lo:hi], minlength=5)
+                for rule, choice in rules(pick, alt, support).items():
+                    glyph = cols[choice]
+                    new = sorted({(int(g), q) for block in glyph for q, g in enumerate(block)} - memo.keys())
+                    if new:
+                        memo.update(zip(new, T.pair_ocf(pix[[g for g, _ in new]], truth[[q for _, q in new]])))
+                    rows.setdefault(rule, []).append(np.mean([[memo[int(g), q] for q, g in enumerate(block)] for block in glyph]))
+            key = f"{m}/n_real={n_real}"
+            report[key] = dict(ocf={r: float(np.mean(v)) for r, v in rows.items()},
+                               supported_blocks_hist={k: (v / max(v.sum(), 1)).round(3).tolist() for k, v in hist.items()})
+            base = report[key]["ocf"]["tail"]
+            B.log(f"f{B.FOLD} fused {key}: tail {base:.3f} | " + " ".join(f"{r} {v - base:+.3f}" for r, v in report[key]["ocf"].items() if r != "tail"))
+    (FOLD_OUT / f"fold_fused_f{B.FOLD}.json").write_text(json.dumps(dict(
+        fold=B.FOLD, draws=DRAWS, alpha=star, tau=TAU, evidence="shipped + alpha x CNN render, tau 0.12/0.12", report=report), indent=1))
 
 
 def public():
