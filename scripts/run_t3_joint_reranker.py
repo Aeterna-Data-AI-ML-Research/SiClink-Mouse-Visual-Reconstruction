@@ -21,8 +21,10 @@ K = 100
 MIX = (.02, .06, .15)
 
 
-def candidate_union(ship, latency, contour, utility):
+def candidate_union(ship, latency, contour, utility, *, repeat_modes=None):
     posteriors = (ship, latency, contour)
+    if repeat_modes is not None:
+        posteriors += (repeat_modes,)
     row = np.arange(len(ship))[:, None]
     lists = [stroke_union.sorted_top(p) for p in posteriors]
     ranks = []
@@ -31,16 +33,17 @@ def candidate_union(ship, latency, contour, utility):
         rank[row, top] = np.arange(K)
         ranks.append(rank)
     index = np.concatenate(lists, axis=1)
-    valid = np.concatenate([np.ones_like(lists[0], dtype=bool),
-                            ranks[0][row, lists[1]] == K,
-                            (ranks[0][row, lists[2]] == K) & (ranks[1][row, lists[2]] == K)], axis=1)
+    masks = [np.ones_like(lists[0], dtype=bool)]
+    for i, top in enumerate(lists[1:], start=1):
+        masks.append(np.logical_and.reduce([rank[row, top] == K for rank in ranks[:i]]))
+    valid = np.concatenate(masks, axis=1)
     expected = ship @ utility.T
     baseline = expected.argmax(1)
     logp = [np.log(np.maximum(p[row, index], 1e-30)) for p in posteriors]
     ev = expected[row, index]
     features = np.stack(np.broadcast_arrays(
         *logp, *(np.log1p(rank[row, index]) for rank in ranks),
-        logp[1] - logp[0], logp[2] - logp[0], ev, expected.max(1, keepdims=True) - ev,
+        *(value - logp[0] for value in logp[1:]), ev, expected.max(1, keepdims=True) - ev,
         utility[index, baseline[:, None]], *(p.max(1, keepdims=True) for p in posteriors),
     ), axis=-1).astype(np.float32)
     return dict(index=index.astype(np.int16), valid=valid, features=features, baseline=baseline,
@@ -81,7 +84,7 @@ def demo():
     assert np.all(posteriors[0] + max(MIX) * update >= 0)
 
 
-def inner_blocks(ctx, mouse, train, maps, design, hold, folder):
+def inner_blocks(ctx, mouse, train, maps, design, hold, folder, *, repeat_modes=None):
     paths = [folder / f"r{hold}_s{day}.npz" for day in range(3)]
     if all(path.exists() for path in paths):
         return paths
@@ -95,7 +98,8 @@ def inner_blocks(ctx, mouse, train, maps, design, hold, folder):
     )):
         if path.exists():
             continue
-        data = candidate_union(ship, rf_p, contour, ctx["utility"])
+        mode_p = None if repeat_modes is None else repeat_modes[day]
+        data = candidate_union(ship, rf_p, contour, ctx["utility"], repeat_modes=mode_p)
         assert ship.shape == (rf.N, rf.N)
         rng = np.random.default_rng(SEED + 1000 * fold + 100 * int(mouse[-1]) + 10 * hold + day)
         x, y = train_block(data, rng)
@@ -148,7 +152,7 @@ def tune(ctx, mouse, episodes, folder, memo):
                 inner_exact_deltas=scores.tolist())
 
 
-def outer(ctx, mouse, raw, train, maps, design, model, mix, memo):
+def outer(ctx, mouse, raw, train, maps, design, model, mix, memo, *, repeat_modes=None):
     f, ids = ctx["f"], ctx["ids"]
     _, query = stroke.spike_inputs(train, raw)
     paint = gate.prior.load_stroke(stroke.OUT / f"model_f{f}_{mouse}.pt", query[0].shape[1])
@@ -165,7 +169,8 @@ def outer(ctx, mouse, raw, train, maps, design, model, mix, memo):
     rows = []
     for day, (p, r, x) in enumerate(zip(ship, latency, query, strict=True)):
         contour = stroke.stroke_posterior(paint, x, day, maps)
-        data = candidate_union(p, r, contour, ctx["utility"])
+        mode_p = None if repeat_modes is None else repeat_modes[day]
+        data = candidate_union(p, r, contour, ctx["utility"], repeat_modes=mode_p)
         revised = p + mix * update_posterior(model, p, data)
         np.testing.assert_allclose(revised.sum(1), p.sum(1), rtol=0, atol=1e-6)
         rows.append(dict(new_pred=ids[(revised @ ctx["utility"].T).argmax(1)],
@@ -174,7 +179,7 @@ def outer(ctx, mouse, raw, train, maps, design, model, mix, memo):
     out = {key: np.concatenate([row[key] for row in rows]) for key in rows[0]}
     np.testing.assert_array_equal(truth, np.tile(ids, 3))
     np.testing.assert_array_equal(baseline, out["base_pred"])
-    np.testing.assert_array_equal(np.column_stack((old_hit, rf_hit, stroke_hit)), out["available"])
+    np.testing.assert_array_equal(np.column_stack((old_hit, rf_hit, stroke_hit)), out["available"][:, :3])
     changed = out["new_pred"] != baseline
     score = old_score.copy()
     score[changed] = eval_ocf_closed_bank(out["new_pred"][changed], truth[changed], ctx["pix"], memo, n_workers=4)
