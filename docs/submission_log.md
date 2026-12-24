@@ -76,3 +76,63 @@ All 14 checks passed for 30,200 rows. Task 1 and Task 2 have identical payloads 
 The verified hash and open UTC slot were confirmed before upload. The original CLI environment was unavailable, so the installed Kaggle CLI 2.2.4 was used after confirming the account’s prior entries. One upload used the December 21 slot.
 
 **KEEP · EXP243** scored **54.98614** on Kaggle (entry 60189852, status COMPLETE). This is **+0.30350** over EXP232. With Tasks 1 and 2 byte-identical, the implied Task 3 gain is **+0.91050 OCF**, subject to score rounding. That is **1.82×** the two-fold projection of +0.500291 OCF. The gain covers the combined grayscale and learned gate change. Use EXP243 as the new team-built comparison point and keep EXP232 locked.
+
+## EXP252 new Task 3 on the v10 rebuild · 2026-12-23 UTC
+
+The user approved one submission of this package on December 23, 2026. `ALLOW_KAGGLE_SUBMIT` stays False for everything else.
+
+Base: the public v10 rebuild submitted 2026-12-22 (entry 60288940, 63.03739). Tasks 1 and 2 are the published v10 images (CC BY 4.0), pixels unchanged. Only Task 3 changes, all 21,984 images. TRANSDUCTIVE.
+
+New Task 3: EXP70, the CNN likelihoods, three NeuroCLIP seeds and two CrossMouse seeds (Apache-2.0 v10 code, trained here), with the v10 images as weak extra evidence. A small network turns each posterior into the output image.
+
+Local evidence, held-out repeat 3, 21,984 trials, exact OCF: 26.284 (mouse 1 29.238, mouse 2 23.330). The v10 author reports 25.643 for the live Task 3; we cannot rerun that number. The two-fold gate against EXP70 passed with the official scorer: 22.411 to 24.307, +1.896, z 16.3. The packaged version also uses models trained on all four repeats and the v10 images, which held-out trials cannot score.
+
+Expected public LB: 63.3 to 63.6. A flat or lower result would mean the author's Task 3 is stronger on the test trials than their reported validation suggests; v10 then stays the best package.
+
+Not eligible as a reproducible team entry: Tasks 1 and 2 reuse another team's predictions.
+
+- File `submissions/exp252_v10_t3new/kaggle_submission.zip` in the worktree `wt-o3q3w6`
+- SHA-256 `5a76527cee4cca9daef98f4f73bb7dd30454d5d1656f3b7e351eb8d5470c9e97`
+- Report `reports/exp252_task3_neuroclip_generator_2026-12-23.md` in the same worktree
+
+**KEEP · EXP252** scored **63.18019** on Kaggle (entry 60327705, submitted 2026-12-23 09:44:33 UTC, status COMPLETE). This is **+0.14280** over the v10 rebuild (63.03739). Tasks 1 and 2 are pixel-identical, so the implied Task 3 gain is **+0.428 OCF**, subject to score rounding. The result is **below the expected 63.3 to 63.6**. Local held-out scores suggested +0.64 for our decoders alone against the author's reported 25.643, so the transfer was at most 0.67 times, not the 1.28 times used for the forecast. Do not apply the author's validation-to-LB ratio to comparisons against their reported numbers.
+
+Leaderboard at 2026-12-23 09:57 UTC: 97.46 / 96.50 / 95.36 / 94.83 / 90.52 at the top, ten teams above 80. On 2026-12-22 the top four were 92.16 / 77.15 / 74.65 / 70.49.
+
+## EXP252 from the private notebook · planned for 2026-12-24 00:00 UTC
+
+**NOT SUBMITTED.** Superseded on December 24 by EXP256 + EXP257 below, which uses the same day's slot.
+
+The user asked on December 23, 2026 that the next submission be made from the notebook only, so that the notebook itself gets a score.
+
+Source: version 1 of the private notebook `moranzavdi/siclink-task-3-fusion-generator-lb-63-180`, output `submission.csv`. Inputs: competition data, private dataset `moranzavdi/siclink-task3-fusion-inputs`, public dataset `shipeixing/siclink-v10-lb63-03739-open-solution`. Kaggle CPU, 661 s, no internet.
+
+Change vs entry 60327705 (63.18019): none intended. Tasks 1 and 2 are pixel-identical. Task 3 has 99.48% identical pixels; 6 of 21,984 images differ visibly because two characters were nearly tied. Pixel SHA-256 `f46fe66b69bc0a4c61cbc5bb227dcf207154b6ecd2f6e7a2d150dab00ef31f52`.
+
+Expected public LB: 63.18, within about 0.01. This slot confirms the notebook and is not meant to raise the score. A larger difference would mean the notebook does not reproduce the package.
+
+## EXP256 + EXP257 from the private notebook · planned for 2026-12-24, about 17:00 UTC
+
+The user asked on December 24, 2026 for this submission at 19:00 Israel time, made from the notebook only so that the notebook gets the score, and for a package that complies with the competition rules.
+
+Source: version 4 of the private notebook `moranzavdi/siclink-task-3-fusion-generator-lb-63-180` (versions 2 and 3 were not submitted: 2 failed on a file path, 3 lacked the full credits; the images are the same), output `submission.csv`. Inputs: competition data and version 2 of the private dataset `moranzavdi/siclink-task3-fusion-inputs`. No v10 input any more.
+
+Change vs entry 60327705 (63.18019): all three tasks are new.
+
+| Task | New answers | Local evidence |
+|---|---|---|
+| 1 | EXP257: the 340 unseen characters and all groups from our own models, no outside predictions | Control finds 39-40 of 40 hidden characters. 98.1% of the images equal the v10 images used before |
+| 2 | EXP256: groups named through the recovered presentation order | Rehearsal on labelled sessions: 100% right (mouse 1), 95% (mouse 2). Claimed certainty 0.997 and 0.947 |
+| 3 | EXP256: trials matched to the gap their character has left, second refinement round | 4,392 hidden trials, official scorer: 72.57 (mouse 1 88.9, mouse 2 56.3), was 25.4 without the order |
+
+TRANSDUCTIVE: the order is inferred from all released recordings, which the hosts permit (thread 770969). On December 24 they added that only the spike recordings may be used for it and that everything must be reproducible (thread 772036). The order code reads spikes and training labels only. The hosts also announced a review of recent high scores (thread 771660, December 22), still open.
+
+Local pixel SHA-256 `dc278d82308359d12be8105c401f0d3461566cd4121a261e7b7d28e7e6a83b38`. Kaggle's CPU rounds a few gray levels differently, so the hash there may differ.
+
+Expected: Task 1 about 97, Task 2 about 98, Task 3 about 73, together about 89 (plausible range 86 to 91). A result far below that would mean the rehearsal does not carry over to the real test trials. It would show in Task 3 first.
+
+**KEEP · EXP256 + EXP257** scored **91.54087** on Kaggle (entry 60402933, submitted 2026-12-24 16:41:06 UTC from notebook version 4, status COMPLETE). This is **+28.36068** over entry 60327705. The sum of the three tasks is 274.62.
+If Tasks 1 and 2 are near 97 and 98 as expected, Task 3 is near 80, above the 72.6 of the rehearsal. A likely reason: the rehearsal hides a fifth of the known trials, so its neighbours are less often known than in the real data. The split between tasks is not measured.
+Output pixel SHA-256 on Kaggle: `14364f2b901abbea0b051ac10f540c5a73a213e6c6ab39b0e9e6ec37d4b04a65`. The best teams stood at 98.2 to 98.5 at that time.
+
+Public release, December 24, 2026, at the user's request: the notebook is public as `moranzavdi/siclink-presentation-order-lb-91-54` (it was `siclink-task-3-fusion-generator-lb-63-180`; version 4 holds the score, version 6 is the public run and matches the submitted package). It now reads the public dataset `moranzavdi/siclink-presentation-order-data`, which contains no competition pictures. Nothing was submitted by this.
