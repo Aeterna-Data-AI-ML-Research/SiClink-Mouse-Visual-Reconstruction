@@ -1,0 +1,267 @@
+{
+  "ALLOW_KAGGLE_SUBMIT": false,
+  "exp192_locked": true,
+  "top": 24,
+  "seed": 23503,
+  "grid": [
+    [
+      "soften_strokes",
+      0.2
+    ],
+    [
+      "soften_strokes",
+      0.4
+    ],
+    [
+      "nearby_strokes",
+      0.2
+    ],
+    [
+      "nearby_strokes",
+      0.4
+    ]
+  ],
+  "prune_margin": 0.25,
+  "protocol": "Keep the shipped exp70 MBR glyph as anchor. Quantize grayscale outputs to uint8 and score with official OCF. Compare confidence-gated attenuation of weak strokes versus nearby supported grayscale ink. Use only exp70 probabilities and training-bank pixels. Prune nearby ink after the first complete inner rotation if its best cutoff falls more than 0.25 OCF behind stroke attenuation. Tune the surviving arm and 20th or 40th percentile confidence cutoff on all inner rows, calibrating percentile bounds on other rotations. Score unchanged rows exactly from their identical baseline pixels and evaluate the best active intervention on every outer query even when abstention wins inner validation.",
+  "folds": {
+    "0": {
+      "mice1": {
+        "settings": {
+          "arm": "soften_strokes",
+          "confidence_quantile": 0.2,
+          "threshold": 0.025653956457972527,
+          "inner_abstain_preferred": true,
+          "pruned_arms": [
+            "nearby_strokes"
+          ],
+          "inner_exact_deltas": [
+            [
+              -0.07716426995901571,
+              -0.15041083044651998,
+              -0.4897357517170616,
+              -1.0157530125589467
+            ],
+            [
+              -0.08681147841784116,
+              -0.16234774130127358,
+              -0.4555066070155316,
+              -0.9738813769051667
+            ],
+            [
+              -0.0780386817151658,
+              -0.1390485777081313,
+              null,
+              null
+            ]
+          ]
+        },
+        "rows": 7224,
+        "eligible": 1614,
+        "changed": 1614,
+        "exact_ocf": {
+          "control": 24.37999725341797,
+          "candidate": 24.296323776245117,
+          "delta_mean": -0.08367277478854918,
+          "z": -10.425357601023446,
+          "se_boot": 0.008025890141201019,
+          "ci95": [
+            -0.098863580951659,
+            -0.06849351366393987
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        },
+        "changed_only_delta": -0.37450557947158813
+      },
+      "mice2": {
+        "settings": {
+          "arm": "soften_strokes",
+          "confidence_quantile": 0.2,
+          "threshold": 0.015880173072218895,
+          "inner_abstain_preferred": true,
+          "pruned_arms": [
+            "nearby_strokes"
+          ],
+          "inner_exact_deltas": [
+            [
+              -0.09174399815524535,
+              -0.17707666870235472,
+              -0.4339367160501406,
+              -0.8838967233401199
+            ],
+            [
+              -0.09493735627346526,
+              -0.18016262466329278,
+              null,
+              null
+            ],
+            [
+              -0.0899727108206596,
+              -0.17000194110083555,
+              null,
+              null
+            ]
+          ]
+        },
+        "rows": 7224,
+        "eligible": 1875,
+        "changed": 1875,
+        "exact_ocf": {
+          "control": 20.659271240234375,
+          "candidate": 20.533447265625,
+          "delta_mean": -0.12582086902916234,
+          "z": -14.711188335169732,
+          "se_boot": 0.008552733209754715,
+          "ci95": [
+            -0.14297591697338016,
+            -0.10919847396323056
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        },
+        "changed_only_delta": -0.484762579202652
+      },
+      "pooled": {
+        "rows": 14448,
+        "eligible": 3489,
+        "changed": 3489,
+        "exact_ocf": {
+          "control": 22.519634246826172,
+          "candidate": 22.414884567260742,
+          "delta_mean": -0.10474680745324423,
+          "z": -16.65037674958808,
+          "se_boot": 0.006290957197460148,
+          "ci95": [
+            -0.11665833035972824,
+            -0.09228595933842898
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        },
+        "changed_only_delta": -0.43375805020332336
+      }
+    },
+    "1": {
+      "mice1": {
+        "settings": {
+          "arm": "soften_strokes",
+          "confidence_quantile": 0.2,
+          "threshold": 0.02580162324011326,
+          "inner_abstain_preferred": true,
+          "pruned_arms": [
+            "nearby_strokes"
+          ],
+          "inner_exact_deltas": [
+            [
+              -0.06347107141384915,
+              -0.11350012284312666,
+              -0.45563467779296846,
+              -0.9208219445094978
+            ],
+            [
+              -0.08275582825358656,
+              -0.15205221972196206,
+              -0.5640373550116157,
+              -1.0634666058510245
+            ],
+            [
+              -0.07120276956199147,
+              -0.1289525470002281,
+              null,
+              null
+            ]
+          ]
+        },
+        "rows": 7224,
+        "eligible": 1596,
+        "changed": 1596,
+        "exact_ocf": {
+          "control": 24.953611373901367,
+          "candidate": 24.877357482910156,
+          "delta_mean": -0.07625511773796968,
+          "z": -9.680345720228665,
+          "se_boot": 0.007877313470181354,
+          "ci95": [
+            -0.09248961778079157,
+            -0.06087316515239768
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        },
+        "changed_only_delta": -0.3451547920703888
+      },
+      "mice2": {
+        "settings": {
+          "arm": "soften_strokes",
+          "confidence_quantile": 0.2,
+          "threshold": 0.01537688635289669,
+          "inner_abstain_preferred": true,
+          "pruned_arms": [
+            "nearby_strokes"
+          ],
+          "inner_exact_deltas": [
+            [
+              -0.09711891894588702,
+              -0.1711706442558356,
+              -0.4181532234712561,
+              -0.8452367587871065
+            ],
+            [
+              -0.11718845796479471,
+              -0.20012187904957787,
+              null,
+              null
+            ],
+            [
+              -0.09922387783445526,
+              -0.18367618916438663,
+              null,
+              null
+            ]
+          ]
+        },
+        "rows": 7224,
+        "eligible": 1749,
+        "changed": 1749,
+        "exact_ocf": {
+          "control": 20.30817413330078,
+          "candidate": 20.18107795715332,
+          "delta_mean": -0.12709584842092572,
+          "z": -14.848839870889329,
+          "se_boot": 0.008559311671889804,
+          "ci95": [
+            -0.14378425077445484,
+            -0.11032175015274473
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        },
+        "changed_only_delta": -0.5249516367912292
+      },
+      "pooled": {
+        "rows": 14448,
+        "eligible": 3345,
+        "changed": 3345,
+        "exact_ocf": {
+          "control": 22.630891799926758,
+          "candidate": 22.529216766357422,
+          "delta_mean": -0.10167549298055148,
+          "z": -17.392676047785137,
+          "se_boot": 0.005845879765782178,
+          "ci95": [
+            -0.11308323407291969,
+            -0.09019532098722619
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        },
+        "changed_only_delta": -0.4391652047634125
+      }
+    }
+  },
+  "wall_s_by_fold_after_resume": [
+    1312.991230042,
+    1242.8544450420013
+  ],
+  "promotion_gate_pass": false
+}

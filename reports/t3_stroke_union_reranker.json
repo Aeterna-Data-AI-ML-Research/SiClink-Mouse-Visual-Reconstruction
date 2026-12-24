@@ -1,0 +1,286 @@
+{
+  "ALLOW_KAGGLE_SUBMIT": false,
+  "folds": {
+    "0": {
+      "mice1": {
+        "training": [
+          {
+            "sampled_candidates": 104414,
+            "positives": 4627
+          },
+          {
+            "sampled_candidates": 104299,
+            "positives": 4552
+          },
+          {
+            "sampled_candidates": 104796,
+            "positives": 4555
+          }
+        ],
+        "rows": 7224,
+        "outside_exp70_top100": 2843,
+        "outside_in_union": 413,
+        "outside_recovered_by_reranker": 46,
+        "outside_both_lists_moved_into_top100": 14,
+        "exp70_hits_lost_by_reranker": 34,
+        "outside_recovered_pct_of_misses": 1.618009145269082,
+        "mean_union_size": 172.53017718715392,
+        "recall100_pct": {
+          "control": 60.64507198228129,
+          "candidate": 61.00498338870432,
+          "delta_mean": 0.35991140642303426,
+          "z": 2.6453845227486465,
+          "se_boot": 0.13605258643044973,
+          "ci95": [
+            0.09655315614617939,
+            0.6094269102990015
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        },
+        "exact_ocf": {
+          "control": 24.37999725341797,
+          "candidate": 24.399234771728516,
+          "delta_mean": 0.019239361698049247,
+          "z": 0.2932619627352281,
+          "se_boot": 0.06560469526496189,
+          "ci95": [
+            -0.1101874642593916,
+            0.14487828295492253
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        }
+      },
+      "mice2": {
+        "training": [
+          {
+            "sampled_candidates": 102591,
+            "positives": 3777
+          },
+          {
+            "sampled_candidates": 102562,
+            "positives": 3710
+          },
+          {
+            "sampled_candidates": 102775,
+            "positives": 3685
+          }
+        ],
+        "rows": 7224,
+        "outside_exp70_top100": 3820,
+        "outside_in_union": 479,
+        "outside_recovered_by_reranker": 38,
+        "outside_both_lists_moved_into_top100": 17,
+        "exp70_hits_lost_by_reranker": 41,
+        "outside_recovered_pct_of_misses": 0.9947643979057592,
+        "mean_union_size": 170.64964008859357,
+        "recall100_pct": {
+          "control": 47.120708748615726,
+          "candidate": 47.31450719822813,
+          "delta_mean": 0.19379844961240314,
+          "z": 1.4257066314896891,
+          "se_boot": 0.13593150605598814,
+          "ci95": [
+            -0.06921373200442969,
+            0.4568106312292359
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        },
+        "exact_ocf": {
+          "control": 20.659271240234375,
+          "candidate": 20.724435806274414,
+          "delta_mean": 0.06516542149540594,
+          "z": 1.210137892791425,
+          "se_boot": 0.0538495834925794,
+          "ci95": [
+            -0.039338401662946935,
+            0.17218924043978545
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        }
+      },
+      "pooled": {
+        "rows": 14448,
+        "outside_exp70_top100": 6663,
+        "outside_in_union": 892,
+        "outside_recovered_by_reranker": 84,
+        "outside_both_lists_moved_into_top100": 31,
+        "exp70_hits_lost_by_reranker": 75,
+        "outside_recovered_pct_of_misses": 1.2606933813597478,
+        "mean_union_size": 171.58990863787375,
+        "recall100_pct": {
+          "control": 53.8828903654485,
+          "candidate": 54.15974529346622,
+          "delta_mean": 0.2768549280177187,
+          "z": 2.9546742103157455,
+          "se_boot": 0.0937006614980178,
+          "ci95": [
+            0.09689922480620151,
+            0.45681063122923576
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        },
+        "exact_ocf": {
+          "control": 22.519634246826172,
+          "candidate": 22.56183624267578,
+          "delta_mean": 0.0422024041711294,
+          "z": 0.9968451999202999,
+          "se_boot": 0.04233596567902778,
+          "ci95": [
+            -0.039396703787816324,
+            0.12377110360270716
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        }
+      }
+    },
+    "1": {
+      "mice1": {
+        "training": [
+          {
+            "sampled_candidates": 104881,
+            "positives": 4616
+          },
+          {
+            "sampled_candidates": 104227,
+            "positives": 4649
+          },
+          {
+            "sampled_candidates": 104470,
+            "positives": 4694
+          }
+        ],
+        "rows": 7224,
+        "outside_exp70_top100": 2718,
+        "outside_in_union": 413,
+        "outside_recovered_by_reranker": 52,
+        "outside_both_lists_moved_into_top100": 14,
+        "exp70_hits_lost_by_reranker": 47,
+        "outside_recovered_pct_of_misses": 1.9131714495952907,
+        "mean_union_size": 171.4732834994463,
+        "recall100_pct": {
+          "control": 62.37541528239203,
+          "candidate": 62.638427464008856,
+          "delta_mean": 0.26301218161683276,
+          "z": 1.816297230084385,
+          "se_boot": 0.14480679552906287,
+          "ci95": [
+            -0.01384274640088595,
+            0.5540559246954578
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        },
+        "exact_ocf": {
+          "control": 24.953611373901367,
+          "candidate": 24.910573959350586,
+          "delta_mean": -0.043039071995554574,
+          "z": -0.5966662704094544,
+          "se_boot": 0.07213257080213295,
+          "ci95": [
+            -0.1851560317103649,
+            0.10178173194295934
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        }
+      },
+      "mice2": {
+        "training": [
+          {
+            "sampled_candidates": 103771,
+            "positives": 3546
+          },
+          {
+            "sampled_candidates": 103488,
+            "positives": 3588
+          },
+          {
+            "sampled_candidates": 103058,
+            "positives": 3524
+          }
+        ],
+        "rows": 7224,
+        "outside_exp70_top100": 4032,
+        "outside_in_union": 509,
+        "outside_recovered_by_reranker": 58,
+        "outside_both_lists_moved_into_top100": 9,
+        "exp70_hits_lost_by_reranker": 59,
+        "outside_recovered_pct_of_misses": 1.4384920634920635,
+        "mean_union_size": 172.65047065337762,
+        "recall100_pct": {
+          "control": 44.18604651162791,
+          "candidate": 44.29678848283499,
+          "delta_mean": 0.11074197120708743,
+          "z": 0.6964692734934695,
+          "se_boot": 0.15900481962629726,
+          "ci95": [
+            -0.1937984496124031,
+            0.4291251384274641
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        },
+        "exact_ocf": {
+          "control": 20.30817413330078,
+          "candidate": 20.39092254638672,
+          "delta_mean": 0.08274973270504973,
+          "z": 1.5639877587029611,
+          "se_boot": 0.05290945037426338,
+          "ci95": [
+            -0.022726778933574193,
+            0.1819647913260316
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        }
+      },
+      "pooled": {
+        "rows": 14448,
+        "outside_exp70_top100": 6750,
+        "outside_in_union": 922,
+        "outside_recovered_by_reranker": 110,
+        "outside_both_lists_moved_into_top100": 23,
+        "exp70_hits_lost_by_reranker": 106,
+        "outside_recovered_pct_of_misses": 1.6296296296296295,
+        "mean_union_size": 172.06187707641195,
+        "recall100_pct": {
+          "control": 53.28073089700997,
+          "candidate": 53.46760797342193,
+          "delta_mean": 0.1868770764119601,
+          "z": 1.7430175947391577,
+          "se_boot": 0.107214681582102,
+          "ci95": [
+            -0.020764119601328873,
+            0.3945182724252492
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        },
+        "exact_ocf": {
+          "control": 22.630891799926758,
+          "candidate": 22.650747299194336,
+          "delta_mean": 0.0198553204536438,
+          "z": 0.4558434502650939,
+          "se_boot": 0.04355732311629578,
+          "ci95": [
+            -0.067069006679066,
+            0.10538341326769007
+          ],
+          "n": 2408,
+          "n_boot": 2000
+        }
+      }
+    }
+  },
+  "seed": 20903,
+  "reallocated_union_mass": 0.35,
+  "protocol": "Fit one gradient-boosted candidate classifier per mouse and fold on inner held-out repeats 1\u20133. Original exp70 inner ranker cross-fitted by glyph and both underlying retrievers fit on the two remaining repeats. Train with all true candidates and 8% uniform-sampled negatives. Use unique union of exp70 and uniform stroke-map top 100s. Redistribute a fixed 35% of probability mass within the union according to learned logits and retain exp70 probabilities outside. Test on untouched repeat 4 with frozen exp70/outer stroke model and shipped MBR utility. No outer retuning.",
+  "promotion_gate_pass": false,
+  "wall_s": 480.97201812500134
+}
