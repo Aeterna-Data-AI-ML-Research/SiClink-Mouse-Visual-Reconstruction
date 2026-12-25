@@ -49,57 +49,99 @@ ll = belief(Y)
 truth = (img[d['held']] >= 128).astype('f4')
 
 
-def fast_ocf(q, y):
-    """as in dec2.py, every q [b, 64, 64] against its own n samples y [b * n, 64, 64]; the fields of q are computed once"""
-    B, k_ = len(y), len(y) // len(q)
-    many = lambda x: x[:, None].expand(-1, k_, *x.shape[1:]).reshape(B, *x.shape[1:])
-    a1 = F.pad(q, (PAD,) * 4)
-    a_ = many(a1.detach())
-    H = a_.shape[-1]
+L_ = 64 + 2 * PAD
+
+
+class Best(torch.autograd.Function):
+    """agreement at the best small shift; backward pass written out (the Gaussian filter is its own transpose)"""
+
+    @staticmethod
+    def forward(ctx, f, e, h, b, win, best):
+        ctx.save_for_backward(f, e, h, b, win, best)
+        return best
+
+    @staticmethod
+    def backward(ctx, g):
+        f, e, h, b, win, best = ctx.saved_tensors
+        g = torch.where(best > 1, 0., g)
+        gf = torch.zeros_like(f)
+        for w in range(9):
+            yy, x = divmod(w, 3)
+            bw = b[..., yy:yy + L_, x:x + L_]
+            d = (e * bw).clamp_min(1e-12)
+            m = (win == w) * g * 2 * (best * d).sqrt() / d               # d best / d c, c = sqrt(best * d)
+            gf += torch.einsum('qkyx,qkcyx->qcyx', filt(m, 2), h[..., yy:yy + L_, x:x + L_])
+        ge = -(g * best / e).sum(1, keepdim=True)
+        return gf, ge, None, None, None, None
+
+
+def targets(q, y):
+    """samples y [b, k, 64, 64], each moved to its best place for the drawing q [b, 64, 64], and their fields: list over the scales of (h [b, k, 4, L + 2, L + 2], energy)"""
     with torch.no_grad():
-        z = F.pad(y, (PAD + 3,) * 4)
-        u, v = unit(a_), unit(z[:, 1:-1, 1:-1])
-        k = torch.stack([(u - v[:, 2 - yy:2 - yy + H, 2 - x:2 - x + H]).abs().sum((-2, -1)) for yy, x in SH], -1).argmin(1)
+        n_, k_ = y.shape[:2]
+        z = F.pad(y.reshape(-1, 64, 64), (PAD + 3,) * 4)
+        u, v = unit(F.pad(q, (PAD,) * 4)), unit(z[:, 1:-1, 1:-1]).view(n_, k_, L_ + 4, L_ + 4)
+        k = torch.stack([(u[:, None] - v[..., 2 - yy:2 - yy + L_, 2 - x:2 - x + L_]).abs().sum((-2, -1)) for yy, x in SH], -1).view(n_ * k_, -1).argmin(1)
         o = torch.tensor(SH, device=dev)[k]
-        r = torch.arange(H + 2, device=dev)[None] + 2
-        z = z[torch.arange(B, device=dev)[:, None, None], (r - o[:, :1])[:, :, None], (r - o[:, 1:])[:, None]]
-    num = den = 0.
-    for s in (1, 2, 4):
+        r = torch.arange(L_ + 2, device=dev)[None] + 2
+        z = z[torch.arange(len(z), device=dev)[:, None, None], (r - o[:, :1])[:, :, None], (r - o[:, 1:])[:, None]]
+        out = []
+        for s in (1, 2, 4):
+            h = fields(z, s).view(n_, k_, 4, L_ + 2, L_ + 2)
+            out.append((h, filt(h.square().sum(2), 2).clamp_min(0)))
+    return out
+
+
+def score(q, tg, i=None):
+    """differentiable OCF of the drawings q [b, 64, 64] against their samples, [b, k]; i [b, n]: only these samples. The best of the 9 small shifts is found without a gradient (class Best)"""
+    a1, num, den = F.pad(q, (PAD,) * 4), 0., 0.
+    j = torch.arange(len(q), device=dev)[:, None]
+    for s, (h, b) in zip((1, 2, 4), tg):
+        if i is not None:
+            h, b = h[j, i], b[j, i]
         f = fields(a1, s)
-        e = many(filt(f.square().sum(1), 2).clamp_min(1e-12))
-        f = many(f)
+        e = filt(f.square().sum(1), 2).clamp_min(1e-12)[:, None]
         with torch.no_grad():
-            h = fields(z, s)
-            b = filt(h.square().sum(1), 2).clamp_min(0)
-        c = torch.stack([(f * h[..., yy:yy + H, x:x + H]).sum(1) for yy in range(3) for x in range(3)], 1)
-        dd = torch.stack([b[..., yy:yy + H, x:x + H] for yy in range(3) for x in range(3)], 1)
-        c = filt(c, 2).clamp_min(0)
-        ag = (c.square() / (e[:, None] * dd).clamp_min(1e-12)).amax(1).clamp_max(1)
-        bb = b[:, 1:-1, 1:-1]
-        sh = torch.minimum(e, bb) * ag
+            top = None
+            for w_ in range(9):
+                yy, x = divmod(w_, 3)
+                c = filt(torch.einsum('qcyx,qkcyx->qkyx', f.detach(), h[..., yy:yy + L_, x:x + L_]), 2).clamp_min(0)
+                g_ = c.square() / (e.detach() * b[..., yy:yy + L_, x:x + L_]).clamp_min(1e-12)
+                if top is None:
+                    top, win = g_, torch.zeros_like(g_, dtype=torch.int8)
+                else:
+                    t = g_ > top
+                    top, win = torch.where(t, g_, top), torch.where(t, w_, win)
+        ag = Best.apply(f, e, h, b, win, top)
+        bb = b[..., 1:-1, 1:-1]
+        sh = torch.minimum(e.expand_as(bb), bb) * ag.clamp_max(1)
         num, den = num + sh.sum((-2, -1)), den + (e + bb - sh).sum((-2, -1))
     return 100 * num / den.clamp_min(1e-12)
 
 
 def improve(ll, s0, temp):
-    """s0 [b, 64, 64] start, ll [b, images] -> improved drawings and the expected score before and after"""
+    """s0 [b, 64, 64] start, ll [b, images] -> improved drawings and the expected score before and after. Every 20 steps 64 new samples per shape are drawn and prepared; each step uses 16 (n) of them"""
     pr = torch.softmax(ll / temp, 1)
-    z = torch.logit(s0.clamp(.03, .97)).clone().requires_grad_(True)
-    opt = torch.optim.Adam([z], lr=lr)
-    e = []
-    for i in range(steps):
-        k = torch.multinomial(pr, n, replacement=True)                       # new samples in every step
-        tot = 0
-        for a in range(0, len(z), 24):
-            o = fast_ocf(torch.sigmoid(z[a:a + 24]), bi[k[a:a + 24]].float().reshape(-1, 64, 64))
-            (-o.sum() / n).backward()
-            tot += float(o.detach().sum()) / n / len(z)
-        opt.step()
-        opt.zero_grad(set_to_none=True)
-        for h in opt.param_groups:
-            h['lr'] = lr * (1 - i / steps) + .02
-        e.append(tot)
-    return torch.sigmoid(z).detach(), e[0], np.mean(e[-3:])
+    out, first, last = [], 0, 0
+    for a in range(0, len(s0), 24):
+        z = torch.logit(s0[a:a + 24].clamp(.03, .97)).clone().requires_grad_(True)
+        opt = torch.optim.Adam([z], lr=lr)
+        e = []
+        for i in range(steps):
+            if i % 20 == 0:
+                k = torch.multinomial(pr[a:a + 24], 64, replacement=True)
+                tg = targets(torch.sigmoid(z.detach()), bi[k].float().view(*k.shape, 64, 64))
+            o = score(torch.sigmoid(z), tg, torch.rand(len(z), 64, device=dev).argsort(1)[:, :n]).mean(1)
+            opt.zero_grad(set_to_none=True)
+            (-o.sum()).backward()
+            opt.step()
+            for h in opt.param_groups:
+                h['lr'] = lr * (1 - i / steps) + .02
+            if i == 0 or i >= steps - 5:
+                e.append(float(o.detach().sum()))
+        out.append(torch.sigmoid(z).detach())
+        first, last = first + e[0] / len(s0), last + np.mean(e[1:]) / len(s0)
+    return torch.cat(out), first, last
 
 
 def several(ll, starts, temp):
@@ -112,7 +154,7 @@ def several(ll, starts, temp):
     for s_ in starts:
         x = improve(ll, s_, temp)[0]
         with torch.no_grad():
-            V_.append(torch.cat([fast_ocf(x[a:a + 2], bi[k[a:a + 2]].float().reshape(-1, 64, 64)).view(-1, 256).mean(1) for a in range(0, len(x), 2)]))
+            V_.append(torch.cat([score(x[a:a + 4], targets(x[a:a + 4], bi[k[a:a + 4]].float().view(-1, 256, 64, 64))).mean(1) for a in range(0, len(x), 4)]))
         X_.append(x)
     V_, X_ = torch.stack(V_), torch.stack(X_)
     i = V_.argmax(0)
