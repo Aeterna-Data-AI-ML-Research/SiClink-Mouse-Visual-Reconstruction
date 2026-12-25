@@ -1,0 +1,150 @@
+"""EXP259: assign2.py with belief propagation instead of balancing (test: exp259_overnight/bpmatch.py). Strength of the decoder and of the networks chosen on three recordings, judged on the fourth.
+assign.py with learned weights. Score of a gap = decoder score + networks, each with its own weight, + corrections to the five parts of the decoder; then the one-to-one matching of assign.py.
+The weights are a softmax fit over the gaps of a trial on the hidden trials of the rehearsal, with a ridge towards the plain average. In the rehearsal every recording is decoded with weights from the other three.
+usage: assign3.py mouse tags [plain=1: no weights of their own for the networks] [ridge=.03] [save=NAME]                         rehearsal (gaps_reh_*)
+       assign3.py mouse tags real=RTAGS save=NAME [gaps=r3] [ridge=.03] [plain=1]      weights from all four rehearsal recordings, applied to the real data; RTAGS: the same networks trained for the real data, same order"""
+import sys
+import numpy as np
+import torch
+from scipy.optimize import minimize
+from scipy.special import logsumexp
+from nce import OUT
+from passchain import G
+
+m, tags = sys.argv[1], sys.argv[2].split(',')
+opt = dict(ridge='.03', save='', real='', gaps='r3', plain='0')
+opt.update(q.split('=') for q in sys.argv[3:])
+torch.set_num_threads(3)
+RIDGE = float(opt['ridge'])
+
+
+def load(gaps, tags):
+    D = []
+    for j in range(1, 5):
+        z = np.load(OUT / f'gaps_{gaps}_{m}_{j}.npz')
+        n = len(z['gap'])
+        h = np.sort(np.random.default_rng(10 * int(m[-1]) + j).permutation(G)[:n - G])
+        gap = z['gap'].astype(int)
+        col = np.full(5 * G, -1)
+        col[z['open']] = np.arange(len(z['open']))
+        L = np.stack([np.load(OUT / f'argap_{t}_{m}.npz')[f'll{j}'].sum(2) for t in tags], 2).astype('f8')
+        assert L.shape == (n, 160, len(tags)) and np.isfinite(L).all()
+        L -= L.mean(1, keepdims=True)
+        pt = z['parts'].astype('f8')
+        old = pt @ z['w'].astype('f8')
+        a = L.mean(2)
+        X = np.concatenate([old[:, :, None], a[:, :, None], L - a[:, :, None], pt - pt.mean(1, keepdims=True)], 2)
+        p = z['p'].astype('f8')
+        D.append(dict(nets=len(tags), X=X, logp=np.log(p / p.sum(1, keepdims=True) + 1e-9), hid=h, gap=gap, c=torch.as_tensor(col[gap]), open=torch.as_tensor(z['open'].astype(int)), cap=torch.as_tensor(z['cap'])))
+    return D
+
+
+def excl_row(x):
+    """log sum exp over the other entries of the row"""
+    v, i = x.max(1, keepdim=True)
+    e = (x - v).exp()
+    rest = (e.sum(1, keepdim=True) - e).clamp_min(0)
+    rest.scatter_(1, i, e.scatter(1, i, 0.).sum(1, keepdim=True))
+    return v + torch.log(rest + 1e-30)
+
+
+def excl_col(r, c, n):
+    """the same over the other trials that have this gap in their list; c [trials, 160] column of every entry"""
+    f, k = r.reshape(-1), c.reshape(-1)
+    v = torch.full((n,), -1e30, dtype=f.dtype).scatter_reduce_(0, k, f, 'amax')
+    top = f == v[k]
+    e = (f - v[k]).exp()
+    low = torch.zeros(n, dtype=f.dtype).index_add_(0, k, torch.where(top, 0., e))          # all but the largest
+    num = torch.zeros(n, dtype=f.dtype).index_add_(0, k, top.to(f.dtype))
+    rest = torch.where(top, low[k] + num[k] - 1, low[k] + num[k] - e)
+    return (v[k] + torch.log(rest.clamp_min(0) + 1e-30)).view_as(r)
+
+
+def match(d, w, g=(.85, .85), it=40, damp=.3):
+    """every trial in exactly one gap; a gap with capacity c holds one trial with prior probability c. g: strength of the decoder part and of the network part.
+    Works on the 160 gaps of every trial's list; one more place stands for all gaps outside the list, each with the lowest score of the list - 1 and no competition"""
+    f = np.r_[g[0], np.full(1 + d['nets'], g[1]), np.full(d['X'].shape[2] - 2 - d['nets'], g[0])]
+    s = torch.as_tensor(d['X'] @ (w * f))
+    n, nc = len(s), len(d['open'])
+    out = s.amin(1, keepdim=True) - 1 + np.log(max(nc - s.shape[1], 1))
+    col, ok = d['c'].clamp_min(0), d['c'] >= 0
+    s = torch.where(ok, s, -60.)
+    c = d['cap'].double().clamp(1e-6, 1 - 1e-6)[col]
+    lc, l0, a = torch.log(c), torch.log(1 - c), torch.zeros_like(s)
+    for k in range(it):
+        r = s - excl_row(torch.cat([s + a, out], 1))[:, :-1]
+        q = lc - torch.logaddexp(l0, lc + excl_col(r, col, nc))
+        a = damp * a + (1 - damp) * q if k else q
+    q = torch.cat([s + a, out], 1)
+    q = (q - torch.logsumexp(q, 1, keepdim=True)).exp().float()
+    R = (q[:, -1:] / nc).expand(-1, nc).clone()
+    return R.scatter_add_(1, col, q[:, :-1] * ok)
+
+
+def judge(R, d):
+    C = torch.zeros(len(R), G).index_add_(1, d['open'] % G, R)[G:]
+    i = torch.arange(len(C))
+    h = torch.as_tensor(d['hid'])
+    return (C.argmax(1) == h).numpy(), torch.log2(C[i, h] + 1e-9).numpy() + np.log2(G)
+
+
+def fit(D, idx, extra=True):
+    """weights in the units of X. The fit uses the decoder's own probability as first feature, because it holds the chance that a gap is open; the matching takes that from cap instead"""
+    X, H = [], []
+    for i in idx:
+        d = D[i]
+        x = d['X'][G:].copy()
+        x[:, :, 0] = d['logp'][G:]
+        X.append(x), H.append(d['gap'][G:] % G == d['hid'][:, None])
+    X, H = np.concatenate(X), np.concatenate(H)
+    ok = H.any(1)
+    X, H = X[ok], H[ok]
+    n = X.shape[2]
+    sd = X.reshape(-1, n).std(0) + 1e-9
+    X = X / sd
+    if not extra:
+        X[:, :, 2:] = 0
+    w0 = np.r_[1. * sd[0], .2 * sd[1], np.zeros(n - 2)]
+    pen = np.r_[0., 0., np.full(n - 2, RIDGE)]
+
+    def loss(w):
+        s = X @ w
+        q = np.exp(s - logsumexp(s, 1, keepdims=True))
+        t = np.where(H, q, 0)
+        tt = t.sum(1) + 1e-12
+        return -np.log(tt).mean() + (pen * (w - w0)**2).sum(), -np.einsum('ij,ijf->f', t / tt[:, None] - q, X) / len(X) + 2 * pen * (w - w0)
+    return minimize(loss, w0, jac=True, method='L-BFGS-B', options=dict(maxiter=150)).x / sd
+
+
+def write(name, D, W, GS):
+    top = []
+    for d, w, g, j in zip(D, W, GS, range(1, 5)):
+        R = match(d, w, g)
+        C = torch.zeros(len(R), G).index_add_(1, d['open'] % G, R)
+        np.save(OUT / f'ctx_{name}_{m}_{j}.npy', C.half().numpy())
+        v, i = R.topk(160, 1)
+        np.savez(OUT / f'gaps_{name}_{m}_{j}.npz', gap=d['open'][i].numpy().astype('i2'), p=v.numpy())
+        top.append(round(float(C[:G].amax(1).mean()), 3))
+    print('saved', name, 'Task 3 certainty', top)
+
+
+GRID = [(a, a * b) for a in (.75, .85, .95) for b in (.8, 1., 1.25)]
+
+if __name__ == '__main__':
+    D, extra = load('reh', tags), not int(opt['plain'])
+    W = [fit(D, [i for i in range(4) if i != j], extra) for j in range(4)]
+    A = [[judge(match(d, w, g), d) for g in GRID] for d, w in zip(D, W)]          # [recording][setting]; the weights of a recording never saw it
+    sc = np.array([[A[j][k][1].clip(-9).mean() for k in range(len(GRID))] for j in range(4)])
+    pick = [int(sc[[i for i in range(4) if i != j]].mean(0).argmax()) for j in range(4)]
+    r = np.concatenate([A[j][pick[j]][0] for j in range(4)]).astype(float)
+    print(f'{m} {len(tags)} networks, {"own weights" if extra else "plain average"}, belief propagation: right {r.mean():.4f} {[round(float(A[j][pick[j]][0].mean()), 3) for j in range(4)]}, bits {np.mean([sc[j, pick[j]] for j in range(4)]):.3f}; strengths chosen {[tuple(round(q, 2) for q in GRID[k]) for k in pick]}')
+    if opt['real']:
+        rt = opt['real'].split(',')
+        assert len(rt) == len(tags) and opt['save'] and all(a.lstrip('R') == b for a, b in zip(rt, tags)), 'the real networks must be the same as the rehearsed ones, in the same order'
+        g = GRID[int(sc.mean(0).argmax())]
+        E = load(opt['gaps'], rt)
+        assert all(len(d['X']) == G for d in E)
+        print('real data, strength', g)
+        write(opt['save'], E, [fit(D, range(4), extra)] * 4, [g] * 4)
+    elif opt['save']:
+        write(opt['save'], D, W, [GRID[k] for k in pick])
