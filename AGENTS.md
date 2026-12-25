@@ -21,6 +21,8 @@ Full text + agent checklist: **`docs/evaluation.md`** (update that file when Kag
 
 **Aggregation:** \(N_1=2720\), \(N_2=5496\), \(N_3=21984\); \(S_j=\mathrm{mean}_i s_{j,i}\); \(S_{\mathrm{final}}=(S_1+S_2+S_3)/3\) (**not** N-weighted). All **30,200** samples are public LB; **no private holdout**.
 
+**Update 2026-12-25, Task 4 (novel glyphs):** \(S_{\mathrm{final}}=(S_1+S_2+S_3)/3+0.5\,S_4\), max **150**. 600 samples (`test_task4_pic0-299` mice1, `300-599` mice2), new `session6`. New submissions need **30,800** rows for all four tasks in one file; the older 30,200-row format scores 0 on Task 4. Details: `docs/evaluation.md`.
+
 **Submission:** Build `submission.zip` with root `task1/` / `task2/` / `task3/` and one **64×64** mode-`L` PNG per `sample_id` (`test_task{k}_pic{i}.png`). Convert with `sources/kaggle_submission_adapter/convert_to_kaggle.py` → upload **`kaggle_submission.zip`** only (`sample_id`,`prediction` base64 PNG; 30,200 rows). Never upload the PNG zip. `sample_submission.csv` is black placeholders.
 
 Local CV must use PNG-parity scoring (`siclink.metrics.eval_ocf_uint8` or equivalent `pred/255` + `gt>=128` before `src.ocf.score`).

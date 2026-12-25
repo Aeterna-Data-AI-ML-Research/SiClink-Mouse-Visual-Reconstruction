@@ -1,0 +1,20 @@
+{
+  "id": "moranzavdi/siclink-presentation-order-lb-91-54",
+  "title": "SiClink | Presentation Order | LB 91.54",
+  "code_file": "siclink-task3-fusion.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "keywords": [],
+  "dataset_sources": [
+    "moranzavdi/siclink-presentation-order-data"
+  ],
+  "kernel_sources": [],
+  "competition_sources": [
+    "siclink-mouse-visual-reconstruction-bci-challenge"
+  ],
+  "model_sources": []
+}

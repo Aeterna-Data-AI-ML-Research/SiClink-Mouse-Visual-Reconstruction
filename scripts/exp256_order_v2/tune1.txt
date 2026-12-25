@@ -1,0 +1,6 @@
+steps=400
+steps=400 p=.8
+steps=400 p=.8 h=128 d=48
+steps=400 lr=3e-4
+steps=150
+steps=400 wd=10.0 p=.8

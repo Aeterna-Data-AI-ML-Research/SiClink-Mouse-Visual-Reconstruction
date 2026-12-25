@@ -5,6 +5,21 @@ Update this file when the host page changes; keep `AGENTS.md` and `.cursor/rules
 
 **Submit policy:** `ALLOW_KAGGLE_SUBMIT = False` until the user explicitly unlocks. Ask before any Kaggle upload.
 
+## Update of 2026-12-25: Task 4, up to 150 points (read on the host page at 10:30 Israel time)
+
+- **Score:** \(S_{\mathrm{final}} = (S_1+S_2+S_3)/3 + 0.5\,S_4\). Tasks 1-3 are unchanged (up to 100); Task 4 adds up to 50.
+- **Task 4, Novel Glyph Reconstruction:** 600 samples (300 per mouse, different glyphs for each mouse), 20 repeats each, new `session6` with its own spike sorting
+  (mice1 125 units, mice2 68) and its own presentation order per mouse. Training: all 5 repeats of the 2,748 known characters in session 6 (`train/<mouse>/session6.npz`).
+  The glyphs are not in a character dictionary ("without assuming membership in any standard Chinese character dictionary").
+- **IDs:** `test_task4_pic0-299` = mice1, `test_task4_pic300-599` = mice2. The loader returns mice2 first: match by `sample_id`, never by row.
+- **Submission:** one file with **30,800** rows for all four tasks. Old 30,200-row submissions keep their score with 0 for Task 4; scores of different submissions are not added.
+  The new converter has `--merge-prev PREV.zip --task4 DIR OUT.zip` and `--check`.
+- **Confirmed as allowed for Tasks 1-3** (forum 771660, 770969, 772036): order reconstruction from the released recordings, training labels and training images;
+  training or adapting on unlabelled test recordings, including with the own model's predictions. No row order, sample ids, seeds, hand labels. The statement names Tasks 1-3 only, so ask before using the order for Task 4.
+- Everything must be reproducible; no private holdout; best public score counts.
+
+The text below describes Tasks 1-3 as before the update.
+
 ## How scoring works (OCF)
 
 Each reconstructed **64×64** single-channel grayscale PNG (`<sample_id>.png`, white character on black) is paired with its hidden ground-truth character and scored with **OCF (Oriented Contour Fidelity)** on a **0–100** scale (higher is better).
