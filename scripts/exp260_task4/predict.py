@@ -10,13 +10,14 @@ R = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(R / 'scripts/exp252_neuroclip_t3'))
 import v10_blocks as B
 import v10_encoder as E
+import arch
 T, t0, dev = Path('/tmp/siclink260'), time.time(), 'cuda'
 name, out, tags = sys.argv[1], sys.argv[2], sys.argv[3].split(',')
 img = np.load(T / f'{name}.npz')['images']
 N, G6 = 2748, (('m16', 'mice1'), ('m26', 'mice2'))
 part = int(sys.argv[4]) if len(sys.argv) > 4 else 0
 te = np.array_split(np.random.default_rng(9).permutation(N), 8)[part] if part > 0 else np.random.default_rng(9).permutation(N)[:N // 8]
-if part > 0:
+if part > 0 and 'whole' not in sys.argv:                               # whole: all images of the pool, for a test on another eighth (EXP262)
     img = img[:N]
 tr = np.setdiff1d(np.arange(N), te) if part >= 0 else np.arange(N)
 g = lambda x: torch.as_tensor(np.asarray(x, 'f8'), device=dev)
@@ -37,7 +38,11 @@ for t in tags:
     fe = B.DifferentiableGaborDoG(gabor_scales=2, use_dog=True).to(dev)
     wt = torch.load(T / f'core_{t}.pt')
     fc, cc, rk = wt['readouts.m16.fine_w'].shape[1], wt['readouts.m16.feat_w'].shape[1], wt['readouts.m16.feat_w'].shape[2]       # sizes from the file
+    if 'core.stage1.0.weight' in wt and wt['core.stage1.0.weight'].shape[1] == fe.out_ch + 2:
+        fe = arch.Dist(fe).to(dev)
     q = E.V6CrossMouseModel({'mice1': (134, 12, 4), 'mice2': (78, 12, 4), 'm16': (125, 12, 1), 'm26': (68, 12, 1)}, in_ch=fe.out_ch, use_sp_resid=True, fine_ch=fc, core_ch=cc, temp_rank=rk).to(dev)
+    if arch.kind(wt):
+        fe, q.core = arch.Mean().to(dev), arch.build(arch.kind(wt), fc, cc).to(dev)
     q.load_state_dict({k: v.to(dev) for k, v in wt.items()})
     q.eval()
     torch.manual_seed(0)

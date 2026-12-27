@@ -6,6 +6,7 @@ measured and predicted responses of the block, computed with the true names: one
 writes /tmp/siclink260/d_{mouse}_{recording}{tag}.npz
 usage: dec2.py mouse recording [enc=_r] [steps=2000] [bs=48] [M=300] [kinds=1,1,1,.5] [bce=.25] [seed=0] [fix=0] [tag=] [load=0] [pool=4] [images=pool] [oof=0] [shr=.5] [boot=0] [rep=20] [real=0]
 real: share of the training examples that are measured responses of known characters (never the check characters), averages of rep repeats at most, with a little extra noise
+rf=1 (outside suggestion D): the activity of every neuron (early and late part), spread over its own receptive field (measured on the response model), as extra input at 16 x 16
 rep: repeats per shape the network is made for (5 for the check characters, 20 for the real shapes)
 oof=1: error model from characters that are not scored (dec.data); oof=NAME: from NAME_{mouse}.npz. boot=share of the training examples with the measured error of a random character instead of a Gaussian one
 load=1: no training, uses the network trained elsewhere (d_{mouse}_{recording}{tag}.pt) to draw the test shapes on this computer"""
@@ -52,6 +53,22 @@ def main():
     G = X[w].T @ X[w] / len(w) + np.eye(M)                                                # simulated responses = prediction + white noise
     y0 = bi[w].mean(0)
     lin = np.linalg.solve(G, X[w].T @ (bi[w] - y0) / len(w)).astype('f4')                 # [M, 4096]
+    rf = int(arg.get('rf', 0))
+    if rf:
+        i_ = np.sort(rng.choice(w, 20000, replace=False))
+        R_ = np.load(T / f'e_{m}_{j}{enc}.npz')['pred'][i_].astype('f4').reshape(len(i_), -1, 12)
+        R_ = np.concatenate([R_[:, :, 2:6].mean(2), R_[:, :, 6:].mean(2)], 1)
+        R_ = (R_ - R_.mean(0)) / R_.std(0).clip(1e-6)
+        act = np.linalg.solve(X[i_].T @ X[i_] / len(i_) + .05 * np.eye(M), X[i_].T @ R_ / len(i_)).astype('f4')          # [M, neurons x 2]
+        f_ = F.avg_pool2d(torch.as_tensor(bi[i_]).view(-1, 1, 64, 64), 6, 4, 1).flatten(1).numpy()
+        f_ = f_ - f_.mean(0)
+        G_ = f_.T @ f_ / len(i_)
+        maps = np.linalg.solve(G_ + .3 * np.trace(G_) / len(G_) * np.eye(len(G_)), f_.T @ R_ / len(i_)).T                 # [neurons x 2, 256]
+        maps = maps / np.abs(maps).max(1, keepdims=True)
+        side = int(maps.shape[1]**.5)
+        assert side == 16
+        act, maps = torch.as_tensor(act, device=DEV), torch.as_tensor(maps.astype('f4').reshape(-1, 16, 16), device=DEV)
+        print(f'{m} receptive fields of {len(maps)} inputs, share of a map above half of its peak {float((maps.abs() > .5).float().mean()):.3f} | {time.time() - t0:.0f}s', flush=True)
     tX, tI = torch.as_tensor(X, device=DEV), torch.as_tensor(bi, device=DEV).half()
     lin, y0 = torch.as_tensor(lin, device=DEV), torch.as_tensor(y0, device=DEV)
     pen = torch.as_tensor(np.where(use > 0, 0, -1e6).astype('f4'), device=DEV) - .5 * (tX**2).sum(1)
@@ -104,7 +121,9 @@ def main():
     class Net(nn.Module):
         def __init__(self, c=(32, 64, 128, 192)):
             super().__init__()
-            self.d = nn.ModuleList([blk(5, c[0]), blk(c[0], c[1]), blk(c[1], c[2]), blk(c[2], c[3])])
+            self.d = nn.ModuleList([blk(5, c[0]), blk(c[0], c[1]), blk(c[1] + 64 * rf, c[2]), blk(c[2], c[3])])
+            if rf:
+                self.f = nn.Sequential(nn.Conv2d(len(maps), 64, 1), nn.GroupNorm(8, 64), nn.GELU())
             self.r = nn.Sequential(nn.Linear(M, 1024), nn.GELU(), nn.Dropout(.1), nn.Linear(1024, 96 * 64))
             self.m = blk(c[3] + 96, c[3])
             self.u = nn.ModuleList([blk(c[3] + c[2], c[2]), blk(c[2] + c[1], c[1]), blk(c[1] + c[0], c[0])])
@@ -114,7 +133,10 @@ def main():
         def forward(self, k, x):
             h, s = k, []
             for i, f in enumerate(self.d):
-                h = f(h if i == 0 else F.max_pool2d(h, 2))
+                h = h if i == 0 else F.max_pool2d(h, 2)
+                if rf and i == 2:
+                    h = torch.cat([h, self.f((x @ act)[:, :, None, None] * maps)], 1)
+                h = f(h)
                 s.append(h)
             h = self.m(torch.cat([h, self.r(x / 3).reshape(len(x), 96, 8, 8)], 1))
             for f, q in zip(self.u, s[-2::-1]):

@@ -23,8 +23,14 @@ def data(m, j, enc, M, shr=.5, fit=None, oof=False):
     K = tr.shape[1]
     P = e['pred'].astype('f4') @ W
     c = P[:2748].mean(0)
-    ev, V = np.linalg.eigh(np.cov((P[::3] - c).T))
-    V = V[:, ::-1][:, :M]
+    S3 = np.cov((P[::3] - c).T)
+    import torch
+    if torch.cuda.is_available():                                     # the same directions, 100 times faster than on a slow processor (EXP262)
+        ev, V = (x.cpu().numpy() for x in torch.linalg.eigh(torch.as_tensor(S3, device='cuda')))
+    else:
+        ev, V = np.linalg.eigh(S3)
+    V = np.ascontiguousarray(V[:, ::-1][:, :M])                        # a reversed view would be multiplied without the fast library: 44 s instead of 0.3 s
+    tr = tr.astype('f4')
     te = f['te'].mean(1) if 'te' in f.files else np.zeros((1, W.shape[0]), 'f4')      # the rented machine gets no test recordings
     Y, Q, P = (tr.mean(1) @ W - c) @ V, (te @ W - c) @ V, (P - c) @ V
     a, b = P[held], Y[held]
@@ -48,7 +54,7 @@ def data(m, j, enc, M, shr=.5, fit=None, oof=False):
     H = B * np.sqrt(l.clip(1e-4))
     print(f'{m} {j}: common slope {g0:.2f}, variance per direction, first 5 and mean: predictions {(g * g * var)[:5].round(2)} {(g * g * var).mean():.3f}, '
           f'model error {np.diag(C)[:5].round(2)} {np.diag(C).mean():.3f}, noise of 20 trials {(noise / 20).mean():.3f}', flush=True)
-    d_ = dict(res=(r * 1.).astype('f4'))
+    d_ = dict(res=(r * 1.).astype('f4'), lin=((W @ V) * g).astype('f4'), off=(bm - g * (am + c @ V)).astype('f4'))      # P = predicted responses @ lin + off
     s = np.sqrt((g * g * var + np.diag(C).clip(0) + noise / 20)).clip(.15)
     return dict(P=(g * (P - am) + bm).astype('f4'), H=H.astype('f4'), noise=np.sqrt(noise).astype('f4'), Y=Y.astype('f4'), Q=Q.astype('f4'), s=s.astype('f4'), held=every, K=K, one=((tr @ W - c) @ V).astype('f4'), **d_)
 

@@ -4,7 +4,7 @@ Why: the old vision model had seen the responses to ALL training characters in r
 Here the 343 characters of the check (same as in ridge.py, hold=8) are left out of everything. hold=0: all characters, for the final models.
 writes /tmp/siclink260/vis_{tag}.npz (features of all practice images, as visf.py), e_{mouse}_6_{tag}.npz (its own predictions), core_{tag}.pt
 usage: core.py tag=n0 [epochs=60] [seed=0] [w6=2] [lr=2.5e-3] [bs=64] [wd=1e-4] [hold=8]
-against learning the new session by heart: [wd6=] weight decay of its readouts, [resid6=1] 0: no free 16 x 16 maps there, [drop=0] channel dropout, [clean=0] 1: targets of clean.py for session 6"""
+against learning the new session by heart: [wd6=] weight decay of its readouts, [resid6=1] 0: no free 16 x 16 maps there, [drop=0] channel dropout, [clean=0] 1: targets of clean.py for session 6; [arch=] rot, plain or dist: another visual part (arch.py)"""
 import sys
 import time
 from pathlib import Path
@@ -24,6 +24,8 @@ img = np.load(T / 'pool.npz')['images']
 part = int(arg.get('part', 0))                                               # which eighth is left out; 0: the check characters
 te = np.array_split(np.random.default_rng(9).permutation(N), 8)[part] if part else np.random.default_rng(9).permutation(N)[:N // 8]                       # the same characters as in enc.py and ridge.py
 tr = np.setdiff1d(np.arange(N), te) if hold else np.arange(N)
+if 'frac' in arg:                                                            # learning curve: only this share of the characters
+    tr = np.sort(np.random.default_rng(5).permutation(tr)[:int(len(tr) * float(arg['frac']))])
 rec = [('mice1', s, f'mice1_{s + 1}') for s in range(4)] + [('mice2', s, f'mice2_{s + 1}') for s in range(4)] + [('m16', 0, 'mice1_6'), ('m26', 0, 'mice2_6')]
 A, noise, res, reps = {}, {}, {}, {}
 for g, s, f in rec:
@@ -39,7 +41,15 @@ for g, s, f in rec:
     y = np.load(T / f'f_{f}.npz')['tr'][te]
     noise[f] = (((y - y.mean(1, keepdims=True)) @ W[g])**2).sum() / (reps[f] - 1) / reps[f]
 fe = B.DifferentiableGaborDoG(gabor_scales=2, use_dog=True).to(DEV)
+if arg.get('arch') == 'dist':
+    import arch
+    fe = arch.Dist(fe).to(DEV)
 q = E.V6CrossMouseModel({'mice1': (134, 12, 4), 'mice2': (78, 12, 4), 'm16': (125, 12, 1), 'm26': (68, 12, 1)}, in_ch=fe.out_ch, use_sp_resid=True, fine_ch=int(arg.get('fc', 64)), core_ch=int(arg.get('cc', 128)), temp_rank=int(arg.get('rank', 6))).to(DEV)
+if arg.get('arch', 'dist') != 'dist':                                                         # another visual part (arch.py)
+    import arch
+    fe, q.core = arch.Mean().to(DEV), arch.build(arg['arch'], int(arg.get('fc', 64)), int(arg.get('cc', 128))).to(DEV)
+    if arg['arch'] == 'sens' and not int(arg.get('rnd', 0)):                       # rnd=1: the same network from random numbers, as a control
+        q.core.load(T / 'generalization_model.pth')
 rt = torch.as_tensor(img[:N].astype('f4') / 255, device=DEV)[:, None]
 Z = {f: a @ W[g] for (g, s, f), a in zip(rec, A.values())}                    # whitened targets
 if clean:
@@ -56,9 +66,11 @@ if not resid6:
     for g in ('m16', 'm26'):
         q.readouts[g].sp16_resid.requires_grad_(False)
 ids = {id(v) for v in rf} | {id(v) for v in new}
-opt = torch.optim.AdamW([dict(params=[v for v in q.parameters() if id(v) not in ids], lr=lr, weight_decay=wd), dict(params=rf, lr=3 * lr, weight_decay=0.), dict(params=[v for v in new if v.requires_grad], lr=lr, weight_decay=wd6)])
+pre, slr = (list(q.core.pre.parameters()) if arg.get('arch') == 'sens' else []), float(arg.get('slr', .1))      # pretrained layers: slr times the step size
+ids |= {id(v) for v in pre}
+opt = torch.optim.AdamW([dict(params=[v for v in q.parameters() if id(v) not in ids], lr=lr, weight_decay=wd), dict(params=rf, lr=3 * lr, weight_decay=0.), dict(params=[v for v in new if v.requires_grad], lr=lr, weight_decay=wd6)] + ([dict(params=pre, lr=slr * lr, weight_decay=wd)] if pre else []))
 steps = len(tr) // bs
-sch = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=[lr, 3 * lr, lr], total_steps=epochs * steps, pct_start=.15)
+sch = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=[lr, 3 * lr, lr] + ([slr * lr] if pre else []), total_steps=epochs * steps, pct_start=.15)
 wr = {f: (w6 if f.endswith('_6') else 1.) for _, _, f in rec}
 tw = sum(wr.values())
 
