@@ -136,3 +136,51 @@ If Tasks 1 and 2 are near 97 and 98 as expected, Task 3 is near 80, above the 72
 Output pixel SHA-256 on Kaggle: `14364f2b901abbea0b051ac10f540c5a73a213e6c6ab39b0e9e6ec37d4b04a65`. The best teams stood at 98.2 to 98.5 at that time.
 
 Public release, December 24, 2026, at the user's request: the notebook is public as `moranzavdi/siclink-presentation-order-lb-91-54` (it was `siclink-task-3-fusion-generator-lb-63-180`; version 4 holds the score, version 6 is the public run and matches the submitted package). It now reads the public dataset `moranzavdi/siclink-presentation-order-data`, which contains no competition pictures. Nothing was submitted by this.
+
+## EXP256-261, four tasks, from the same notebook as on December 24 · planned for 2026-12-25, before 24:00 UTC
+
+**Submitted** 2026-12-25 19:04:26 UTC from notebook version 7 with the user's go-ahead, entry 60458602. First file with all four tasks (30,800 rows).
+
+Source: **version 7** of the notebook of December 24 (the user wants the same notebook, made it private and asked for a new title; address now `moranzavdi/siclink-all-four-tasks-presentation-order`), output `submission.csv`. Inputs: competition data and the private dataset `moranzavdi/siclink-four-tasks-data`. The public dataset of the 91.54 version is unchanged. A private test copy (`siclink-presentation-order-novel-glyphs`) gave the same pixels on Kaggle as on the Mac. Kaggle CPU, no internet. Local build: `scripts/exp256_order_v2/build4.sh`.
+
+Change vs entry 60402933 (91.54087):
+
+| Task | New answers | Local evidence |
+|---|---|---|
+| 1 | EXP259: groups of all recordings joined by the shared order of the Task 1 block, 340 names assigned at once from three models | 98.4% of the images unchanged. Control: all 300 known characters found again when hidden |
+| 2 | As before; every answer is a plain character now | 97.8% of the images unchanged |
+| 3 | Decodes `f5` (mouse 1) and `f4` (mouse 2): recurrent networks that predict spikes, belief propagation, second training stage | 4,392 hidden trials, official scorer: 93.5 / 69.3, mean 81.4 (submitted version: 88.9 / 56.2, mean 72.6) |
+| 4 | EXP260: 600 drawings with the best expected score, learned from training trials only | 343 characters kept out, 5 repeats, official scorer: about 38 / 30.5 |
+
+Local pixel SHA-256 `4e0f8f1575cccef8b06125e639992d019fa42459ca105ee755249451a8b75fb6` (Kaggle gave the same for version 7, 22 s). Official converter `--check`: passed, 30,800 rows. Forum read again on December 25 at 20:44 Israel time: nothing new.
+
+TRANSDUCTIVE for Tasks 1 to 3 only (order and learning from unlabelled test recordings, permitted by the hosts in threads 770969, 771660, 772036). Task 4 uses no order and no test recording for learning.
+
+Expected: Tasks 1 to 3 about 94 (91.5 plus about 3 from Task 3), Task 4 +15 to +19, together 109 to 113. A result below 105 would mean that the Task 4 shapes are less like characters than our test assumes.
+
+**KEEP · EXP256-261, four tasks** scored **110.87374** on Kaggle (entry 60458602, submitted 2026-12-25 19:04:26 UTC from notebook version 7, status COMPLETE). This is **+19.33287** over entry 60402933, within the expected 109 to 113. Rank 8 at 21:07 Israel time; above us 117.30, 114.58, 112.94, 112.74, 111.68, 111.50, 111.48.
+Kaggle shows only the total. If Tasks 1 to 3 are near 94 as expected, Task 4 is near 34 (local test: 38 / 30.5, mean 34). The split is not measured.
+
+**Notebook and dataset made public on December 25, 21:14 Israel time, at the user's request.** Notebook `moranzavdi/siclink-all-four-tasks-lb-110-87` (the same notebook, id 154343463; version 9, same pixel SHA-256 as the submitted version 7), dataset `moranzavdi/siclink-four-tasks-data`. The score belongs to version 7. No submission was made with version 8 or 9.
+
+## EXP262, new Task 4 drawings, from a separate private notebook · submitted 2026-12-26, 21:30 UTC (23:30 Israel time) · **LB 111.71380**
+
+**Submitted: entry 60518034, 2026-12-26 21:30:04 UTC, public score 111.71380 (+0.84006 against 60458602). Only Task 4 changed, so Task 4 rose by 1.68 points; expected had been +2 to +5.** Go-ahead given by the user on December 26 at about 20:55 Israel time ("you may publish , publish not using the public notebook . leave the public notebook public with same score . instead of publish at 22:00 , publish at 23:30"): one submission, at 23:30. Entry and score are added below afterwards.
+
+Source: private notebook `moranzavdi/siclink-private-entry` version 1 (finished December 26, 20:56), output `submission.csv`, inputs: competition data and the private dataset `moranzavdi/siclink-tasks-private-inputs`; made by `scripts/exp256_order_v2/private8.sh`. Its output on Kaggle was downloaded and is identical to the local file. The public notebook `moranzavdi/siclink-all-four-tasks-lb-110-87` and its public dataset are not touched and keep their 110.87. Local build: `scripts/exp256_order_v2/build4.sh` with `runs/exp260_task4/final_mice{1,2}_k.npz`.
+
+Change vs entry 60458602 (110.87374):
+
+| Task | New answers | Local evidence |
+|---|---|---|
+| 1, 2, 3 | **None.** Pixel for pixel the file of December 25 (`verify4.py` against Kaggle's output of version 7: 100.00% of 2,720 / 5,496 / 21,984 images equal) | So the change of the score measures Task 4 alone: change of Task 4 = 2 x change of the leaderboard score |
+| 4 | EXP262, drawings `k`: all 600 changed. Wider practice set (about 1,040,000 images, 24 further sorts of signs, all drawn centred like the hosts' pictures), extra evidence from the measured response (regression and matching networks), the official alignment inside the drawing step, 300 steps, two starts | 343 characters kept out, 5 repeats, official scorer: 38.9 / 30.2 (settings chosen on other characters). On 344 fresh characters the settings of December 25 gave 35.1 / 27.9 and the new drawing step 37.4 / 30.9. Checks of the 600 drawings (`checkfinal.py`): all different, none empty, ink .175 / .176, 16 equal a training character and 8 a Task 1 character |
+
+Local pixel SHA-256 `3020b735db0e4aaaceb40f95cb3a37b5c7126c96e37f739c57ef25c81a5175e9`. Official converter `--check`: passed, 30,800 rows.
+Forum read again on December 26 at 16:45 Israel time: nothing new for Task 4; the hosts' permission to learn from unlabelled test recordings still names Tasks 1 to 3 only (threads 770969, 771660, 772036).
+
+TRANSDUCTIVE for Tasks 1 to 3 only, as on December 25. Task 4: training trials only for every model and setting; the test recordings were looked at for diagnosis (kinds of shapes), and one diagnosis led to the wider practice set, whose weights were fixed beforehand.
+
+Expected: +2 to +5 Task 4 points, so **about 112 to 113** (110.87 + 1 to 2.5). A result below 110.9 would mean that the wider practice set or the extra evidence does not carry over from real characters to the new shapes.
+
+Tried on December 26 and NOT in this file, because nothing gained (details in `reports/exp262_after_110_2026-12-25.md`, worktree wt-o3q3w6): a model of composed signs for Task 4; for Task 3 a likelihood with shared gain, spike history and coupling, limits on bursts.
