@@ -184,3 +184,28 @@ TRANSDUCTIVE for Tasks 1 to 3 only, as on December 25. Task 4: training trials o
 Expected: +2 to +5 Task 4 points, so **about 112 to 113** (110.87 + 1 to 2.5). A result below 110.9 would mean that the wider practice set or the extra evidence does not carry over from real characters to the new shapes.
 
 Tried on December 26 and NOT in this file, because nothing gained (details in `reports/exp262_after_110_2026-12-25.md`, worktree wt-o3q3w6): a model of composed signs for Task 4; for Task 3 a likelihood with shared gain, spike history and coupling, limits on bursts.
+
+## EXP263-264 (Task 3) and EXP262 second practice set (Task 4), from the private notebook · submitted 2026-12-27, 18:37 UTC (20:37 Israel time) · **LB 115.04242**
+
+**Go-ahead given by the user on December 27 at about 20:32 Israel time (18:32 UTC): "submit what we have to get score and stop all work."** One submission, the package built and checked at 15:12 (`out8`). Entry number and score are added below afterwards.
+
+**Submitted: entry 60573249, 2026-12-27 18:37:06 UTC, from private notebook version 2, public score 115.04242 (+3.32862 against 60518034), status COMPLETE.** Above the expected range (112.8 to 114.5). Rank 23 of 703 at 20:40 Israel time (22 teams above; top 127.62, 125.02, 122.16).
+The first push of the notebook at 20:34 was refused ("Maximum batch CPU session count of 5 reached": five notebooks of another project of the user were running; not touched). The user chose a direct upload of the file as the way out ("Upload directly"); before that was done a retry got a free slot, version 2 ran (COMPLETE at 20:36), its output was downloaded and is pixel for pixel the local file (`verify4.py`: 100.00% of 2,720 / 5,496 / 21,984 / 600, same SHA-256), so the entry was made from the notebook as on the days before, which is what the direct upload was a stand-in for. Private pair still private (404 without login), public pair unchanged (200).
+The split of the gain is not measured: Kaggle shows only the total. Expected had been about +.5 from Task 3 and +1.2 to +1.8 from Task 4; the result is +3.33.
+
+Source: private notebook `moranzavdi/siclink-private-entry` (new version, made by `scripts/exp256_order_v2/private12.sh`), output `submission.csv`, inputs: competition data and the private dataset `moranzavdi/siclink-tasks-private-inputs`. Its output on Kaggle is downloaded and compared with the local file before the submission (`verify4.py`). The public notebook `moranzavdi/siclink-all-four-tasks-lb-110-87` and its public dataset are not touched and keep their 110.87. Local build: `scripts/exp256_order_v2/build8.sh final_mice1_q.npz,final_mice2_s.npz`.
+
+Change vs entry 60518034 (111.71380):
+
+| Task | New answers | Local evidence |
+|---|---|---|
+| 1, 2 | None (identical to the file of December 26) | - |
+| 3 | EXP263 (cut trials follow a clock inside the matching) and EXP264 (state clues, rescored networks; decodes f5y / f4y) | held-out Task 3 82.17 -> 83.34 (state clues), clock +.73 before that; details in `reports/exp262_after_110_2026-12-25.md` and the memory notes of EXP263 / EXP264 |
+| 4 | New drawings: mouse 1 `final_mice1_q.npz` (belief r4), mouse 2 `final_mice2_s.npz` (belief r6, added kinds at eight times the weight). Practice set of about 1,966,000 images (856,000 added: broad families, building programs, 477,000 stroke pictures, rare Unicode characters by Plangothic, OFL) | 343 measured check characters, near relatives out, official scorer: +2.44 +- .41 (mouse 1) and +1.16 +- .21 (mouse 2) against the set of December 26; mouse 2 weights +2.27 +- .34 and +1.00 +- .27 on top. All 600 drawings different, none equals a training or Task 1 character, ink .160 |
+
+Local pixel SHA-256 `ee2d84a30e213e56a19b2b502937b6094801304883abc3b7658df696c4d843c7`, 30,800 rows (2,720 / 5,496 / 21,984 / 600), all images 64 x 64 mode L, rechecked December 27 at 20:33 Israel time.
+Forum read again on December 27 at about 18:48 Israel time: nothing new; the user's question to the hosts (may we learn from the unlabelled Task 4 recordings) has no answer.
+
+TRANSDUCTIVE for Tasks 1 to 3 only, as before (threads 770969, 771660, 772036). Task 4: training trials only for every model, set and weight; the Task 4 test recordings were looked at for diagnosis only (EXP265, EXP266), and nothing of those diagnoses is in this file.
+
+Expected: **about 113.6 (112.8 to 114.5)**: Task 3 about +.4 to +.6 on the leaderboard, Task 4 about +2.5 to +3.5 points = +1.2 to +1.8. A result below 112 would mean that the gains measured on real characters do not carry over to the new shapes, as on December 26.
