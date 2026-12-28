@@ -1,0 +1,92 @@
+"""EXP260: predict.py as a function (made from it): responses to any images, averaged over several vision models"""
+import sys
+import time
+from pathlib import Path
+import numpy as np
+import torch
+from torch.nn import functional as Fn
+R = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(R / 'scripts/exp252_neuroclip_t3'))
+import v10_blocks as B
+import v10_encoder as E
+import arch
+T, t0, dev = Path('/tmp/siclink260'), time.time(), 'cuda'
+
+
+def make(tags, part=0):
+    """-> function(images uint8 [n, 64, 64]) -> {mouse: predicted responses [n, features], on the card}; the same computation as predict.py"""
+    img = np.load(T / 'poolo.npz')['images'][:2748]
+    N, G6 = 2748, (('m16', 'mice1'), ('m26', 'mice2'))
+    te = np.array_split(np.random.default_rng(9).permutation(N), 8)[part] if part > 0 else np.random.default_rng(9).permutation(N)[:N // 8]
+    tr = np.setdiff1d(np.arange(N), te) if part >= 0 else np.arange(N)
+    g = lambda x: torch.as_tensor(np.asarray(x, 'f8'), device=dev)
+    D = {}
+    for _, m in G6:
+        Y = np.load(T / f'f_{m}_6.npz')['tr'].astype('f4')
+        K = Y.shape[1]
+        W = E.compute_whitener((Y - Y.mean(1, keepdims=True)).reshape(-1, Y.shape[2]) * np.sqrt(K / (K - 1)), alpha=.45)
+        Z = g(Y @ W)
+        A, C = Z.mean(1), Z[tr] - Z[tr].mean((0, 1))
+        S = (C.sum(1).T @ C.sum(1) - torch.einsum('nki,nkj->ij', C, C)) / (len(tr) * K * (K - 1))
+        V = torch.linalg.eigh((S + S.T) / 2)[1].flip(1)
+        D[m] = dict(W=W, V=V, A=A @ V, noise=((Z[te] - A[te][:, None])**2).sum() / (K - 1) / K, back=V.T @ torch.linalg.inv(g(W)), u=[])
+    LAM = torch.as_tensor(np.geomspace(.05, 1000, 20), device=dev)
+    fold, trt = np.random.default_rng(5).permutation(len(tr)) % 6, torch.as_tensor(tr, device=dev)
+    share = lambda d, p: float(1 - (((d['A'][te] - p)**2).sum() - d['noise']) / (((d['A'][te] - d['A'][tr].mean(0))**2).sum() - d['noise']))
+    parts = []
+    for t in tags:
+        fe = B.DifferentiableGaborDoG(gabor_scales=2, use_dog=True).to(dev)
+        wt = torch.load(T / f'core_{t}.pt')
+        fc, cc, rk = wt['readouts.m16.fine_w'].shape[1], wt['readouts.m16.feat_w'].shape[1], wt['readouts.m16.feat_w'].shape[2]       # sizes from the file
+        if 'core.stage1.0.weight' in wt and wt['core.stage1.0.weight'].shape[1] == fe.out_ch + 2:
+            fe = arch.Dist(fe).to(dev)
+        q = E.V6CrossMouseModel({'mice1': (134, 12, 4), 'mice2': (78, 12, 4), 'm16': (125, 12, 1), 'm26': (68, 12, 1)}, in_ch=fe.out_ch, use_sp_resid=True, fine_ch=fc, core_ch=cc, temp_rank=rk).to(dev)
+        if arch.kind(wt):
+            fe, q.core = arch.Mean().to(dev), arch.build(arch.kind(wt), fc, cc).to(dev)
+        q.load_state_dict({k: v.to(dev) for k, v in wt.items()})
+        q.eval()
+        torch.manual_seed(0)
+        P1, P2 = torch.randn(cc * 64, 1500, device=dev) / 1500**.5, torch.randn(fc * 256, 1500, device=dev) / 1500**.5
+
+        def feats(x, q=q, fe=fe, cc=cc, P1=P1, P2=P2):
+            f32, f16 = q.core(fe((torch.as_tensor(x, device=dev).float() / 255)[:, None]))
+            a = torch.cat([sum(q.readouts[m].forward_single(f32, f16, sess_idx=s) for s in range(4)).flatten(1) / 4 for m in ('mice1', 'mice2')], 1)
+            b = Fn.avg_pool2d(f16.reshape(len(f16), cc, 16, 16), 2).flatten(1) @ P1
+            c = Fn.avg_pool2d(f32, 2).flatten(1) @ P2
+            return (a, b, c), {m: q.readouts[h].forward_single(f32, f16, sess_idx=0).flatten(1) for h, m in G6}
+        with torch.no_grad():
+            r = [feats(img[i:i + 229])[0] for i in range(0, N, 229)]
+            F0 = [torch.cat([x[k] for x in r]) for k in range(3)]
+            mu = [f.mean(0) for f in F0]
+            sd = [(F0[0] - mu[0]).std(0).clamp_min(1e-3), 1., 1.]
+            F0 = [(f - a) / b for f, a, b in zip(F0, mu, sd)]
+            nm = [(f**2).sum(1).mean().sqrt() * 3**.5 for f in F0]
+            F0 = torch.cat([f / n for f, n in zip(F0, nm)], 1).double()
+            G = F0 @ F0.T
+            for m, d in D.items():
+                err = 0
+                for f in range(6):
+                    a, b = trt[torch.as_tensor(fold != f, device=dev)], trt[torch.as_tensor(fold == f, device=dev)]
+                    l, Q = torch.linalg.eigh(G[a][:, a])
+                    c = d['A'][a].mean(0)
+                    x, y = G[b][:, a] @ Q, Q.T @ (d['A'][a] - c)
+                    err = err + torch.stack([((c + (x / (l + z)) @ y - d['A'][b])**2).sum(0) for z in LAM])
+                pick = LAM[err.argmin(0)]
+                l, Q = torch.linalg.eigh(G[trt][:, trt])
+                c = d['A'][trt].mean(0)
+                w = F0[trt].T @ (Q @ ((Q.T @ (d['A'][trt] - c)) / (l[:, None] + pick[None])))
+                d['w'], d['c'] = (w @ d['back']).float(), (c @ d['back']).float()
+        parts.append((feats, mu, sd, nm, {m: (d['w'], d['c']) for m, d in D.items()}))
+
+    @torch.no_grad()
+    def pred(x, aux=False):
+        out = {m: 0. for m in D}
+        for feats, mu, sd, nm, wc in parts:
+            f, o = feats(x)
+            if aux:                                                   # predicted responses of the neurons of recordings 1-4, both mice
+                out['aux'] = out.get('aux', 0.) + f[0] / len(parts)
+            f = torch.cat([(a - b) / c / n for a, b, c, n in zip(f, mu, sd, nm)], 1)
+            for m in D:
+                out[m] = out[m] + (.5 * o[m] + .5 * (wc[m][1] + f @ wc[m][0])) / len(parts)
+        return out
+    return pred

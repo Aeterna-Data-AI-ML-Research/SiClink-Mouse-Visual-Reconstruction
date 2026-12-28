@@ -1,0 +1,2 @@
+"""three kinds of new shapes no earlier round had, all from the hosts' training characters: strokes added, two characters morphed (signed distance), strong smooth warps; light = from characters with little ink"""
+PROG = [('plain', 'light'), ('plain', 'very light'), ('one stroke added', 'light'), ('two strokes added', 'light'), ('two strokes added', 'very light'), ('morph half', 'light'), ('morph third', 'light'), ('warp strong', 'light'), ('warp very strong', 'light'), ('morph half', 'any')]
