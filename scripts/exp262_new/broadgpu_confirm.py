@@ -43,6 +43,7 @@ for (f, e, names_), c in zip(ADD, code):
 assert at == nt == len(lab) == len(w) and lab.max() == len(fam) - 1 and np.isfinite(P).all()
 ARMS = {'submitted Dec 26': -1, 'final': 0, 'dense same total': 1, 'dense weight 1': 2}
 if arg.get('arms') == 'w': ARMS = {'dense weight 1': 2, 'dense weight 2': 3, 'dense weight 4': 4, 'all added kinds x2': 5, 'all added kinds x4': 6}       # arms=w (13:34): is still more weight on the added kinds better?
+if arg.get('arms') == 'x': ARMS = {'all added kinds x4': 6, 'x8': 7, 'x16': 8, 'old set off': 9}                 # arms=x (14:01): where does it end for mouse 2?
 ink = img.reshape(len(img), -1).mean(1)
 M, H, noise = P.shape[1], d['H'], d['noise']
 def white(rep): return np.linalg.cholesky(np.linalg.inv((H @ H.T + np.diag(noise**2 / rep)).astype('f8'))).astype('f4')
@@ -62,6 +63,7 @@ for a, v in ARMS.items():
         for f, g in zip(NEW + ['strokes out'], DN): x[np.isin(lab, [fam.index(f), fam.index(g)])] = np.log(n_[f] / (n_[f] + n_[g]))
     if v in (3, 4): x[isdn] = np.log(2. if v == 3 else 4.)
     if v in (5, 6): x[:] = np.log(2. if v == 5 else 4.)                             # LW counts only outside the base
+    if v in (7, 8, 9): x[:] = np.log({7: 8., 8: 16., 9: 1.}[v])
     LW[a] = x
 print('pictures', n_, flush=True)
 truth, LL, names = [], {a: ([], [], []) for a in ARMS}, []; lab_t = torch.as_tensor(lab)
@@ -72,7 +74,7 @@ def judge(name, ids, q, rep, out, cut=float(arg['cut'])):
     e[iou > cut] = -1e9; REL.append((iou > cut).sum(1))
     o = np.isin(lab, [fam.index(f) for f in out]) if out else np.zeros(len(lab), bool)
     for a, v in ARMS.items():
-        k = np.where(ok & ~o, np.log(w), np.where(~base & ~o, LW[a], -1e9))
+        k = np.where(ok & ~o, np.log(w) if v != 9 else -1e9, np.where(~base & ~o, LW[a], -1e9))          # 9: the old set switched off
         pr = torch.softmax(torch.as_tensor(e + k.astype('f4')), 1); I_, T_, F_ = LL[a]; I_.append(torch.multinomial(pr, 1024, replacement=True)); T_.append(pr.argmax(1)); F_.append(torch.zeros(len(pr), len(fam)).index_add_(1, lab_t, pr))
     truth.append(ids); names.extend([name] * len(ids))
 sim = lambda i: P[i] + rng.normal(size=(len(i), M)).astype('f4') @ H.T + rng.normal(size=(len(i), M)).astype('f4') * noise / 20**.5
@@ -113,6 +115,6 @@ for f in dict.fromkeys(names):
     print(f'   {str(f):28s} {k.sum():3d} first arm {u[k].mean():5.2f} | ' + ' | '.join(f'{a} {(res[a] - u)[k].mean():+5.2f} +- {(res[a] - u)[k].std() / k.sum()**.5:.2f}' for a in list(ARMS)[1:]))
 k = ~np.isin(names, ('check characters, measured', 'light font characters', '24 families (in the usual set)'))
 print('   all held-out families        ' + ' | '.join(f'{a} {(res[a] - u)[k].mean():+5.2f} +- {(res[a] - u)[k].std() / k.sum()**.5:.2f}' for a in list(ARMS)[1:]) + f' | {time.time() - t0:.0f}s')
-v = res['final' if 'final' in res else 'dense weight 1']
+v = res['final' if 'final' in res else list(ARMS)[0]]
 for nm, kk in (('check characters, measured', names == 'check characters, measured'), ('all held-out families', k)):
-    print(f'   AGAINST FINAL, {nm} ({kk.sum()}): ' + ' | '.join(f'{a} {(res[a] - v)[kk].mean():+5.2f} +- {(res[a] - v)[kk].std() / kk.sum()**.5:.2f}' for a in ARMS if a not in ('final', 'dense weight 1') or (a == 'dense weight 1' and 'final' in res)), flush=True)
+    print(f'   AGAINST FINAL, {nm} ({kk.sum()}): ' + ' | '.join(f'{a} {(res[a] - v)[kk].mean():+5.2f} +- {(res[a] - v)[kk].std() / kk.sum()**.5:.2f}' for a in ARMS if a != ('final' if 'final' in res else list(ARMS)[0])), flush=True)

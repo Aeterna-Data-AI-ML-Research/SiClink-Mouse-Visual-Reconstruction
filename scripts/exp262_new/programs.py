@@ -5,6 +5,7 @@ their simulated responses fall into (shares.py) are compared with those of the r
   the parts:   s  characters of at most 4 strokes (220), m  at most 7 strokes (the 900 first of the table's low-stroke part)
 No recording is read.      usage: programs.py dump.txt [procs]      -> /tmp/siclink260/poolpg.npz (2,748 training pictures first; code = program)"""
 import sys, time
+import pgenv
 import numpy as np
 from multiprocessing import get_context
 from PIL import Image, ImageDraw, ImageFont
@@ -61,8 +62,10 @@ if __name__ == '__main__':
         s = gwiki.strokes(G.get(f'u{ord(c):04x}-g', G.get(f'u{ord(c):04x}', '')))
         if s: sk[c] = s
     sets = {'s': cs[:220], 'm': low}; print(f'{len(sk)} skeletons | {time.time() - t0:.0f}s', flush=True)
-    with get_context('spawn').Pool(int(sys.argv[2]) if len(sys.argv) > 2 else 4) as pool: r = pool.map(work, [(p, s, 100, sets, sk) for p in range(len(PROG)) for s in range(5)], chunksize=1)
+    with get_context('spawn').Pool(int(sys.argv[2]) if len(sys.argv) > 2 else 4) as pool: r = pool.map(work, [(p, s, 100, sets, sk) for p in pgenv.progs(PROG) for s in pgenv.seeds(5)], chunksize=1)
     X, code = np.concatenate([x for _, x in r]), np.concatenate([np.full(len(x), p) for p, x in r]); tr = np.load('/tmp/siclink262/up_e/train2748.npz'); tr = tr[tr.files[0]]
-    np.savez('/tmp/siclink260/poolpg.npz', images=np.concatenate([tr, X]), code=np.r_[np.full(len(tr), -1), code])
-    for p, n in enumerate(PROG): print('  ', *n, 'ink', round(float((X[code == p] >= 128).mean()), 3))
+    np.savez(f'/tmp/siclink260/poolpg{pgenv.OUT}.npz', images=np.concatenate([tr, X]), code=np.r_[np.full(len(tr), -1), code])
+    if not pgenv.OUT:
+        for p, n in enumerate(PROG): print('  ', *n, 'ink', round(float((X[code == p] >= 128).mean()), 3))
+    if pgenv.OUT: print(f'{len(X)} pictures | {time.time() - t0:.0f}s'); sys.exit()
     Image.fromarray(np.concatenate([np.concatenate(list(X[code == p][:22]), 1) for p in range(len(PROG))])).save('/Volumes/pics/kaggle/CASMI/tmp/claude-501/s/677904301948/scratchpad/programs.png'); print(f'{len(X)} pictures | {time.time() - t0:.0f}s')

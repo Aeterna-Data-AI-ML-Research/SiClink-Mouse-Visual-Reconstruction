@@ -5,6 +5,7 @@
   line   a simple character over or under a full line, or between two
 Drawings font / bold / skel as programs2.py. No recording is read.      usage: programs4.py dump.txt [procs]      -> /tmp/siclink260/poolpg4.npz"""
 import sys, time, re, collections, zipfile
+import pgenv
 import numpy as np
 from multiprocessing import get_context
 from PIL import Image, ImageFont
@@ -81,7 +82,8 @@ if __name__ == '__main__':
         boxes[lay] = o
     print({k: len(v) for k, v in boxes.items()}, f'| {time.time() - t0:.0f}s', flush=True)
     sets = dict(SETS, **{'tab1-3': cs[:69], 'tab4': cs[69:200], 'tab1-4': cs[:200]}); sk = p2.skeletons(G, set(''.join(''.join(v) for v in sets.values())) | {b[0] for b in boxes['fr'] if len(b[0]) == 1} | {'一'})
-    with get_context('spawn').Pool(int(sys.argv[2]) if len(sys.argv) > 2 else 4) as pool: R = pool.map(work, [(p, s, 125, sets, sk, boxes, gw if PROG[p][0] == 'gw' else None) for p in range(len(PROG)) for s in range(2)], chunksize=1)
+    with get_context('spawn').Pool(int(sys.argv[2]) if len(sys.argv) > 2 else 4) as pool: R = pool.map(work, [(p, s, 125, sets, sk, boxes, gw if PROG[p][0] == 'gw' else None) for p in pgenv.progs(PROG) for s in pgenv.seeds(2)], chunksize=1)
     X, code = np.concatenate([x for _, x in R]), np.concatenate([np.full(len(x), p) for p, x in R]); tr = np.load('/tmp/siclink262/up_e/train2748.npz'); tr = tr[tr.files[0]]
-    np.savez('/tmp/siclink260/poolpg4.npz', images=np.concatenate([tr, X]), code=np.r_[np.full(len(tr), -1), code])
+    np.savez(f'/tmp/siclink260/poolpg4{pgenv.OUT}.npz', images=np.concatenate([tr, X]), code=np.r_[np.full(len(tr), -1), code])
+    if pgenv.OUT: print(f'{len(X)} pictures | {time.time() - t0:.0f}s'); sys.exit()
     Image.fromarray(np.concatenate([np.concatenate(list(X[code == p][:22]), 1) for p in range(len(PROG))])).save('/Volumes/pics/kaggle/CASMI/tmp/claude-501/s/677904301948/scratchpad/poolpg4.png'); print(f'{len(X)} pictures | {time.time() - t0:.0f}s')

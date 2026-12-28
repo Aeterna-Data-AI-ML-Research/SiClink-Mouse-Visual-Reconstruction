@@ -3,6 +3,7 @@ Choice of the pieces: 'chr' every character equally likely (as in the closed fif
 Mixed: 'whole' the first piece cut from a real character, the second a whole simple character squeezed into the rest of the box. Layouts of the characters from the CJKVI table (diagnosis only). No recording is read.
 usage: programs3.py [procs]      -> /tmp/siclink260/poolpg3.npz"""
 import sys, time, zipfile, collections
+import pgenv
 import numpy as np
 from multiprocessing import get_context
 from PIL import Image, ImageDraw, ImageFont
@@ -93,7 +94,8 @@ if __name__ == '__main__':
         if not lay or st.get(c, 99) > 13: continue
         a, b = split(s); bank[lay][0][a].append((c, cp(a))); bank[lay][1][b].append((c, cp(b)))
     bank = {l: (dict(a), dict(b)) for l, (a, b) in bank.items()}; print({l: (len(a), len(b), sum(len(v) for v in a.values())) for l, (a, b) in bank.items()}, flush=True)
-    with get_context('spawn').Pool(int(sys.argv[1]) if len(sys.argv) > 1 else 5) as pool: r = pool.map(work, [(p, s, 50, bank, cs[:220]) for p in range(len(PROG)) for s in range(5)], chunksize=1)
+    with get_context('spawn').Pool(int(sys.argv[1]) if len(sys.argv) > 1 else 5) as pool: r = pool.map(work, [(p, s, 50, bank, cs[:220]) for p in pgenv.progs(PROG) for s in pgenv.seeds(5)], chunksize=1)
     X, code = np.concatenate([x for _, x in r]), np.concatenate([np.full(len(x), p) for p, x in r]); tr = np.load('/tmp/siclink262/up_e/train2748.npz'); tr = tr[tr.files[0]]
-    np.savez('/tmp/siclink260/poolpg3.npz', images=np.concatenate([tr, X]), code=np.r_[np.full(len(tr), -1), code]); print(np.bincount(code, minlength=len(PROG)))
+    np.savez(f'/tmp/siclink260/poolpg3{pgenv.OUT}.npz', images=np.concatenate([tr, X]), code=np.r_[np.full(len(tr), -1), code]); print(np.bincount(code, minlength=len(PROG)))
+    if pgenv.OUT: print(f'{len(X)} pictures | {time.time() - t0:.0f}s'); sys.exit()
     Image.fromarray(np.concatenate([np.concatenate(list(X[code == p][:22]), 1) for p in range(len(PROG)) if (code == p).sum() >= 22])).save('/Volumes/pics/kaggle/CASMI/tmp/claude-501/s/677904301948/scratchpad/poolpg3.png'); print(f'{len(X)} pictures | {time.time() - t0:.0f}s')

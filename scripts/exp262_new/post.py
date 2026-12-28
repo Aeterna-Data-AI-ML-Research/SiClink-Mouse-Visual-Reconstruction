@@ -52,12 +52,19 @@ if 'more' in arg:                                                               
 if 'lincheck' in arg:                                                               # lincheck=folder: the matrices used on the rented machine are the ones of this run
     q_ = np.load(f"{arg['lincheck']}/linG_{m}.npz")
     assert np.abs(q_['lin'] - d['lin']).max() < 1e-4 * np.abs(d['lin']).max() and np.abs(q_['off'] - d['off']).max() < 1e-3
+sub = [kind.astype('i8')]                                                          # finer labels for kinds=1: kind, and for the added sets 1000 * kind + the set's own code
 extra = [e.split(':') for e in arg['rare'].split(',')] if 'rare' in arg else []      # rare=poolrr:_rrG:1  further real characters (plango.py), kinds 45, 46 ..., each picture with this multiple of the weight of another font character
 for i, (rp, re_, rw) in enumerate(extra):
     kind = np.concatenate([kind, np.full(len(np.load(T / f'{rp}.npz')['code']) - N, 45 + i, kind.dtype)])
+    sub.append(1000 * (45 + i) + np.load(T / f'{rp}.npz')['code'][N:].astype('i8'))
     w[45 + i] = float(rw) * w[1]
 print('weights', ','.join(f'{x:.5f}'.rstrip('0').rstrip('.') for x in w), flush=True)
 lw = np.where(w > 0, np.log(w.clip(1e-30)), -1e9)[kind].astype('f4')
+if 'emw' in arg:                                                                    # emw=file (EXP265): weights per finer kind learned from the 300 real responses by EM (exp265_resp/emdiag.py); LEARNS FROM THE TASK 4 TEST RECORDINGS
+    z_ = np.load(arg['emw']); sc = np.concatenate(sub); sc = np.where(sc >= 50000, 45000, sc)
+    f_ = dict(zip(z_['sub'].tolist(), z_['logf'].tolist())); assert set(np.unique(sc[lw > -1e8]).tolist()) <= set(f_)
+    lw = lw + np.array([f_.get(v, 0.) for v in np.unique(sc)], 'f4')[np.searchsorted(np.unique(sc), sc)]
+    print(f'learned kind weights: log factor from {min(f_.values()):.1f} to {max(f_.values()):.1f}', flush=True)
 if 'imgw' in arg:                                                                   # imgw=name: one further weight per picture (priorfit.py, learned from training characters), same order: poolxn, then the simple signs
     g_ = np.load(T / f"imgw_{arg['imgw']}.npy")
     assert g_.shape == lw.shape and np.isfinite(g_).all() and 'more' not in arg
@@ -123,6 +130,16 @@ with torch.no_grad():
             at += len(im)
         print(f'{m}: {at} images | {time.time() - t0:.0f}s', flush=True)
 assert at == len(kind) and np.isfinite(lp).all()
+if 'kinds' in arg:                                                                  # kinds=1 (EXP265, diagnosis): per shape and finer kind the log mass with and without the weights, then stop
+    sub = np.concatenate(sub); assert len(sub) == len(kind)
+    ug = np.unique(sub); t_ = torch.as_tensor(lp); tw = torch.as_tensor(lw)
+    A_ = np.stack([torch.logsumexp(t_[:, torch.as_tensor(sub == g_)], 1).numpy() for g_ in ug], 1)
+    B_ = np.stack([torch.logsumexp(t_[:, torch.as_tensor(sub == g_)] - tw[torch.as_tensor(sub == g_)], 1).numpy() for g_ in ug], 1)
+    np.savez(f'/tmp/siclink262/kindmass_{out}_{m}.npz', sub=ug, withw=A_, without=B_, n=np.array([(sub == g_).sum() for g_ in ug]), w=np.array([np.exp(lw[sub == g_].astype('f8')).sum() for g_ in ug]))
+    if arg['kinds'] == '2':                                                         # kinds=2: also every picture of the building programs on its own (how fast does the evidence grow with the number of pictures?) and the best picture of every other kind
+        pc = (sub // 1000 == 48); np.savez(f'/tmp/siclink262/picmass_{out}_{m}.npz', code=sub[pc] % 1000, lp=(lp[:, pc] - lw[pc]).astype('f4'), best=np.stack([(t_[:, torch.as_tensor(sub == g_)] - tw[torch.as_tensor(sub == g_)]).max(1)[0].numpy() for g_ in ug], 1), sub=ug)
+    print(f'{m}: masses of {len(ug)} finer kinds saved | {time.time() - t0:.0f}s')
+    sys.exit()
 rng, idx, top, best = np.random.default_rng(262), np.zeros((300, C), 'i8'), np.zeros(300), np.zeros(300, 'i8')
 eff = np.zeros(300)
 for i in range(300):

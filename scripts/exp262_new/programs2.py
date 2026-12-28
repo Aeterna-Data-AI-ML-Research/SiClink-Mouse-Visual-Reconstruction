@@ -1,6 +1,7 @@
 """EXP262: seventeenth guess, second round (programs.py, mixdiag.py): layouts apart (beside, above, frame), other lists of parts (Kangxi radicals), split, gap, stroke width. 250 pictures per program. No recording is read.
 A program = (draw, layout, parts, split, gap, width of the strokes, place size).      usage: programs2.py dump.txt [procs]      -> /tmp/siclink260/poolpg2.npz"""
 import sys, time
+import pgenv
 import numpy as np
 from multiprocessing import get_context
 from PIL import Image, ImageDraw, ImageFont
@@ -72,9 +73,10 @@ def skeletons(G, chars):
 def run(PROG, work, out, dump, procs, extra={}):
     t0 = time.time(); cs = open(U + '.cache_tmp/bowen_calibrated/characters.txt', encoding='utf8').read().splitlines(); G = gwiki.load(dump); gwiki.G.update(G)
     sets = dict(SETS, **{'tab1-3': cs[:69], 'tab4': cs[69:200], 'tab5': cs[220:400]}, **extra); sk = skeletons(G, set(''.join(''.join(v) for v in sets.values())) | set(FR)); print(f'{len(sk)} skeletons | {time.time() - t0:.0f}s', flush=True)
-    with get_context('spawn').Pool(procs) as pool: r = pool.map(work, [(p, s, 125, sets, sk) for p in range(len(PROG)) for s in range(2)], chunksize=1)
+    with get_context('spawn').Pool(procs) as pool: r = pool.map(work, [(p, s, 125, sets, sk) for p in pgenv.progs(PROG) for s in pgenv.seeds(2)], chunksize=1)
     X, code = np.concatenate([x for _, x in r]), np.concatenate([np.full(len(x), p) for p, x in r]); tr = np.load('/tmp/siclink262/up_e/train2748.npz'); tr = tr[tr.files[0]]
-    np.savez(f'/tmp/siclink260/{out}.npz', images=np.concatenate([tr, X]), code=np.r_[np.full(len(tr), -1), code])
+    np.savez(f'/tmp/siclink260/{out}{pgenv.OUT}.npz', images=np.concatenate([tr, X]), code=np.r_[np.full(len(tr), -1), code])
+    if pgenv.OUT: print(f'{len(X)} pictures | {time.time() - t0:.0f}s'); sys.exit()
     Image.fromarray(np.concatenate([np.concatenate(list(X[code == p][:22]), 1) for p in range(len(PROG))])).save(f'/Volumes/pics/kaggle/CASMI/tmp/claude-501/s/677904301948/scratchpad/{out}.png'); print(f'{len(X)} pictures, {len(PROG)} programs | {time.time() - t0:.0f}s')
 
 

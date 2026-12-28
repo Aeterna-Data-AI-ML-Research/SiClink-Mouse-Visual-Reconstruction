@@ -17,6 +17,14 @@ Update this file when the host page changes; keep `AGENTS.md` and `.cursor/rules
 - **Confirmed as allowed for Tasks 1-3** (forum 771660, 770969, 772036): order reconstruction from the released recordings, training labels and training images;
   training or adapting on unlabelled test recordings, including with the own model's predictions. No row order, sample ids, seeds, hand labels. The statement names Tasks 1-3 only, so ask before using the order for Task 4.
 - Everything must be reproducible; no private holdout; best public score counts.
+- **Hosts' Task 4 FAQ of 2026-12-28 (forum thread 773616, read at 14:05 Israel time), all five answers:**
+  1. Public character lists, openly licensed fonts and computer-generated shapes may be used as training or candidate images, within the external data rules and licences; document resources and generation methods.
+  2. **The unlabelled Task 4 test recordings may be used for model training, fine-tuning, parameter estimation or calibration**, including through the own model's predictions or the known grouping of repeated trials within each sample.
+  3. Models trained or adapted with the unlabelled test recordings of Tasks 1-3 may also be used for Task 4.
+  4. The presentation order of session 6 may be reconstructed from the released spike recordings alone and used to assist decoding; the whole reconstruction must be reproducible.
+  5. The hosts will not say more about origin, font or size of the Task 4 glyphs.
+  Unchanged: no row order, sample ids, seeds, hand labels (thread 772036).
+  **Hosts' reply under the FAQ, 2026-12-28 afternoon (relayed by the user):** "File row order, sample IDs, other metadata and shuffle seed guessing are not permitted for presentation order reconstruction across all four tasks. However, released training labels and images may also be used alongside neural recordings." Q4 of the FAQ was updated to say so.
 
 The text below describes Tasks 1-3 as before the update.
 
