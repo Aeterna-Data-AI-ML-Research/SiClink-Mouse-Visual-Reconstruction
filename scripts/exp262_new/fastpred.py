@@ -13,7 +13,7 @@ import v10_blocks as B
 import v10_encoder as E
 import arch
 T, t0, dev = Path('/tmp/siclink260'), time.time(), 'cpu'
-net = 'mps'
+net = 'cuda' if torch.cuda.is_available() else 'mps'                    # Dec 29: the same script on a rented machine (EXP271, cloud/job141.sh)
 name, out, tags = sys.argv[1], sys.argv[2], sys.argv[3].split(',')
 img = np.load(T / f'{name}.npz')['images']
 N, G6 = 2748, (('m16', 'mice1'), ('m26', 'mice2'))

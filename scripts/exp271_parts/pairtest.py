@@ -7,7 +7,7 @@ mode=check: the 343 measured check characters (5 repeats, truth known); own pict
 Rule, written before the run: the pool goes into a drawing for a package only if spNN beats x4 by more than two standard errors in mode=real, ssNN does not lose more than one there, and mode=check does not lose more than one.
 prior=stock (default): every pair picture carries its learned share as prior and NN% is the prior that a shape is such a pair at all; prior=flat: the pool's pictures share NN% alike (first run of Dec 29; far too generous,
 because the pool holds each shape's 1,000 best of 11.4 million pairs, picked with the same recording).
-usage: pairtest.py mouse mode=real|check [arms=x4,x4T,sp10,sp30,sp60,ss30,tp30] [steps=60] [seed=21] [minlead=5] [pool=poolsp:sp] [prior=stock|flat] [pi=shares.npz] [tag=]"""
+usage: pairtest.py mouse mode=real|check [arms=x4,x4T,sp10,sp30,sp60,ss30,tp30] [steps=60] [seed=21] [minlead=5] [pool=poolsp:sp] [prior=stock|flat] [pi=shares.npz] [tag=] [top=partem_top file, for arms like sp30k200] [nc=343 check characters, fewer for a quicker run] [gate=only: write the gate numbers (pairgate_*.npz) and stop before the drawing]"""
 import sys, time
 import numpy as np
 import torch
@@ -19,8 +19,8 @@ sys.path.insert(0, str(R / 'scripts/exp260_task4'))
 import ocfdiff
 from ocfdiff import PAD, SH, fields, filt, unit
 t0, m = time.time(), sys.argv[1]
-arg = dict(mode='real', steps='60', n='16', seed='21', lr='.4', fresh='10', full='1', arms='x4,x4T,sp10,sp30,sp60,ss30,tp30', minlead='5', pool='poolsp:sp', prior='stock', pi='', tag=''); arg.update(q.split('=') for q in sys.argv[2:])
-dev, steps, n, lr, temp, REAL = 'mps', int(arg['steps']), int(arg['n']), float(arg['lr']), 3.5, arg['mode'] == 'real'
+arg = dict(mode='real', steps='60', n='16', seed='21', lr='.4', fresh='10', full='1', arms='x4,x4T,sp10,sp30,sp60,ss30,tp30', minlead='5', pool='poolsp:sp', prior='stock', pi='', tag='', top='', nc='343', gate=''); arg.update(q.split('=') for q in sys.argv[2:])
+dev, steps, n, lr, temp, REAL = 'cuda' if torch.cuda.is_available() else 'mps', int(arg['steps']), int(arg['n']), float(arg['lr']), 3.5, arg['mode'] == 'real'
 torch.manual_seed(int(arg['seed'])); rng = np.random.default_rng(int(arg['seed']))
 D = T = Path('/tmp/siclink260'); U = Path('/tmp/siclink262/up_bd')
 z, d = np.load(U / 'b_img.npz'), dict(np.load(U / f'b_{m}.npz'))
@@ -62,7 +62,7 @@ if REAL:
     hz = np.load(f'/tmp/siclink262/hits_{m}.npz'); k = hz['lead'] >= float(arg['minlead']); sel, truth, lead = hz['shape'][k], (hz['truth'][k] > 0).astype('u1'), hz['lead'][k]
     Bh = truth.reshape(len(sel), -1).astype('f4'); Y = Yall[sel]; halves = [(np.arange(len(Yall)), np.arange(len(sel)))]
 else:
-    k_ = rng.permutation(len(d['held']))[:343]; h = d['held'][k_]; Yall = d['one'][k_] @ Lw; Y = Yall; truth = unpack(h).reshape(-1, 64, 64); Bh = unpack(h).astype('f4'); lead = np.zeros(len(h))
+    k_ = rng.permutation(len(d['held']))[:int(arg['nc'])]; h = d['held'][k_]; Yall = d['one'][k_] @ Lw; Y = Yall; truth = unpack(h).reshape(-1, 64, 64); Bh = unpack(h).astype('f4'); lead = np.zeros(len(h))
     p = rng.permutation(len(h)); halves = [(np.sort(p[:len(h) // 2]), np.sort(p[len(h) // 2:])), (np.sort(p[len(h) // 2:]), np.sort(p[:len(h) // 2]))]
 s1 = np.concatenate([unpack(slice(a, a + 65536)).sum(1) for a in range(0, nt, 65536)]).astype('f4'); sh = Bh.sum(1)
 rel = np.zeros((len(Bh), nt), bool)
@@ -73,22 +73,47 @@ okl = np.where(ok, 0., -1e9); G = 10; Nn = np.array([np.exp(inner[(grp == g) & o
 x4 = np.log(np.r_[1., np.full(8, 4.)])
 def arm(a):
     """log weight per picture of every set, and which candidates are struck: 0 none, 1 the old sets, 2 all"""
-    if a in ('x4', 'x4T'): return np.r_[x4, -1e9], 0 if a == 'x4T' else 1
-    lam = float(a[2:]) / 100                                           # tpNN: pair pool at NN% and the answer left in the old sets (which of the two does the recording prefer?)
-    return np.r_[x4, np.log(lam / (1 - lam) * (Nn[:9] * np.exp(x4)).sum() / (1. if STOCK else Nn[9]))], {'sp': 1, 'ss': 2, 'tp': 0}[a[:2]]      # stock: NN% is the prior that a shape is a pair of halves at all; flat: the pool's pictures share NN% alike
+    if a in ('x4', 'x4T'): return np.r_[x4, -1e9], 0 if a == 'x4T' else 1, 0
+    a, _, kk = a.partition('k'); lam = float(a[2:]) / 100              # spNNkK: only pair pictures among the first K pairs of one of the scored shapes | tpNN: pair pool at NN% and the answer left in the old sets (which of the two does the recording prefer?)
+    return np.r_[x4, np.log(lam / (1 - lam) * (Nn[:9] * np.exp(x4)).sum() / (1. if STOCK else Nn[9]))], {'sp': 1, 'ss': 2, 'tp': 0}[a[:2]], int(kk) if kk else 0      # stock: NN% is the prior that a shape is a pair of halves at all; flat: the pool's pictures share NN% alike
 ARMS = arg['arms'].split(','); LW = {a: arm(a) for a in ARMS}
 old = torch.as_tensor(grp != 9)
 LL = {a: ([], [], []) for a in ARMS}
+rank = np.full(len(code[3]), 10**6)                                    # best place of every pool picture in the pair lists of the scored shapes (partem.py ... topk=)
+if REAL and arg['top']:
+    tp_ = np.load(arg['top']); Hh = np.load('/tmp/siclink262/up_e/hv_0.npz')['images'][2748:2748 + 9511] >= 128
+    where_ = {BT[nt - len(rank) + i].tobytes(): i for i in range(len(rank))}
+    for s_ in sel:
+        for r_, (a1, b1) in enumerate(zip(tp_['a'][s_], tp_['b'][s_])):
+            i = where_.get(np.packbits((Hh[a1] | Hh[b1]).ravel()).tobytes())
+            if i is not None: rank[i] = min(rank[i], r_)
+    del Hh; print(f'pool pictures in a list of a scored shape: {int((rank < 10**6).sum())} of {len(rank)}', flush=True)
+raw_o, raw_p, arg_o, arg_p = [], [], [], []
+g1, g2 = [], []                                                         # the gate: best pair picture minus best old candidate, plain fit, relatives struck in the old sets (g1) or everywhere (g2)
 grp_t = torch.as_tensor(grp)
 for c_ in np.array_split(np.arange(len(Y)), max(1, len(Y) // 32)):
-    e = torch.as_tensor((Y[c_] @ P.T - hw) / temp + (inner + okl).astype('f4')); rl = torch.as_tensor(rel[c_])
+    raw = Y[c_] @ P.T - hw + okl.astype('f4'); npool = len(code[3])       # plain fit (no temperature, no prior): best old candidate against best pair picture, nothing struck
+    raw_o.append(raw[:, :nt - npool].max(1)); arg_o.append(raw[:, :nt - npool].argmax(1)); raw_p.append(raw[:, nt - npool:].max(1)); arg_p.append(raw[:, nt - npool:].argmax(1) + nt - npool)
+    ro = np.where(rel[c_][:, :nt - npool], -1e9, raw[:, :nt - npool]).max(1); g1.append(raw[:, nt - npool:].max(1) - ro); g2.append(np.where(rel[c_][:, nt - npool:], -1e9, raw[:, nt - npool:]).max(1) - ro); del ro
+    e = torch.as_tensor(raw / temp + inner.astype('f4')); del raw; rl = torch.as_tensor(rel[c_])
     for a in ARMS:
-        lw, strike = LW[a]
+        lw, strike, kk = LW[a]
         e2 = e + torch.as_tensor(lw[grp].astype('f4'))
+        if kk: e2[:, nt - len(rank):][:, torch.as_tensor(rank >= kk)] = -1e9
         if strike: e2[rl & old if strike == 1 else rl] = -1e9
         pr = torch.softmax(e2, 1); I_, T_, F_ = LL[a]; I_.append(torch.multinomial(pr, 1024, replacement=True)); T_.append(pr.argmax(1)); F_.append(torch.zeros(len(pr), G).index_add_(1, grp_t, pr))
     del e2, pr
 del P, e
+raw_o, raw_p, arg_o, arg_p = (np.concatenate(x) for x in (raw_o, raw_p, arg_o, arg_p))
+g1, g2 = np.concatenate(g1), np.concatenate(g2)
+np.savez(f'/tmp/siclink262/pairgate_{arg["mode"]}_{m}_{arg["seed"]}{arg["tag"]}.npz', g1=g1, g2=g2, lead=lead)
+print(f'gate (pair minus old, relatives struck in the old sets): mean {g1.mean():+.1f}, above 0 in {np.mean(g1 > 0):.0%}, above 2 in {np.mean(g1 > 2):.0%}, above 5 in {np.mean(g1 > 5):.0%}, above 10 in {np.mean(g1 > 10):.0%}', flush=True)
+if arg['gate'] == 'only': sys.exit()
+ovl = lambda i: (lambda x: x / (Bh.sum(1) + unpack(i).sum(1) - x))((Bh * unpack(i)).sum(1))
+ov_o, ov_p = ovl(arg_o), ovl(arg_p)
+print(f'plain fit, best pair picture minus best old candidate (nats, nothing struck): mean {np.mean(raw_p - raw_o):+.1f}, above 0 in {np.mean(raw_p > raw_o):.0%}, above +5 in {np.mean(raw_p > raw_o + 5):.0%}; best old candidate is the answer or a relative in {np.mean(ov_o > .5):.0%}, best pair picture in {np.mean(ov_p > .5):.0%}', flush=True)
+if REAL:
+    print('   per shape (number, pair minus old, overlap of the best old / best pair picture with the believed answer): ' + ' '.join(f'{sel[j]}:{raw_p[j] - raw_o[j]:+.0f}/{ov_o[j]:.2f}/{ov_p[j]:.2f}' for j in range(len(sel))), flush=True)
 src = (R / 'scripts/exp260_task4/mbr.py').read_text()                              # the drawing step itself, unchanged
 FULL = int(arg['full']); FRESH = int(arg['fresh'])
 a_ = src.index('L_ = 64 + 2 * PAD'); b_ = src.index('shifted = targets'); c_ = src.index('def score(q, tg'); e_ = src.index('def several(')

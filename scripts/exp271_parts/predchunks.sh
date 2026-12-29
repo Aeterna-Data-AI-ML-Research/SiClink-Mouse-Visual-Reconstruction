@@ -12,6 +12,7 @@ print(k)
 PYEOF
 )
 for ((k=0; k<N; k++)); do
+  if [ -f /tmp/siclink260/e_mice2_6${TAG}_c$k.npz ]; then echo "chunk $k of $N already there"; continue; fi      # a stopped run goes on where it was
   PYTHONPATH=scripts/exp260_task4 $PY scripts/exp262_new/fastpred.py ${POOL}_c$k ${TAG}_c$k u1,u2,u3,u4 0 whole 2>&1 | grep "share explained" | head -1
   echo "chunk $k of $N done $(date +%H:%M)"
 done
