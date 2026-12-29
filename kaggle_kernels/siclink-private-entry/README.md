@@ -78,7 +78,7 @@ certainty = task3["mice1_session1_p"][:, 0]
 ## Provenance
 
 * **Source.** Everything is computed from the spike recordings, training labels and training pictures of the competition. The order uses only spikes and training labels, never file order, sample numbers
-  or timestamps, as the [hosts require](https://www.kaggle.com/competitions/siclink-mouse-visual-reconstruction-bci-challenge/discussion/772036). The Task 4 models learn from training trials only and use no order.
+  or timestamps, as the [hosts require](https://www.kaggle.com/competitions/siclink-mouse-visual-reconstruction-bci-challenge/discussion/772036). The Task 4 response models learn from training trials only and use no order. Since December 29 a stock of parts and a choice per shape are learned from the unlabelled Task 4 recordings, which the hosts' [FAQ of December 28](https://www.kaggle.com/competitions/siclink-mouse-visual-reconstruction-bci-challenge/discussion/773616) allows.
 * **No competition file is included**: no spike trains, no training pictures, no label files. No prediction of another team and no hand-made label either.
 * **Method and code.** Explained step by step in the notebook. The code is in `source_code.zip.bin`.
 * **Leaderboard.** 110.87374 on December 25, 2026 (all four tasks, at most 150), 91.54087 for the version of December 24 (Tasks 1 to 3, at most 100). The hosts were reviewing recent high scores at that time ([announcement](https://www.kaggle.com/competitions/siclink-mouse-visual-reconstruction-bci-challenge/discussion/771660)).
@@ -92,7 +92,7 @@ certainty = task3["mice1_session1_p"][:, 0]
 * Mouse 2 has fewer neurons. Its Task 3 answers are much less certain than those of mouse 1 (64% against 92% named right).
 * The certainties are estimates. In the rehearsal, those of mouse 1 were somewhat too low.
 * The five orders belong to this experiment only.
-* The Task 4 drawings are hedges between the shapes that would explain a response, so strokes look soft or doubled. 24 of the 600 ended up as exactly a character we know (16 training characters, 8 characters of Task 1), which cannot be right for a new shape. They are model output, not copied pictures.
+* The Task 4 drawings are hedges between the shapes that would explain a response, so strokes look soft or doubled. None of the 600 is exactly a character we know. They are model output, not copied pictures.
 
 ## Credits
 
