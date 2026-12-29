@@ -38,7 +38,7 @@ def full(t, p):
 
 
 def code(out, guide):
-    F = [(f, f'this_work/{f.relative_to(A)}') for d in ('exp251_presentation_order', 'exp252_neuroclip_t3', 'exp253_shared_time', 'exp254_t1_cross_session', 'exp255_t1_gallery', 'exp256_order_v2', 'exp257_t1_clean', 'exp259_overnight', 'exp260_task4', 'exp261_t3', 'exp262_new', 'exp263_clock') for f in (A / 'scripts' / d).rglob('*')]
+    F = [(f, f'this_work/{f.relative_to(A)}') for d in ('exp251_presentation_order', 'exp252_neuroclip_t3', 'exp253_shared_time', 'exp254_t1_cross_session', 'exp255_t1_gallery', 'exp256_order_v2', 'exp257_t1_clean', 'exp259_overnight', 'exp260_task4', 'exp261_t3', 'exp262_new', 'exp263_clock', 'exp271_parts') for f in (A / 'scripts' / d).rglob('*')]
     F += [(f, f'earlier_work/{f.relative_to(U)}') for d in ('siclink', 'scripts', 'fab', 'runs/exp227_cleanroom_t1', 'runs/exp206_215', 'runs/exp232_235', 'runs/exp241_245', 'configs') for f in (U / d).rglob('*')]
     n = 0
     with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
