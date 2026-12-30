@@ -26,6 +26,16 @@ Update this file when the host page changes; keep `AGENTS.md` and `.cursor/rules
   5. The hosts will not say more about origin, font or size of the Task 4 glyphs.
   Unchanged: no row order, sample ids, seeds, hand labels (thread 772036).
   **Hosts' reply under the FAQ, 2026-12-28 afternoon (relayed by the user):** "File row order, sample IDs, other metadata and shuffle seed guessing are not permitted for presentation order reconstruction across all four tasks. However, released training labels and images may also be used alongside neural recordings." Q4 of the FAQ was updated to say so.
+- **Hosts' FAQ rewritten on 2026-12-30 (same thread 773616, now "[Official] Task 1-4 FAQ | Rules, Evaluation & General Requirements"; read 2026-12-30, 19:40 Israel time). It now covers all four tasks:**
+  - 1.1 Presentation order: spikes, training labels and training images may be used; "Row order, sample IDs, metadata and shuffle-seed guesses are not permitted. This applies to all four tasks." (Session 6 included, hosts' reply under the FAQ.)
+  - 1.2 Unlabelled test inputs may be used for training, fine-tuning, parameter estimation and calibration (own predictions, known grouping of repeats); no hidden labels, no manual labelling, no human predictions; fully reproducible. All four tasks.
+  - 1.3 External character lists and public fonts allowed for training and candidate images, no limit on list, font or set size; document resources and generation methods.
+  - 1.4 Tasks 2 and 3: identifying the character and returning its picture from `train/pictures.npz` is acceptable. Not applicable to Tasks 1 and 4.
+  - 1.5 Other teams' published predictions do not meet the reproducibility standard unless the underlying model and solution can be reproduced (repeated by the hosts in thread 774118 on Dec 30 about our public prediction dataset).
+  - 2.1 Ranking by best valid public leaderboard score before the deadline; method / speed not scored; no private evaluation.
+  - 3.1 No details on origin, font or size of the Task 4 glyphs. 3.2 A model trained or adapted on unlabelled test recordings of Tasks 1-3 may be used for Task 4 (document which recordings and how).
+  - 4 For all tasks: every external resource with source and licence; the full process reproducible including candidate generation, transfer across tasks and order reconstruction; "Permission to use a method does not guarantee prize eligibility."
+  - Thread 770969, hosts on Dec 30: adaptation and order reconstruction "Both approaches are permitted, and the submission will be evaluated in the same way" (refer to 1.1 and 1.2).
 
 The text below describes Tasks 1-3 as before the update.
 

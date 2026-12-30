@@ -4,6 +4,7 @@ mode=real : the real shapes of this mouse with a believed answer (hits.py). In t
             Arms: x4 = weights in use; x4T = the same with the answer left in (what a list that holds the answer gives); spNN = pair pool at NN% of the prior, nothing struck in it (does the method find the answer by itself?);
             ssNN = the same with the answer's near relatives struck in the pair pool too (what the pool is worth when the answer is NOT in it); tpNN = pair pool and the answer left in.
 mode=check: the 343 measured check characters (5 repeats, truth known); own picture and near relatives struck everywhere. Cost of the pool for shapes that are not such pairs.
+mode=sim  : (EXP273) nc simulated shapes whose true picture is a picture of the pool (20 repeats, model error and noise); the true picture is struck everywhere. What the pool is worth for shapes of its own kind.
 Rule, written before the run: the pool goes into a drawing for a package only if spNN beats x4 by more than two standard errors in mode=real, ssNN does not lose more than one there, and mode=check does not lose more than one.
 prior=stock (default): every pair picture carries its learned share as prior and NN% is the prior that a shape is such a pair at all; prior=flat: the pool's pictures share NN% alike (first run of Dec 29; far too generous,
 because the pool holds each shape's 1,000 best of 11.4 million pairs, picked with the same recording).
@@ -19,7 +20,7 @@ sys.path.insert(0, str(R / 'scripts/exp260_task4'))
 import ocfdiff
 from ocfdiff import PAD, SH, fields, filt, unit
 t0, m = time.time(), sys.argv[1]
-arg = dict(mode='real', steps='60', n='16', seed='21', lr='.4', fresh='10', full='1', arms='x4,x4T,sp10,sp30,sp60,ss30,tp30', minlead='5', pool='poolsp:sp', prior='stock', pi='', tag='', top='', nc='343', gate=''); arg.update(q.split('=') for q in sys.argv[2:])
+arg = dict(mode='real', steps='60', n='16', seed='21', lr='.4', fresh='10', full='1', arms='x4,x4T,sp10,sp30,sp60,ss30,tp30', minlead='5', pool='poolsp:sp', prior='stock', pi='', tag='', top='', nc='343', gate='', pick=''); arg.update(q.split('=') for q in sys.argv[2:])
 dev, steps, n, lr, temp, REAL = 'cuda' if torch.cuda.is_available() else 'mps', int(arg['steps']), int(arg['n']), float(arg['lr']), 3.5, arg['mode'] == 'real'
 torch.manual_seed(int(arg['seed'])); rng = np.random.default_rng(int(arg['seed']))
 D = T = Path('/tmp/siclink260'); U = Path('/tmp/siclink262/up_bd')
@@ -51,7 +52,7 @@ for (f, e), c in zip(ADD, code):
     del x; at += len(c)
 assert at == nt and np.isfinite(P).all()
 unpack = lambda i: np.unpackbits(BT[i], axis=-1)
-H, noise = d['H'], d['noise']; rep = 20 if REAL else 5
+H, noise = d['H'], d['noise']; SIM = arg['mode'] == 'sim'; rep = 5 if arg['mode'] == 'check' else 20
 Lw = np.linalg.cholesky(np.linalg.inv((H @ H.T + np.diag(noise**2 / rep)).astype('f8'))).astype('f4')
 for a in range(0, nt, 65536): P[a:a + 65536] = P[a:a + 65536] @ Lw
 hw = .5 * (P**2).sum(1)
@@ -61,8 +62,11 @@ if REAL:
     dd = data(m, 6, '_famb', 300, .5, None, 'oofu'); assert np.allclose(H, dd['H']); Yall = dd['Q'].astype('f4') @ Lw
     hz = np.load(f'/tmp/siclink262/hits_{m}.npz'); k = hz['lead'] >= float(arg['minlead']); sel, truth, lead = hz['shape'][k], (hz['truth'][k] > 0).astype('u1'), hz['lead'][k]
     Bh = truth.reshape(len(sel), -1).astype('f4'); Y = Yall[sel]; halves = [(np.arange(len(Yall)), np.arange(len(sel)))]
+elif SIM:                                                              # EXP273, mode=sim: SIMULATED shapes whose true picture is a picture of the pool: response = prediction + model error + noise of 20 repeats
+    h = nt - len(code[3]) + np.sort(rng.choice(len(code[3]), int(arg['nc']), replace=False)); Y = Yall = P[h] + rng.normal(size=(len(h), P.shape[1])).astype('f4')      # (unit normal in this turned space); the true picture itself is struck
+    truth = unpack(h).reshape(-1, 64, 64); Bh = unpack(h).astype('f4'); lead = np.zeros(len(h)); halves = []      # everywhere, its near relatives in the old sets (sp) or everywhere (ss)
 else:
-    k_ = rng.permutation(len(d['held']))[:int(arg['nc'])]; h = d['held'][k_]; Yall = d['one'][k_] @ Lw; Y = Yall; truth = unpack(h).reshape(-1, 64, 64); Bh = unpack(h).astype('f4'); lead = np.zeros(len(h))
+    k_ = np.load(arg['pick']) if arg['pick'] else rng.permutation(len(d['held']))[:int(arg['nc'])]; h = d['held'][k_]      # pick=file.npy (EXP273): these check characters (positions in the list of 343); Yall = d['one'][k_] @ Lw; Y = Yall; truth = unpack(h).reshape(-1, 64, 64); Bh = unpack(h).astype('f4'); lead = np.zeros(len(h))
     p = rng.permutation(len(h)); halves = [(np.sort(p[:len(h) // 2]), np.sort(p[len(h) // 2:])), (np.sort(p[len(h) // 2:]), np.sort(p[:len(h) // 2]))]
 s1 = np.concatenate([unpack(slice(a, a + 65536)).sum(1) for a in range(0, nt, 65536)]).astype('f4'); sh = Bh.sum(1)
 rel = np.zeros((len(Bh), nt), bool)
@@ -92,7 +96,8 @@ raw_o, raw_p, arg_o, arg_p = [], [], [], []
 g1, g2 = [], []                                                         # the gate: best pair picture minus best old candidate, plain fit, relatives struck in the old sets (g1) or everywhere (g2)
 grp_t = torch.as_tensor(grp)
 for c_ in np.array_split(np.arange(len(Y)), max(1, len(Y) // 32)):
-    raw = Y[c_] @ P.T - hw + okl.astype('f4'); npool = len(code[3])       # plain fit (no temperature, no prior): best old candidate against best pair picture, nothing struck
+    raw = Y[c_] @ P.T - hw + okl.astype('f4'); npool = len(code[3])
+    if SIM: raw[np.arange(len(c_)), h[c_]] = -1e9       # plain fit (no temperature, no prior): best old candidate against best pair picture, nothing struck
     raw_o.append(raw[:, :nt - npool].max(1)); arg_o.append(raw[:, :nt - npool].argmax(1)); raw_p.append(raw[:, nt - npool:].max(1)); arg_p.append(raw[:, nt - npool:].argmax(1) + nt - npool)
     ro = np.where(rel[c_][:, :nt - npool], -1e9, raw[:, :nt - npool]).max(1); g1.append(raw[:, nt - npool:].max(1) - ro); g2.append(np.where(rel[c_][:, nt - npool:], -1e9, raw[:, nt - npool:]).max(1) - ro); del ro
     e = torch.as_tensor(raw / temp + inner.astype('f4')); del raw; rl = torch.as_tensor(rel[c_])
@@ -132,7 +137,7 @@ for a in LL:
     x = (x * 255).round().byte().cpu().numpy(); pics[a] = x; hit[a] = rel[np.arange(len(best_)), best_.numpy()].mean()
     res[a] = ocfdiff.fast(x.astype('f4') / 255, truth.astype('u1'))
     print(f'arm {a}: expected {e1:.1f}, official {res[a].mean():.2f} | best candidate is the answer or a near relative in {hit[a]:.0%} | belief by set ' + ' '.join(f'{GN[g]} {v:.2f}' for g, v in enumerate(pf_.mean(0).tolist())) + f' | {time.time() - t0:.0f}s', flush=True)
-    np.savez(f'/tmp/siclink262/pairtest_{arg["mode"]}_{m}_{arg["seed"]}{arg["tag"]}.npz', lead=lead, **{'w' + k: v for k, v in res.items()}, **{'x' + k: v for k, v in pics.items()})
+    np.savez(f'/tmp/siclink262/pairtest_{arg["mode"]}_{m}_{arg["seed"]}{arg["tag"]}.npz', lead=lead, h=(sel if REAL else h), **{'w' + k: v for k, v in res.items()}, **{'x' + k: v for k, v in pics.items()})
 u = res[ARMS[0]]
 print(f'AGAINST {ARMS[0]} ({len(u)} shapes, {m}, {arg["mode"]}): ' + ' | '.join(f'{a} {(res[a] - u).mean():+5.2f} +- {(res[a] - u).std() / len(u)**.5:.2f}' for a in ARMS[1:]) + f' | {time.time() - t0:.0f}s', flush=True)
 if REAL:

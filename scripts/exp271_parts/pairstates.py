@@ -10,7 +10,7 @@ from pathlib import Path
 R = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(R / 'scripts/exp260_task4'))
 t0, m, basetag, out = time.time(), sys.argv[1], sys.argv[2], sys.argv[3]
-arg = dict(lam='.3', w='4', pool='poolpp:pp', pi='', seed='5', prior='stock', dry='0'); arg.update(q.split('=') for q in sys.argv[4:])
+arg = dict(lam='.3', w='4', pool='poolpp:pp', pi='', seed='5', prior='stock', dry='0', save='0', sim=''); arg.update(q.split('=') for q in sys.argv[4:])
 lam, wt, temp, rng = float(arg['lam']), float(arg['w']), 3.5, np.random.default_rng(int(arg['seed']))
 D = Path('/tmp/siclink260'); U = Path('/tmp/siclink262/up_bd')
 z, d = np.load(U / 'b_img.npz'), dict(np.load(U / f'b_{m}.npz'))
@@ -48,11 +48,17 @@ W_old = np.exp(inner[:nt - npool][ok[:nt - npool]] + np.log(wt) * old[ok[:nt - n
 lw = np.r_[np.log(wt) * old, np.full(npool, np.log(lam / (1 - lam) * W_old))] + inner + np.where(ok, 0., -1e9)
 print(f'{m}: {nt - npool} old candidates, {npool} pair pictures holding {np.exp(lpi).sum():.3f} of the prior of the pair space; lam {lam}, added kinds x{wt:g} | {time.time() - t0:.0f}s', flush=True)
 zs = np.load(D / f'states_{basetag}_{m}.npz'); idx0, C = zs['idx'], zs['idx'].shape[1]; assert float(zs['temp']) == temp and idx0.shape[0] == 300
+truth = None
+if arg['sim']:                                                         # EXP273: SIMULATED shapes in place of the real ones: sim=file.npz with 'truth' (300 positions in the pool) and 'seed';
+    zt = np.load(arg['sim']); truth = zt['truth'].astype(int); assert len(truth) == 300                 # response = the model's prediction + model error + noise of 20 repeats (unit normal in this turned space);
+    Y = P[nt - npool + truth] + np.random.default_rng(int(zt['seed'])).normal(size=(300, P.shape[1])).astype('f4')      # the true picture itself is struck from the candidates (nobody draws exactly like the hosts)
+ZO, RP = np.zeros(300), np.zeros((300, npool), 'f4')
 rho, lead, topp, take = np.zeros(300), np.zeros(300), np.zeros(300, int), []
 for c_ in np.array_split(np.arange(300), 10):
     raw = Y[c_] @ P.T - hw; e = raw / temp + lw.astype('f4')
     eo, ep = e[:, :nt - npool], e[:, nt - npool:]; mo, mp = eo.max(1), ep.max(1)
-    zo, zpp = mo + np.log(np.exp(eo - mo[:, None]).sum(1)), mp + np.log(np.exp(ep - mp[:, None]).sum(1))
+    if truth is not None: raw[np.arange(len(c_)), nt - npool + truth[c_]] = -1e9; e = raw / temp + lw.astype('f4'); eo, ep = e[:, :nt - npool], e[:, nt - npool:]; mo, mp = eo.max(1), ep.max(1)
+    zo, zpp = mo + np.log(np.exp(eo - mo[:, None]).sum(1)), mp + np.log(np.exp(ep - mp[:, None]).sum(1)); ZO[c_] = zo; RP[c_] = raw[:, nt - npool:]
     rho[c_] = 1 / (1 + np.exp(zo - zpp)); topp[c_] = ep.argmax(1)
     lead[c_] = (raw[:, nt - npool:] + np.where(ok[nt - npool:], 0, -1e9)).max(1) - (raw[:, :nt - npool] + np.where(ok[:nt - npool], 0, -1e9)).max(1)      # plain fit: best pair picture minus best old candidate
     pp = np.exp(ep - mp[:, None]).astype('f8'); pp /= pp.sum(1, keepdims=True)
@@ -62,6 +68,7 @@ for c_ in np.array_split(np.arange(300), 10):
 del P
 if int(arg['dry']):                                                    # dry=1: only the numbers per shape, no belief file
     np.savez(f'/tmp/siclink262/pairstates_{out}_{m}.npz', rho=rho, lead=lead, top=topp, lam=lam)
+    if int(arg['save']): np.savez(f'/tmp/siclink262/rawp_{out}_{m}.npz', rawp=RP, zo=ZO, lwold=np.log(W_old), temp=temp)      # save=1 (EXP273): plain fit of every pool picture per shape, log sum of the old sets (with their weights, at this temperature)
     print(f'{m} {arg["pool"]}: share of the belief on the pool: mean {rho.mean():.3f}, above .5 in {int((rho > .5).sum())} of 300 shapes, above .9 in {int((rho > .9).sum())} | plain fit, best pool picture minus best old candidate: mean {lead.mean():+.1f} nats, above 0 in {int((lead > 0).sum())}, above +5 in {int((lead > 5).sum())}, above +10 in {int((lead > 10).sum())} | {time.time() - t0:.0f}s'); sys.exit()
 used, inv = np.unique(np.concatenate(take + [topp]), return_inverse=True); pim = zq['images'][2748:][used]; nb = len(zs['images'])
 idx, at = np.empty((300, C), 'i4'), 0
