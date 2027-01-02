@@ -1,13 +1,14 @@
 """EXP280: ceiling of a crisp pick from the fused two-mouse list.
 
-Same bench as fusemap.py. Temperature is 1.0, the fused list closest to the
-mice1 gray drawing. The 256 most believed crisp candidates are kept.
+Same bench as fusemap.py. Temperature comes from the command line.
+The default 1.0 is the fused list closest to the mice1 gray drawing.
+The 256 most believed crisp candidates are kept.
 
 The oracle picks, among those 256, the candidate with the highest ink IoU
 to the true picture, then scores that one picture with official OCF. It uses
 the true picture, so it is a ceiling, not a method.
 
-usage: fuseceil.py
+usage: fuseceil.py [temperature]
 """
 import sys
 from pathlib import Path
@@ -20,7 +21,8 @@ from ocfmp import ocf
 
 U = Path("/tmp/siclink262/up_bd")
 D = Path("/tmp/siclink260")
-K, TEMP, SEED = 256, 1.0, 21
+K, SEED = 256, 21
+TEMP = float(sys.argv[1]) if len(sys.argv) > 1 else 1.0
 BASE_FAMS = ("known", "font", "halves", "strokes", "rare", "24 families")
 ADD = (("poolnk", "nk", 2), ("pooldn", "dn", 3), ("poolpr", "pr", 4))
 MICE = ("mice1", "mice2")
@@ -153,15 +155,16 @@ bp = Path("/tmp/siclink262/pairtest_check_mice1_21_rcg.npz")
 assert np.array_equal(np.load(bp)["h"], h)
 gray = ocf(np.load(bp)["xx4"], truth, workers=2)
 print(f"mice1 gray drawing official OCF {gray.mean():.2f}", flush=True)
-print(f"fused temp 1.0 MAP official OCF {map_s.mean():.2f}  minus drawing {(map_s - gray).mean():+.2f} +- {se(map_s - gray):.2f}", flush=True)
+print(f"fused temp {TEMP:g} MAP official OCF {map_s.mean():.2f}  minus drawing {(map_s - gray).mean():+.2f} +- {se(map_s - gray):.2f}", flush=True)
 print(
     f"fused top-256 ink oracle official OCF {ora_s.mean():.2f}  minus drawing {(ora_s - gray).mean():+.2f} +- {se(ora_s - gray):.2f}  beats {(ora_s > gray).mean():.3f}",
     flush=True,
 )
 print(f"ink-oracle rank median {np.median(best_rank):.0f}  rank 0 on {(best_rank == 0).mean():.3f}  rank below 32 on {(best_rank < 32).mean():.3f}", flush=True)
 print("ceiling only, not a method", flush=True)
+out = "/tmp/siclink280/fuseceil.npz" if TEMP == 1.0 else f"/tmp/siclink280/fuseceil_{str(TEMP).replace('.', 'p')}.npz"
 np.savez(
-    "/tmp/siclink280/fuseceil.npz",
+    out,
     h=h,
     map=map_s,
     oracle=ora_s,
